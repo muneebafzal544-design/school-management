@@ -19,7 +19,8 @@ export default function SetupPage() {
     e.preventDefault();
     if (!form.name.trim())     return toast.error('Full name is required');
     if (!form.username.trim()) return toast.error('Username is required');
-    if (form.password.length < 6) return toast.error('Password must be at least 6 characters');
+    if (form.password.length < 8 || !/[A-Z]/.test(form.password) || !/[0-9]/.test(form.password))
+      return toast.error('Password needs 8+ characters, one capital letter and one number');
     if (form.password !== form.confirmPassword) return toast.error('Passwords do not match');
 
     setLoading(true);
@@ -114,7 +115,7 @@ export default function SetupPage() {
               <div className="relative">
                 <input type={showPw ? 'text' : 'password'} value={form.password}
                   onChange={e => set('password', e.target.value)}
-                  placeholder="Min. 6 characters"
+                  placeholder="8+ characters, 1 capital, 1 number"
                   autoComplete="new-password"
                   className="w-full px-4 py-3 pr-11 rounded-xl bg-white/10 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all" />
                 <button type="button" onClick={() => setShowPw(s => !s)}

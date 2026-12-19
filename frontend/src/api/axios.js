@@ -97,6 +97,10 @@ api.interceptors.response.use(
       window.location.href = '/login';
     }
 
+    // Show what actually failed, not just "Validation failed."
+    const data = error.response?.data;
+    if (data?.code === 'VALIDATION_ERROR' && data.errors?.length) data.message = data.errors.join(' ');
+
     error.displayMessage =
       error.response?.data?.message ||
       error.response?.data?.error   ||
