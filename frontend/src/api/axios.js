@@ -92,7 +92,8 @@ api.interceptors.response.use(
 
     // Hard 401 → only redirect if we actually had a token (session expired/invalid)
     // If code is NO_TOKEN there was nothing to expire — just reject quietly
-    if (status === 401 && !originalRequest._retry && code !== 'NO_TOKEN') {
+    const isSignIn = /\/auth\/(login|2fa)/.test(originalRequest.url || '');
+    if (status === 401 && !originalRequest._retry && code !== 'NO_TOKEN' && !isSignIn) {
       tokenStorage.clear();
       window.location.href = '/login';
     }
