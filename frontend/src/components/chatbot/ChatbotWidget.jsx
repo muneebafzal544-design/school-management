@@ -183,7 +183,7 @@ export default function ChatbotWidget() {
     <>
       {/* ── Chat popup ─────────────────────────────────────────────────────── */}
       <div
-        className={`fixed bottom-24 right-4 z-50 w-[370px] max-w-[calc(100vw-1.5rem)]
+        className={`print:hidden fixed bottom-24 right-4 z-50 w-[370px] max-w-[calc(100vw-1.5rem)]
                     bg-white dark:bg-slate-800 rounded-2xl shadow-2xl
                     border border-slate-200 dark:border-slate-700
                     flex flex-col overflow-hidden transition-all duration-300 origin-bottom-right
@@ -340,7 +340,7 @@ export default function ChatbotWidget() {
       {/* ── Floating action button ──────────────────────────────────────────── */}
       <button
         onClick={() => setOpen(o => !o)}
-        className={`fixed bottom-6 right-4 z-50 w-14 h-14 rounded-full shadow-xl
+        className={`print:hidden fixed bottom-6 right-4 z-50 w-14 h-14 rounded-full shadow-xl
                     flex items-center justify-center text-white text-2xl
                     transition-all duration-300 active:scale-95
                     ${open

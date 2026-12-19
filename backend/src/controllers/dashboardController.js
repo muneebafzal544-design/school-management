@@ -78,7 +78,7 @@ const getStats = async (req, res) => {
   try {
     const date  = svc.today();
     const month = svc.thisMonth();
-    const cacheKey = `dashboard:stats:${date}`;
+    const cacheKey = `dashboard:stats:${req.user?.schema || 'public'}:${date}`;
 
     const cached = await cache.get(cacheKey);
     if (cached) {
@@ -114,7 +114,7 @@ const getFullDashboard = async (req, res) => {
   try {
     const date  = svc.today();
     const month = svc.thisMonth();
-    const cacheKey = `dashboard:full:${date}`;
+    const cacheKey = `dashboard:full:${req.user?.schema || 'public'}:${date}`;
 
     const cached = await cache.get(cacheKey);
     if (cached) {
