@@ -462,8 +462,8 @@ export default function LeavePage() {
             {[
               { label: 'Pending',         value: s?.totals?.pending ?? 0,   Icon: Clock3,        from: '#f59e0b', to: '#f97316', warn: (s?.totals?.pending ?? 0) > 0 },
               { label: 'Approved (year)', value: s?.totals?.approved ?? 0,  Icon: CheckCircle2,  from: '#10b981', to: '#059669' },
-              { label: 'On Leave Today',  value: s?.onLeaveToday?.length ?? 0, Icon: Users,      from: '#3b82f6', to: '#0F6B5C' },
-              { label: 'Total Days Taken',value: s?.totals?.total_days_taken ?? 0, Icon: Calendar, from: '#13806E', to: '#1E8472', suffix: 'd' },
+              { label: 'On Leave Today',  value: s?.onLeaveToday?.length ?? 0, Icon: Users,      from: '#3b82f6', to: '#2563eb' },
+              { label: 'Total Days Taken',value: s?.totals?.total_days_taken ?? 0, Icon: Calendar, from: '#3b82f6', to: '#3b82f6', suffix: 'd' },
             ].map(({ label, value, Icon, from, to, warn, suffix }) => (
               <div key={label} className={`relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border shadow-sm p-4 ${warn ? 'border-amber-300 dark:border-amber-800' : 'border-slate-200/80 dark:border-slate-800'}`}>
                 <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: `linear-gradient(to right,${from},${to})` }} />

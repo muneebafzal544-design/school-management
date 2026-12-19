@@ -72,7 +72,7 @@ export default function ClassFormModal({ isOpen, onClose, onSubmit, classData })
         {/* ── Header ── */}
         <div
           className="flex items-center justify-between px-5 py-4 shrink-0"
-          style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}
+          style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}
         >
           <div className="flex items-center gap-3">
             <div className="bg-white/20 p-2 rounded-xl">

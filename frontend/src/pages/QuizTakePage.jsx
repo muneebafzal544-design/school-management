@@ -141,7 +141,7 @@ export default function QuizTakePage() {
             )}
             <button onClick={() => navigate('/student-dashboard')}
               className="w-full py-2.5 rounded-xl text-white text-sm font-semibold mt-2"
-              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
+              style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}>
               Back to Dashboard
             </button>
           </div>
@@ -182,7 +182,7 @@ export default function QuizTakePage() {
                     answers[questions[i].id] !== undefined ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
                     'bg-slate-100 dark:bg-slate-800 text-slate-500'
                   }`}
-                  style={i === currentQ ? { background: 'linear-gradient(135deg, #0F6B5C, #13806E)' } : {}}>
+                  style={i === currentQ ? { background: 'linear-gradient(135deg, #2563eb, #3b82f6)' } : {}}>
                   {i + 1}
                 </button>
               ))}
@@ -239,7 +239,7 @@ export default function QuizTakePage() {
             {currentQ < totalQ - 1 ? (
               <button onClick={() => setCurrentQ(i => i + 1)}
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md"
-                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
+                style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}>
                 Next <ChevronRight className="w-4 h-4" />
               </button>
             ) : (

@@ -33,12 +33,12 @@ const ISSUE_STATUS = {
   issued:   { label: 'Issued',   bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe', dot: 'bg-blue-500' },
   overdue:  { label: 'Overdue',  bg: '#fef2f2', color: '#dc2626', border: '#fca5a5', dot: 'bg-red-500' },
   returned: { label: 'Returned', bg: '#f0fdf4', color: '#16a34a', border: '#86efac', dot: 'bg-emerald-500' },
-  lost:     { label: 'Lost',     bg: '#faf5ff', color: '#0C574B', border: '#d8b4fe', dot: 'bg-purple-500' },
+  lost:     { label: 'Lost',     bg: '#faf5ff', color: '#1d4ed8', border: '#d8b4fe', dot: 'bg-purple-500' },
 };
 const COPY_STATUS = {
   available: { label: 'Available', color: '#16a34a' },
   issued:    { label: 'Issued',    color: '#1d4ed8' },
-  lost:      { label: 'Lost',      color: '#0C574B' },
+  lost:      { label: 'Lost',      color: '#1d4ed8' },
   damaged:   { label: 'Damaged',   color: '#d97706' },
 };
 
@@ -86,7 +86,7 @@ function BookSpine({ title, color, size = 'sm' }) {
   const dims = size === 'lg' ? 'w-12 h-16 text-[11px]' : 'w-9 h-12 text-[9px]';
   return (
     <div className={`${dims} rounded-lg shrink-0 flex items-center justify-center text-white font-bold leading-tight text-center px-0.5 shadow-sm`}
-      style={{ background: `linear-gradient(160deg, ${color || '#0F6B5C'} 0%, ${color || '#0F6B5C'}99 100%)` }}>
+      style={{ background: `linear-gradient(160deg, ${color || '#2563eb'} 0%, ${color || '#2563eb'}99 100%)` }}>
       {title?.slice(0, 4).toUpperCase()}
     </div>
   );
@@ -100,7 +100,7 @@ function BorrowerAvatar({ name = '', type = 'student' }) {
   const initial = name[0]?.toUpperCase() ?? '?';
   return (
     <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 shadow-sm"
-      style={{ background: type === 'teacher' ? 'linear-gradient(135deg,#10b981,#059669)' : 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+      style={{ background: type === 'teacher' ? 'linear-gradient(135deg,#10b981,#059669)' : 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
       {initial}
     </div>
   );
@@ -206,7 +206,7 @@ function IssueModal({ onClose, onDone }) {
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-md"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               <BookMarked size={18} className="text-white" />
             </div>
             <div>
@@ -310,7 +310,7 @@ function IssueModal({ onClose, onDone }) {
               {!borrower && bSearch.length < 2 && (
                 <div className="py-8 text-center">
                   <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-3"
-                    style={{ background: 'linear-gradient(135deg,#D5ECE6,#ABD9CE)' }}>
+                    style={{ background: 'linear-gradient(135deg,#dbeafe,#bfdbfe)' }}>
                     <Users size={24} className="text-indigo-500" />
                   </div>
                   <p className="text-sm text-slate-500 font-medium">Search for a borrower</p>
@@ -353,7 +353,7 @@ function IssueModal({ onClose, onDone }) {
                         <div className="text-xs text-slate-400 truncate">{b.author}</div>
                         {b.category_name && (
                           <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md mt-0.5 font-medium"
-                            style={{ background: (b.category_color || '#0F6B5C') + '22', color: b.category_color || '#0F6B5C' }}>
+                            style={{ background: (b.category_color || '#2563eb') + '22', color: b.category_color || '#2563eb' }}>
                             {b.category_icon} {b.category_name}
                           </span>
                         )}
@@ -452,13 +452,13 @@ function IssueModal({ onClose, onDone }) {
           {step < 3 ? (
             <button onClick={handleNext}
               className="flex-1 py-2.5 rounded-xl text-white text-sm font-bold transition hover:opacity-90"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               Next →
             </button>
           ) : (
             <button onClick={handleSubmit} disabled={saving}
               className="flex-1 py-2.5 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 transition hover:opacity-90"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               {saving ? <Spinner size={4} /> : <BookMarked size={15} />}
               Confirm Issue
             </button>
@@ -575,7 +575,7 @@ function ReturnModal({ issue, onClose, onDone }) {
 
 /* ─── ADD/EDIT BOOK MODAL ─────────────────────────────────────── */
 function BookModal({ book, categories, onClose, onDone }) {
-  const blank = { title: '', author: '', isbn: '', publisher: '', published_year: '', category_id: '', language: 'English', edition: '', cover_color: '#0F6B5C', description: '' };
+  const blank = { title: '', author: '', isbn: '', publisher: '', published_year: '', category_id: '', language: 'English', edition: '', cover_color: '#2563eb', description: '' };
   const [form, setForm] = useState(book ? { ...book, category_id: book.category_id || '', published_year: book.published_year || '' } : blank);
   const [saving, setSaving] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
@@ -675,7 +675,7 @@ function BookModal({ book, categories, onClose, onDone }) {
             <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Cancel</button>
             <button onClick={handleSave} disabled={saving}
               className="flex-1 py-2.5 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 transition hover:opacity-90"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               {saving ? <Spinner size={4} /> : null}
               {book ? 'Save Changes' : 'Add Book'}
             </button>
@@ -747,7 +747,7 @@ function CopiesPanel({ book, onClose }) {
             <div key={c.id}
               className="flex items-center gap-3 px-3 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
               <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-xs font-bold shrink-0"
-                style={{ background: COPY_STATUS[c.status]?.color || '#0F6B5C' }}>
+                style={{ background: COPY_STATUS[c.status]?.color || '#2563eb' }}>
                 {c.copy_number?.replace(/^C-0*/, '') || '#'}
               </div>
               <div className="flex-1 min-w-0">
@@ -769,7 +769,7 @@ function CopiesPanel({ book, onClose }) {
         <div className="p-4 border-t border-slate-100 dark:border-slate-800 shrink-0">
           <button onClick={handleAddCopy} disabled={adding}
             className="w-full py-2.5 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 transition hover:opacity-90"
-            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+            style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
             {adding ? <Spinner size={4} /> : <Plus size={14} />}
             Add Copy
           </button>
@@ -790,8 +790,8 @@ function OverviewTab({ stats }) {
   }, []);
 
   const statCards = [
-    { label: 'Total Books',     value: stats?.total_books    ?? '—', icon: BookOpen,       color: '#0F6B5C' },
-    { label: 'Total Copies',    value: stats?.total_copies   ?? '—', icon: BookCopy,       color: '#13806E' },
+    { label: 'Total Books',     value: stats?.total_books    ?? '—', icon: BookOpen,       color: '#2563eb' },
+    { label: 'Total Copies',    value: stats?.total_copies   ?? '—', icon: BookCopy,       color: '#3b82f6' },
     { label: 'Available',       value: stats?.available_copies ?? '—', icon: CheckCircle2, color: '#16a34a' },
     { label: 'Active Issues',   value: stats?.active_issues  ?? '—', icon: Layers,         color: '#06b6d4' },
     { label: 'Overdue',         value: stats?.overdue_count  ?? '—', icon: AlertTriangle,  color: '#dc2626' },
@@ -944,7 +944,7 @@ function BooksTab({ categories }) {
             </button>
             <button onClick={() => setAddOpen(true)}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold shadow-sm hover:opacity-90 transition"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               <Plus size={14} /> Add Book
             </button>
           </div>
@@ -995,7 +995,7 @@ function BooksTab({ categories }) {
                     <td className="px-4 py-3">
                       {b.category_name ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border"
-                          style={{ background: (b.category_color||'#0F6B5C')+'22', color: b.category_color||'#0F6B5C', borderColor: (b.category_color||'#0F6B5C')+'55' }}>
+                          style={{ background: (b.category_color||'#2563eb')+'22', color: b.category_color||'#2563eb', borderColor: (b.category_color||'#2563eb')+'55' }}>
                           {b.category_icon} {b.category_name}
                         </span>
                       ) : <span className="text-slate-400 text-xs">—</span>}
@@ -1113,7 +1113,7 @@ function IssuesTab({ categories }) {
             </button>
             <button onClick={() => setIssueOpen(true)}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold shadow-sm hover:opacity-90 transition"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               <Plus size={14} /> Issue Book
             </button>
           </div>
@@ -1277,7 +1277,7 @@ function ReportsTab() {
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
               subTab === key ? 'text-white shadow-md' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
-            style={subTab === key ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
+            style={subTab === key ? { background: 'linear-gradient(135deg,#2563eb,#3b82f6)' } : {}}>
             <Icon size={13} />{label}
           </button>
         ))}
@@ -1378,7 +1378,7 @@ function ReportsTab() {
               {mostBorrowed.map((b, i) => (
                 <div key={b.id} className="flex items-center gap-4">
                   <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black shrink-0"
-                    style={{ background: i === 0 ? '#f59e0b' : i === 1 ? '#94a3b8' : i === 2 ? '#d97706' : '#0F6B5C' }}>
+                    style={{ background: i === 0 ? '#f59e0b' : i === 1 ? '#94a3b8' : i === 2 ? '#d97706' : '#2563eb' }}>
                     {i + 1}
                   </div>
                   <BookSpine title={b.title} color={b.cover_color} />
@@ -1673,13 +1673,13 @@ export default function LibraryPage() {
   return (
     <Layout>
       {/* Hero */}
-      <div className="sticky top-14 lg:top-0 z-30 px-4 sm:px-6 lg:px-8 py-4"
-        style={{ background: 'linear-gradient(135deg,#05231E 0%,#083830 50%,#0A463D 100%)' }}>
+      <div className="sticky top-14 z-30 px-4 sm:px-6 lg:px-8 py-4"
+        style={{ background: 'linear-gradient(135deg,#172554 0%,#1e3a8a 50%,#1e40af 100%)' }}>
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg"
-                style={{ background: 'linear-gradient(135deg,#43A08E,#0F6B5C)' }}>
+                style={{ background: 'linear-gradient(135deg,#60a5fa,#2563eb)' }}>
                 <BookMarked size={20} className="text-white" />
               </div>
               <div>
@@ -1690,7 +1690,7 @@ export default function LibraryPage() {
             {stats && (
               <div className="hidden sm:flex items-center gap-2">
                 {[
-                  { l: 'Books',     v: stats.total_books   ?? 0, c: '#77BEAF' },
+                  { l: 'Books',     v: stats.total_books   ?? 0, c: '#93c5fd' },
                   { l: 'Available', v: stats.available_copies ?? 0, c: '#6ee7b7' },
                   { l: 'Issued',    v: stats.active_issues  ?? 0, c: '#67e8f9' },
                   { l: 'Overdue',   v: stats.overdue_count  ?? 0, c: '#fca5a5' },

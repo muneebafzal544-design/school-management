@@ -68,33 +68,33 @@ export default function StudentDetailPrintPage() {
         .page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 16mm; }
 
         /* Header */
-        .header { display: flex; align-items: center; gap: 16px; padding-bottom: 14px; border-bottom: 3px solid #0F6B5C; margin-bottom: 16px; }
-        .school-logo { width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg,#0F6B5C,#13806E); display: flex; align-items: center; justify-content: center; color: white; font-size: 22px; font-weight: 900; flex-shrink: 0; }
+        .header { display: flex; align-items: center; gap: 16px; padding-bottom: 14px; border-bottom: 3px solid #2563eb; margin-bottom: 16px; }
+        .school-logo { width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg,#2563eb,#3b82f6); display: flex; align-items: center; justify-content: center; color: white; font-size: 22px; font-weight: 900; flex-shrink: 0; }
         .school-info { flex: 1; }
         .school-name { font-size: 20px; font-weight: 800; color: #1e293b; }
         .school-sub  { font-size: 11px; color: #64748b; margin-top: 2px; }
         .doc-title   { text-align: right; }
-        .doc-title h2 { font-size: 16px; font-weight: 800; color: #0F6B5C; }
+        .doc-title h2 { font-size: 16px; font-weight: 800; color: #2563eb; }
         .doc-title p  { font-size: 10px; color: #94a3b8; margin-top: 2px; }
 
         /* Student card */
-        .student-card { display: flex; align-items: center; gap: 20px; background: linear-gradient(135deg,#f8faff,#eff2ff); border: 1px solid #ABD9CE; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
-        .student-photo { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; border: 3px solid #0F6B5C; flex-shrink: 0; }
-        .student-initials { width: 90px; height: 90px; border-radius: 12px; background: linear-gradient(135deg,#0F6B5C,#13806E); display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 900; flex-shrink: 0; }
+        .student-card { display: flex; align-items: center; gap: 20px; background: linear-gradient(135deg,#f8faff,#eff2ff); border: 1px solid #bfdbfe; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+        .student-photo { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; border: 3px solid #2563eb; flex-shrink: 0; }
+        .student-initials { width: 90px; height: 90px; border-radius: 12px; background: linear-gradient(135deg,#2563eb,#3b82f6); display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 900; flex-shrink: 0; }
         .student-main-name { font-size: 22px; font-weight: 800; color: #1e293b; }
-        .student-main-urdu { font-size: 16px; color: #0F6B5C; margin-top: 2px; direction: rtl; }
+        .student-main-urdu { font-size: 16px; color: #2563eb; margin-top: 2px; direction: rtl; }
         .student-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; }
         .tag-blue   { background: #dbeafe; color: #1d4ed8; }
         .tag-green  { background: #d1fae5; color: #065f46; }
-        .tag-purple { background: #D5ECE6; color: #083830; }
+        .tag-purple { background: #dbeafe; color: #1e3a8a; }
         .tag-red    { background: #fee2e2; color: #991b1b; }
         .tag-amber  { background: #fef3c7; color: #92400e; }
 
         /* Sections */
         .sections-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .section { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; page-break-inside: avoid; }
-        .section-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0F6B5C; margin-bottom: 8px; }
+        .section-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #2563eb; margin-bottom: 8px; }
         .info-table { width: 100%; border-collapse: collapse; }
         .info-table .label { font-size: 10px; color: #64748b; font-weight: 600; width: 45%; padding: 2px 0; vertical-align: top; }
         .info-table .value { font-size: 10px; color: #1e293b; font-weight: 500; padding: 2px 0; word-break: break-word; }
@@ -140,7 +140,7 @@ export default function StudentDetailPrintPage() {
             </button>
           )}
           <button onClick={() => window.print()}
-            style={{ background:'linear-gradient(135deg,#0F6B5C,#13806E)',color:'white',border:'none',borderRadius:8,padding:'6px 16px',fontWeight:700,fontSize:12,cursor:'pointer' }}>
+            style={{ background:'linear-gradient(135deg,#2563eb,#3b82f6)',color:'white',border:'none',borderRadius:8,padding:'6px 16px',fontWeight:700,fontSize:12,cursor:'pointer' }}>
             🖨 Print
           </button>
         </div>

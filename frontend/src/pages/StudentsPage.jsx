@@ -427,7 +427,7 @@ export default function StudentsPage() {
 
         {/* ── Hero ── */}
         <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
-          style={{ background: 'linear-gradient(135deg, #0F6B5C, #0C574B, #0C574B)' }}>
+          style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8, #1d4ed8)' }}>
           <div className="absolute -top-12 -right-12 w-56 h-56 bg-white/5 rounded-full" />
           <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-white/5 rounded-full" />
           <div className="absolute inset-0 opacity-[0.05]"
@@ -481,7 +481,7 @@ export default function StudentsPage() {
               <Button
                 onClick={() => navigate('/admission/new')}
                 className="self-start sm:self-auto bg-white! text-indigo-700 hover:bg-indigo-50!"
-                style={{ background: '#fff', color: '#0A463D' }}
+                style={{ background: '#fff', color: '#1e40af' }}
               >
                 <Plus size={15} /> Add Student
               </Button>
@@ -493,7 +493,7 @@ export default function StudentsPage() {
 
           {/* ── Stats ── */}
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-            <StatCard label="Total"   value={total}   icon={Users}      gradientFrom="#0F6B5C" gradientTo="#13806E" iconBg="bg-indigo-50 dark:bg-indigo-500/10"  textColor="text-indigo-600 dark:text-indigo-400"  sub="All enrolled" />
+            <StatCard label="Total"   value={total}   icon={Users}      gradientFrom="#2563eb" gradientTo="#3b82f6" iconBg="bg-indigo-50 dark:bg-indigo-500/10"  textColor="text-indigo-600 dark:text-indigo-400"  sub="All enrolled" />
             <StatCard label="Active"  value={active}  icon={UserCheck}  gradientFrom="#10b981" gradientTo="#0d9488" iconBg="bg-emerald-50 dark:bg-emerald-500/10" textColor="text-emerald-600 dark:text-emerald-400" pct={toPct(active, total)} />
             <StatCard label="Male"    value={males}   icon={Users}      gradientFrom="#3b82f6" gradientTo="#06b6d4" iconBg="bg-blue-50 dark:bg-blue-500/10"      textColor="text-blue-600 dark:text-blue-400"      pct={toPct(males, total)} />
             <StatCard label="Female"  value={females} icon={TrendingUp} gradientFrom="#ec4899" gradientTo="#f43f5e" iconBg="bg-pink-50 dark:bg-pink-500/10"      textColor="text-pink-600 dark:text-pink-400"      pct={toPct(females, total)} />

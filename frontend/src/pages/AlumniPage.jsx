@@ -122,7 +122,7 @@ function AlumniModal({ alumni, onClose, onSaved }) {
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
             <button type="submit" disabled={saving} className="flex-1 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
+              style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}>
               {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Graduate Student'}
             </button>
           </div>
@@ -233,7 +233,7 @@ export default function AlumniPage() {
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0"
-                        style={{ background: 'linear-gradient(135deg, #13806E, #1E8472)' }}>
+                        style={{ background: 'linear-gradient(135deg, #3b82f6, #3b82f6)' }}>
                         {(a.student_name || a.full_name || 'A')[0]}
                       </div>
                       <div>

@@ -29,10 +29,10 @@ const TABS = [
 ];
 
 const TYPE_META = {
-  general: { label: 'General',  icon: Megaphone,   from: '#0F6B5C', to: '#13806E', bg: 'bg-indigo-50 dark:bg-indigo-900/20',  text: 'text-indigo-700 dark:text-indigo-400',  border: 'border-indigo-200 dark:border-indigo-800/40' },
+  general: { label: 'General',  icon: Megaphone,   from: '#2563eb', to: '#3b82f6', bg: 'bg-indigo-50 dark:bg-indigo-900/20',  text: 'text-indigo-700 dark:text-indigo-400',  border: 'border-indigo-200 dark:border-indigo-800/40' },
   exam:    { label: 'Exam',     icon: BookOpen,    from: '#f59e0b', to: '#f97316', bg: 'bg-amber-50 dark:bg-amber-900/20',    text: 'text-amber-700 dark:text-amber-400',    border: 'border-amber-200 dark:border-amber-800/40' },
   fee:     { label: 'Fee',      icon: Banknote,    from: '#10b981', to: '#0d9488', bg: 'bg-emerald-50 dark:bg-emerald-900/20',text: 'text-emerald-700 dark:text-emerald-400',border: 'border-emerald-200 dark:border-emerald-800/40' },
-  event:   { label: 'Event',    icon: PartyPopper, from: '#13806E', to: '#ec4899', bg: 'bg-purple-50 dark:bg-purple-900/20',  text: 'text-purple-700 dark:text-purple-400',  border: 'border-purple-200 dark:border-purple-800/40' },
+  event:   { label: 'Event',    icon: PartyPopper, from: '#3b82f6', to: '#ec4899', bg: 'bg-purple-50 dark:bg-purple-900/20',  text: 'text-purple-700 dark:text-purple-400',  border: 'border-purple-200 dark:border-purple-800/40' },
   holiday: { label: 'Holiday',  icon: Palmtree,    from: '#ec4899', to: '#f43f5e', bg: 'bg-pink-50 dark:bg-pink-900/20',      text: 'text-pink-700 dark:text-pink-400',      border: 'border-pink-200 dark:border-pink-800/40' },
 };
 
@@ -352,7 +352,7 @@ function ManageTab() {
           </button>
         </div>
         <Button onClick={() => { setEditing(null); setModalOpen(true); }}
-          style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+          style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
           <Plus size={14} /> New Announcement
         </Button>
       </div>
@@ -655,7 +655,7 @@ function AnnouncementFormModal({ initial, onClose, onSaved }) {
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
           <Button type="submit" loading={saving}
-            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+            style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
             <Check size={14} /> {initial?.id ? 'Save Changes' : 'Publish Announcement'}
           </Button>
         </div>

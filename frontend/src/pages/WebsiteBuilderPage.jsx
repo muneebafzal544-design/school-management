@@ -290,10 +290,10 @@ export default function WebsiteBuilderPage() {
               <div>
                 <label className={lbl}><span className="flex items-center gap-1"><Palette size={11} /> Accent Color</span></label>
                 <div className="flex items-center gap-3">
-                  <input type="color" value={config?.accent_color || '#0C574B'} onChange={e => handleConfigChange('accent_color', e.target.value)}
+                  <input type="color" value={config?.accent_color || '#1d4ed8'} onChange={e => handleConfigChange('accent_color', e.target.value)}
                     className="w-12 h-10 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer"
                   />
-                  <input className={inp} value={config?.accent_color || '#0C574B'} onChange={e => handleConfigChange('accent_color', e.target.value)} placeholder="#0C574B" />
+                  <input className={inp} value={config?.accent_color || '#1d4ed8'} onChange={e => handleConfigChange('accent_color', e.target.value)} placeholder="#1d4ed8" />
                 </div>
               </div>
               <div className="md:col-span-2">
@@ -307,7 +307,7 @@ export default function WebsiteBuilderPage() {
               <p className="text-xs text-gray-500 mb-3">Color Preview</p>
               <div className="flex gap-3">
                 <div className="flex-1 h-12 rounded-lg" style={{ background: config?.primary_color || '#2563eb' }} />
-                <div className="flex-1 h-12 rounded-lg" style={{ background: config?.accent_color || '#0C574B' }} />
+                <div className="flex-1 h-12 rounded-lg" style={{ background: config?.accent_color || '#1d4ed8' }} />
               </div>
             </div>
           </div>

@@ -125,7 +125,7 @@ function ClassDateSheet({ className, rows, exam, settings }) {
                 <td style={{ padding: '7px 10px', fontWeight: hasDate ? 700 : 400, color: hasDate ? '#1e293b' : '#94a3b8', whiteSpace: 'nowrap' }}>
                   {hasDate ? fmtDate(row.exam_date) : 'TBD'}
                 </td>
-                <td style={{ padding: '7px 10px', color: '#0C574B', whiteSpace: 'nowrap', fontSize: 10 }}>
+                <td style={{ padding: '7px 10px', color: '#1d4ed8', whiteSpace: 'nowrap', fontSize: 10 }}>
                   {hasDate ? fmtHijri(row.exam_date) : '—'}
                 </td>
                 <td style={{ padding: '7px 10px', color: '#475569', whiteSpace: 'nowrap' }}>{dayName}</td>
@@ -195,7 +195,7 @@ export default function ExamDateSheetPrint() {
 
   if (loading) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc' }}>
-      <div style={{ width: 36, height: 36, borderRadius: '50%', border: '4px solid #0F6B5C', borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ width: 36, height: 36, borderRadius: '50%', border: '4px solid #2563eb', borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite' }} />
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
@@ -240,7 +240,7 @@ export default function ExamDateSheetPrint() {
         </div>
 
         <button onClick={() => window.print()}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 16px', borderRadius: 8, background: '#0F6B5C', color: 'white', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 16px', borderRadius: 8, background: '#2563eb', color: 'white', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
           <Printer size={14} /> Print
         </button>
       </div>

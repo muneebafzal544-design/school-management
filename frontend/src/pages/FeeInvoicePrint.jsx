@@ -19,7 +19,7 @@ const STATUS_LABEL = {
   paid:      { label: 'PAID',     color: '#16a34a', bg: '#f0fdf4', border: '#86efac' },
   partial:   { label: 'PARTIAL',  color: '#d97706', bg: '#fffbeb', border: '#fcd34d' },
   unpaid:    { label: 'UNPAID',   color: '#dc2626', bg: '#fef2f2', border: '#fca5a5' },
-  overdue:   { label: 'OVERDUE',  color: '#0C574B', bg: '#faf5ff', border: '#d8b4fe' },
+  overdue:   { label: 'OVERDUE',  color: '#1d4ed8', bg: '#faf5ff', border: '#d8b4fe' },
   cancelled: { label: 'CANCELLED',color: '#64748b', bg: '#f8fafc', border: '#cbd5e1' },
 };
 

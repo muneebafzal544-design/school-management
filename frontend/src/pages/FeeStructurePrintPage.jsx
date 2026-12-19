@@ -71,7 +71,7 @@ export default function FeeStructurePrintPage() {
       <div className="no-print sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+            style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
             <GraduationCap size={16} className="text-white" />
           </div>
           <div>
@@ -82,7 +82,7 @@ export default function FeeStructurePrintPage() {
         <button
           onClick={() => window.print()}
           className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors"
-          style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}
+          style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}
         >
           <Printer size={15} /> Print / Save PDF
         </button>
@@ -95,7 +95,7 @@ export default function FeeStructurePrintPage() {
         <div className="text-center mb-8 border-b-2 border-indigo-600 pb-6">
           <div className="flex items-center justify-center gap-3 mb-2">
             <div className="w-12 h-12 rounded-xl flex items-center justify-center"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               <GraduationCap size={24} className="text-white" />
             </div>
             <div className="text-left">
@@ -105,7 +105,7 @@ export default function FeeStructurePrintPage() {
             </div>
           </div>
           <div className="mt-3 inline-block px-6 py-1.5 rounded-full text-sm font-bold text-white"
-            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+            style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
             FEE STRUCTURE — ACADEMIC YEAR {year}
           </div>
           <p className="text-xs text-gray-400 mt-2">Printed on {new Date().toLocaleDateString('en-PK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
@@ -136,7 +136,7 @@ export default function FeeStructurePrintPage() {
               {/* Class heading */}
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-extrabold shrink-0"
-                  style={{ background: 'linear-gradient(135deg,#0ea5e9,#0F6B5C)' }}>
+                  style={{ background: 'linear-gradient(135deg,#0ea5e9,#2563eb)' }}>
                   {grp.grade || grp.class_name?.[0] || 'C'}
                 </div>
                 <h2 className="text-base font-extrabold text-gray-900">
@@ -148,7 +148,7 @@ export default function FeeStructurePrintPage() {
 
               <table className="w-full text-sm border-collapse mb-2">
                 <thead>
-                  <tr className="text-white text-xs" style={{ background: 'linear-gradient(90deg,#0F6B5C,#13806E)' }}>
+                  <tr className="text-white text-xs" style={{ background: 'linear-gradient(90deg,#2563eb,#3b82f6)' }}>
                     <th className="px-4 py-2 text-left font-semibold rounded-tl-lg">Fee Head</th>
                     <th className="px-4 py-2 text-center font-semibold">Category</th>
                     <th className="px-4 py-2 text-right font-semibold rounded-tr-lg">Amount (PKR)</th>
@@ -197,7 +197,7 @@ export default function FeeStructurePrintPage() {
                       <td className="px-4 py-2 text-right font-extrabold text-purple-700">{PKR(totalOneTime)}</td>
                     </tr>
                   )}
-                  <tr style={{ background: 'linear-gradient(90deg,#0F6B5C,#13806E)' }}>
+                  <tr style={{ background: 'linear-gradient(90deg,#2563eb,#3b82f6)' }}>
                     <td colSpan={2} className="px-4 py-2.5 text-xs font-extrabold text-white rounded-bl-lg">
                       GRAND TOTAL (All Categories)
                     </td>
@@ -220,7 +220,7 @@ export default function FeeStructurePrintPage() {
             </h2>
             <table className="w-full text-sm border-collapse">
               <thead>
-                <tr className="text-white text-xs" style={{ background: 'linear-gradient(90deg,#0F6B5C,#13806E)' }}>
+                <tr className="text-white text-xs" style={{ background: 'linear-gradient(90deg,#2563eb,#3b82f6)' }}>
                   <th className="px-4 py-2 text-left font-semibold rounded-tl-lg">Class</th>
                   <th className="px-4 py-2 text-right font-semibold">Monthly</th>
                   <th className="px-4 py-2 text-right font-semibold">Admission</th>

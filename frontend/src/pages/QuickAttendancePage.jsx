@@ -25,7 +25,7 @@ function getInitials(name = '') {
 }
 
 const GRAD_PAIRS = [
-  '#0F6B5C,#13806E', '#ec4899,#f43f5e', '#f59e0b,#f97316',
+  '#2563eb,#3b82f6', '#ec4899,#f43f5e', '#f59e0b,#f97316',
   '#06b6d4,#3b82f6', '#10b981,#14b8a6', '#ef4444,#f97316',
 ];
 const avatarGrad = (id) => `linear-gradient(135deg,${GRAD_PAIRS[id % GRAD_PAIRS.length]})`;
@@ -53,7 +53,7 @@ function ClassCard({ cls, onSelect }) {
       className="w-full text-left bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-indigo-400 dark:hover:border-indigo-600 transition-all shadow-sm hover:shadow-md group">
       <div className="flex items-start gap-3">
         <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white font-extrabold text-sm"
-          style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+          style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
           {cls.class_name.slice(0, 2).toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
@@ -213,9 +213,9 @@ export default function QuickAttendancePage() {
     <Layout>
       {/* ── Hero ── */}
       <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
-        style={{ background: 'linear-gradient(135deg, #05231E, #083830)' }}>
+        style={{ background: 'linear-gradient(135deg, #172554, #1e3a8a)' }}>
         <div className="absolute inset-0 opacity-10"
-          style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, #43A08E 0%, transparent 60%)' }} />
+          style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, #60a5fa 0%, transparent 60%)' }} />
         <div className="relative flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -351,7 +351,7 @@ export default function QuickAttendancePage() {
                 onClick={handleSave}
                 disabled={saving}
                 className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-white font-bold text-base shadow-lg disabled:opacity-60 transition"
-                style={{ background: saving ? '#6b7280' : 'linear-gradient(135deg,#0F6B5C,#13806E)' }}
+                style={{ background: saving ? '#6b7280' : 'linear-gradient(135deg,#2563eb,#3b82f6)' }}
               >
                 <Save size={18} />
                 {saving ? 'Saving…' : `Save Attendance (${selectedClass.total} students)`}

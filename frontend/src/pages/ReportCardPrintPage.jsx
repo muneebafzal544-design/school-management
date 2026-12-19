@@ -10,7 +10,7 @@ const URDU_FONT_FAMILY = "'Noto Nastaliq Urdu', Arial, serif";
 const GRADE_SCALE = [
   { grade: 'A1', min: 90, max: 100, label: 'Distinction',  color: '#15803d', bg: '#f0fdf4', border: '#86efac' },
   { grade: 'A',  min: 80, max: 89,  label: 'Excellent',    color: '#1d4ed8', bg: '#eff6ff', border: '#93c5fd' },
-  { grade: 'B',  min: 70, max: 79,  label: 'Very Good',    color: '#0C574B', bg: '#faf5ff', border: '#77BEAF' },
+  { grade: 'B',  min: 70, max: 79,  label: 'Very Good',    color: '#1d4ed8', bg: '#faf5ff', border: '#93c5fd' },
   { grade: 'C',  min: 60, max: 69,  label: 'Good',         color: '#0891b2', bg: '#ecfeff', border: '#67e8f9' },
   { grade: 'D',  min: 50, max: 59,  label: 'Pass',         color: '#d97706', bg: '#fffbeb', border: '#fcd34d' },
   { grade: 'F',  min: 0,  max: 49,  label: 'Fail',         color: '#dc2626', bg: '#fef2f2', border: '#fca5a5' },
@@ -424,7 +424,7 @@ export default function ReportCardPrintPage() {
         <button
           className="close-btn"
           onClick={() => setIsUrdu(v => !v)}
-          style={{ background: isUrdu ? '#0C574B' : '#475569', minWidth: 90 }}
+          style={{ background: isUrdu ? '#1d4ed8' : '#475569', minWidth: 90 }}
         >
           {isUrdu ? 'English' : 'اردو'}
         </button>

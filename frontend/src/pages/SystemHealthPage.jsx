@@ -144,7 +144,7 @@ export default function SystemHealthPage() {
                 <XAxis dataKey="minute" tick={{ fontSize: 10, fill: '#94a3b8' }} interval={9} />
                 <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} unit="ms" />
                 <Tooltip content={<CustomTooltip />} />
-                <Line type="monotone" dataKey="avg_ms"  stroke="#0F6B5C" strokeWidth={2} dot={false} name="Avg" />
+                <Line type="monotone" dataKey="avg_ms"  stroke="#2563eb" strokeWidth={2} dot={false} name="Avg" />
                 <Line type="monotone" dataKey="p95_ms"  stroke="#f59e0b" strokeWidth={1.5} dot={false} name="p95" strokeDasharray="4 2" />
               </LineChart>
             </ResponsiveContainer>

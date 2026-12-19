@@ -81,7 +81,7 @@ export default function ChangePasswordPage() {
 
           {/* Header */}
           <div className="px-8 py-7 text-center border-b border-slate-100 dark:border-slate-800"
-            style={{ background: 'linear-gradient(135deg, #05231E, #0F6B5C)' }}>
+            style={{ background: 'linear-gradient(135deg, #172554, #2563eb)' }}>
             <div className="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-4">
               <ShieldCheck size={26} className="text-white" />
             </div>
@@ -118,7 +118,7 @@ export default function ChangePasswordPage() {
 
             <button type="submit" disabled={loading}
               className="w-full py-3 rounded-xl text-sm font-bold text-white transition-opacity disabled:opacity-60"
-              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
+              style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}>
               {loading ? 'Saving…' : 'Set New Password & Continue'}
             </button>
           </form>

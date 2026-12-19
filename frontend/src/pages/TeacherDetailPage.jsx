@@ -379,8 +379,8 @@ function MetricsTab({ teacherId }) {
       {/* Summary KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: 'Classes',        value: data.summary?.totalClasses    ?? '—', color: '#0F6B5C' },
-          { label: 'Students',       value: data.summary?.totalStudents   ?? '—', color: '#13806E' },
+          { label: 'Classes',        value: data.summary?.totalClasses    ?? '—', color: '#2563eb' },
+          { label: 'Students',       value: data.summary?.totalStudents   ?? '—', color: '#3b82f6' },
           { label: 'Homework Assigned', value: data.summary?.totalHomework ?? '—', color: '#f59e0b' },
           { label: 'Syllabus Topics', value: data.summary?.totalTopics    ?? '—', color: '#10b981' },
         ].map(k => (
@@ -410,7 +410,7 @@ function MetricsTab({ teacherId }) {
                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                 <YAxis domain={[0, 100]} tickFormatter={v => `${v}%`} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={v => [`${v}%`, 'Attendance Rate']} contentStyle={{ borderRadius: 10, border: 'none', fontSize: 12 }} />
-                <Bar dataKey="rate" name="Attendance %" fill="#0F6B5C" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="rate" name="Attendance %" fill="#2563eb" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -458,7 +458,7 @@ function MetricsTab({ teacherId }) {
                   <XAxis type="number" domain={[0, 100]} tickFormatter={v => `${v}%`} tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                   <YAxis type="category" dataKey="subject_name" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} width={80} />
                   <Tooltip formatter={v => [`${parseFloat(v).toFixed(1)}%`, 'Avg Score']} contentStyle={{ borderRadius: 10, border: 'none', fontSize: 12 }} />
-                  <Bar dataKey="avg_pct" name="Avg Score" fill="#13806E" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="avg_pct" name="Avg Score" fill="#3b82f6" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -532,7 +532,7 @@ export default function TeacherDetailPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
 
         {/* ── Sticky page header ── */}
-        <div className="sticky top-14 lg:top-0 z-20 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8">
+        <div className="sticky top-14 z-20 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -702,7 +702,7 @@ export default function TeacherDetailPage() {
                   <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-                        style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
+                        style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}>
                         <BookOpen size={13} className="text-white" />
                       </div>
                       <div>
@@ -728,7 +728,7 @@ export default function TeacherDetailPage() {
                             className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-indigo-200 dark:hover:border-indigo-700 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 cursor-pointer transition-all group"
                           >
                             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
+                              style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}>
                               <BookOpen size={14} className="text-white" />
                             </div>
                             <div className="flex-1 min-w-0">

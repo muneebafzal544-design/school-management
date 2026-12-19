@@ -111,7 +111,7 @@ function InterventionPanel({ studentId, onClose }) {
               </div>
               <button onClick={handleSave} disabled={saving}
                 className="w-full py-2 rounded-xl text-white text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-50"
-                style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+                style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
                 <Save size={12} /> {saving ? 'Saving…' : 'Log Contact'}
               </button>
             </div>
@@ -158,7 +158,7 @@ const BAND_CONFIG = {
 };
 
 const SIGNALS = [
-  { key: 'attendance_score', label: 'Attendance', icon: ClipboardCheck, color: '#0F6B5C' },
+  { key: 'attendance_score', label: 'Attendance', icon: ClipboardCheck, color: '#2563eb' },
   { key: 'exam_score',       label: 'Exams',      icon: BookOpen,       color: '#f59e0b' },
   { key: 'homework_score',   label: 'Homework',   icon: NotebookPen,    color: '#10b981' },
   { key: 'fee_score',        label: 'Fees',       icon: Banknote,       color: '#ef4444' },

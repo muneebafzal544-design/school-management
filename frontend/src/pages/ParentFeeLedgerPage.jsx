@@ -183,10 +183,10 @@ export default function ParentFeeLedgerPage() {
       {/* Header */}
       <div
         className="relative overflow-hidden px-6 pt-10 pb-20"
-        style={{ background: 'linear-gradient(135deg, #0C574B, #0A463D)' }}
+        style={{ background: 'linear-gradient(135deg, #1d4ed8, #1e40af)' }}
       >
         <div className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, #43A08E 0%, transparent 60%)' }} />
+          style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, #60a5fa 0%, transparent 60%)' }} />
         <div className="relative">
           <p className="text-violet-300 text-sm font-semibold mb-1">Fee Ledger</p>
           <h1 className="text-2xl font-extrabold text-white">{student.full_name || 'Student'}</h1>

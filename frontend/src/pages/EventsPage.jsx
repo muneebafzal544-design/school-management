@@ -7,16 +7,16 @@ import { INPUT_CLS, SELECT_CLS } from '../components/ui/Input';
 import { getEvents, createEvent, updateEvent, deleteEvent } from '../api/events';
 
 const EVENT_TYPES = [
-  { value: 'general',   label: 'General',    color: '#0F6B5C' },
+  { value: 'general',   label: 'General',    color: '#2563eb' },
   { value: 'exam',      label: 'Exam',       color: '#dc2626' },
   { value: 'holiday',   label: 'Holiday',    color: '#16a34a' },
   { value: 'meeting',   label: 'Meeting',    color: '#d97706' },
   { value: 'sport',     label: 'Sports',     color: '#0891b2' },
-  { value: 'trip',      label: 'Trip',       color: '#0C574B' },
+  { value: 'trip',      label: 'Trip',       color: '#1d4ed8' },
   { value: 'ceremony',  label: 'Ceremony',   color: '#ec4899' },
 ];
 
-function typeColor(t) { return EVENT_TYPES.find(x => x.value === t)?.color || '#0F6B5C'; }
+function typeColor(t) { return EVENT_TYPES.find(x => x.value === t)?.color || '#2563eb'; }
 function typeLabel(t) { return EVENT_TYPES.find(x => x.value === t)?.label || t; }
 
 const DAYS  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -31,7 +31,7 @@ function EventModal({ ev, onClose, onSaved }) {
     title: ev.title || '', description: ev.description || '',
     start_date: ev.start_date?.slice(0,10) || '', end_date: ev.end_date?.slice(0,10) || '',
     type: ev.type || 'general', color: ev.color || defaultType.color, is_holiday: ev.is_holiday || false,
-  } : { title:'', description:'', start_date:'', end_date:'', type:'general', color:'#0F6B5C', is_holiday:false };
+  } : { title:'', description:'', start_date:'', end_date:'', type:'general', color:'#2563eb', is_holiday:false };
 
   const [form, setForm] = useState(init);
   const [saving, setSaving] = useState(false);
@@ -184,7 +184,7 @@ export default function EventsPage() {
 
         {/* Hero */}
         <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
-          style={{ background: 'linear-gradient(135deg, #0F6B5C, #0C574B, #ec4899)' }}>
+          style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8, #ec4899)' }}>
           <div className="absolute -top-12 -right-12 w-56 h-56 bg-white/5 rounded-full" />
           <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-white/5 rounded-full" />
           <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

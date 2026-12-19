@@ -37,7 +37,7 @@ const STATUS_PRINT = {
   paid:    { label: 'PAID',    style: { color: '#15803d', fontWeight: '700' } },
   partial: { label: 'PARTIAL', style: { color: '#b45309', fontWeight: '700' } },
   unpaid:  { label: 'UNPAID',  style: { color: '#dc2626', fontWeight: '700' } },
-  overdue: { label: 'OVERDUE', style: { color: '#0C574B', fontWeight: '700' } },
+  overdue: { label: 'OVERDUE', style: { color: '#1d4ed8', fontWeight: '700' } },
   waived:  { label: 'WAIVED',  style: { color: '#0369a1', fontWeight: '700' } },
 };
 

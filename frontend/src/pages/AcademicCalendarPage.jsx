@@ -11,16 +11,16 @@ import { getEvents, seedNationalHolidays, seedIslamicHolidays } from '../api/eve
 
 /* ── Event type config ─────────────────────────────────────────────────── */
 const EVENT_TYPES = [
-  { value: 'general',  label: 'General',   color: '#0F6B5C', Icon: Star        },
+  { value: 'general',  label: 'General',   color: '#2563eb', Icon: Star        },
   { value: 'exam',     label: 'Exam',      color: '#dc2626', Icon: BookOpen    },
   { value: 'holiday',  label: 'Holiday',   color: '#16a34a', Icon: Sun         },
   { value: 'meeting',  label: 'Meeting',   color: '#d97706', Icon: Users       },
   { value: 'sport',    label: 'Sports',    color: '#0891b2', Icon: Trophy      },
-  { value: 'trip',     label: 'Trip',      color: '#0C574B', Icon: Bus         },
+  { value: 'trip',     label: 'Trip',      color: '#1d4ed8', Icon: Bus         },
   { value: 'ceremony', label: 'Ceremony',  color: '#ec4899', Icon: PartyPopper },
 ];
 
-function typeColor(t) { return EVENT_TYPES.find(x => x.value === t)?.color || '#0F6B5C'; }
+function typeColor(t) { return EVENT_TYPES.find(x => x.value === t)?.color || '#2563eb'; }
 function typeLabel(t) { return EVENT_TYPES.find(x => x.value === t)?.label || t; }
 function TypeIcon({ type, size = 12 }) {
   const match = EVENT_TYPES.find(x => x.value === type);

@@ -70,7 +70,7 @@ export default function ClassDetailPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
 
         {/* ── Sticky header ── */}
-        <div className="sticky top-14 lg:top-0 z-20 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8">
+        <div className="sticky top-14 z-20 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button onClick={() => navigate('/classes')}
@@ -111,7 +111,7 @@ export default function ClassDetailPage() {
             {/* Class info card */}
             <div className="rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-sm">
               <div className="px-6 py-6 text-white"
-                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E, #0C574B)' }}>
+                style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6, #1d4ed8)' }}>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
                     <h2 className="text-2xl font-extrabold">{cls.name}</h2>
@@ -281,10 +281,10 @@ function AnalyticsTab({ analytics, loading, cardCls, thCls, tdCls }) {
           sub="This month" barColor="#10b981" barPct={attendanceRate}
         />
         <KpiCard
-          label="Fee Collected" icon={Banknote} iconColor="#0F6B5C"
+          label="Fee Collected" icon={Banknote} iconColor="#2563eb"
           value={feeStats.collectionRate !== null ? `${feeStats.collectionRate}%` : '—'}
           sub={`PKR ${fmt(feeStats.totalPaid)} / ${fmt(feeStats.totalBilled)}`}
-          barColor="#0F6B5C" barPct={feeStats.collectionRate}
+          barColor="#2563eb" barPct={feeStats.collectionRate}
         />
         <KpiCard
           label="Paying Students" icon={Users} iconColor="#f59e0b"
@@ -321,7 +321,7 @@ function AnalyticsTab({ analytics, loading, cardCls, thCls, tdCls }) {
                 />
                 <Bar dataKey="rate" radius={[6, 6, 0, 0]}>
                   {attendanceByWeek.map((entry, i) => (
-                    <Cell key={i} fill={entry.rate >= 75 ? '#0F6B5C' : entry.rate >= 50 ? '#f59e0b' : '#ef4444'} />
+                    <Cell key={i} fill={entry.rate >= 75 ? '#2563eb' : entry.rate >= 50 ? '#f59e0b' : '#ef4444'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -440,7 +440,7 @@ function RankTable({ title, icon: Icon, iconColor, rows, thCls, tdCls, bottom })
             <tbody className="divide-y divide-slate-50 dark:divide-slate-800/60">
               {rows.map((s, i) => {
                 const pct = parseFloat(s.avg_pct);
-                const color = pct >= 80 ? '#10b981' : pct >= 60 ? '#0F6B5C' : pct >= 50 ? '#f59e0b' : '#ef4444';
+                const color = pct >= 80 ? '#10b981' : pct >= 60 ? '#2563eb' : pct >= 50 ? '#f59e0b' : '#ef4444';
                 return (
                   <tr key={s.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/20 transition-colors">
                     <td className={`${tdCls} font-bold text-slate-400`}>

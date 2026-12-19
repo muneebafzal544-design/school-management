@@ -135,7 +135,7 @@ export default function OnlinePaymentsPage() {
                       <td className="px-4 py-3 font-medium text-gray-900 dark:text-white whitespace-nowrap">{row.student_name}</td>
                       <td className="px-4 py-3 text-gray-600 dark:text-gray-400 font-mono text-xs">{row.invoice_no}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="text-xs font-semibold px-2 py-1 rounded-full" style={{ background: (GATEWAY_COLORS[row.gateway] || '#0F6B5C') + '18', color: GATEWAY_COLORS[row.gateway] || '#0F6B5C' }}>
+                        <span className="text-xs font-semibold px-2 py-1 rounded-full" style={{ background: (GATEWAY_COLORS[row.gateway] || '#2563eb') + '18', color: GATEWAY_COLORS[row.gateway] || '#2563eb' }}>
                           {row.gateway === 'jazzcash' ? 'JazzCash' : 'EasyPaisa'}
                         </span>
                       </td>

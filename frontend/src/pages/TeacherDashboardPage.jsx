@@ -257,10 +257,10 @@ export default function TeacherDashboardPage() {
       {/* Hero */}
       <div
         className="relative overflow-hidden px-6 pt-10 pb-20"
-        style={{ background: 'linear-gradient(135deg, #083830, #05231E)' }}
+        style={{ background: 'linear-gradient(135deg, #1e3a8a, #172554)' }}
       >
         <div className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, #43A08E 0%, transparent 60%)' }} />
+          style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, #60a5fa 0%, transparent 60%)' }} />
         <div className="relative max-w-3xl">
           <p className="text-indigo-300 text-sm font-semibold mb-1">{greeting()}</p>
           <h1 className="text-3xl font-extrabold text-white mb-1">{user.name}</h1>
@@ -275,7 +275,7 @@ export default function TeacherDashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Link to="/quick-attendance"
             className="flex items-center gap-4 p-4 rounded-2xl text-white shadow-lg hover:shadow-xl transition-all group"
-            style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
+            style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}>
             <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <Zap size={22} className="text-white" />
             </div>

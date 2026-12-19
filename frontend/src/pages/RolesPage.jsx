@@ -43,8 +43,8 @@ const MODULE_META = {
 
 const ROLE_COLOR_OPTIONS = [
   '#ef4444', '#f97316', '#f59e0b', '#84cc16',
-  '#10b981', '#06b6d4', '#3b82f6', '#13806E',
-  '#ec4899', '#0F6B5C', '#64748b',
+  '#10b981', '#06b6d4', '#3b82f6', '#3b82f6',
+  '#ec4899', '#2563eb', '#64748b',
 ];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -52,7 +52,7 @@ function RoleBadge({ role }) {
   return (
     <span
       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-white text-xs font-semibold"
-      style={{ backgroundColor: role.color || '#0F6B5C' }}
+      style={{ backgroundColor: role.color || '#2563eb' }}
     >
       {role.label}
     </span>
@@ -134,7 +134,7 @@ function PermissionGroup({ module, perms, selected, onChange, disabled }) {
 
 // ── Create Role Modal ─────────────────────────────────────────────────────────
 function CreateRoleModal({ onClose, onCreated }) {
-  const [form, setForm] = useState({ name: '', label: '', description: '', color: '#0F6B5C' });
+  const [form, setForm] = useState({ name: '', label: '', description: '', color: '#2563eb' });
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e) {
@@ -358,7 +358,7 @@ function UsersTab({ roles }) {
       toast.success('Role updated');
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole,
         role_label: roles.find(r => r.name === newRole)?.label || newRole,
-        role_color: roles.find(r => r.name === newRole)?.color || '#0F6B5C',
+        role_color: roles.find(r => r.name === newRole)?.color || '#2563eb',
       } : u));
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to update role');
@@ -436,7 +436,7 @@ function UsersTab({ roles }) {
                   <td className="px-4 py-3 text-slate-500 dark:text-slate-400 font-mono text-xs">{user.username}</td>
                   <td className="px-4 py-3">
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-white text-xs font-semibold"
-                      style={{ backgroundColor: user.role_color || '#0F6B5C' }}>
+                      style={{ backgroundColor: user.role_color || '#2563eb' }}>
                       {user.role_label || user.role}
                     </span>
                     {user.is_owner && (

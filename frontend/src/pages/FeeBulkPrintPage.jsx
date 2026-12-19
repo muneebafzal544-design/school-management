@@ -11,7 +11,7 @@ const STATUS_LABEL = {
 };
 const STATUS_COLOR = {
   paid: '#16a34a', partial: '#d97706', unpaid: '#dc2626',
-  overdue: '#0C574B', cancelled: '#94a3b8', waived: '#0ea5e9',
+  overdue: '#1d4ed8', cancelled: '#94a3b8', waived: '#0ea5e9',
 };
 const TYPE_LABEL = { admission: 'Admission', monthly: 'Monthly Fee', one_time: 'One-Time' };
 
@@ -302,7 +302,7 @@ export default function FeeBulkPrintPage() {
         .school-name { font-size: 13px; font-weight: 800; color: #1e293b; letter-spacing: 0.02em; }
         .school-sub  { font-size: 9px; color: #64748b; margin-top: 1px; text-transform: uppercase; letter-spacing: 0.08em; }
         .slip-meta   { text-align: right; }
-        .invoice-no  { font-size: 11px; font-weight: 700; color: #0A463D; font-family: monospace; }
+        .invoice-no  { font-size: 11px; font-weight: 700; color: #1e40af; font-family: monospace; }
         .copy-label  { font-size: 8px; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
         .status-badge {
           display: inline-block;

@@ -20,13 +20,13 @@ export default function Layout({ children }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F5F7F6] dark:bg-slate-950 transition-colors duration-300">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
       {/* Fixed sidebar — taken out of normal flow */}
-      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} onSearch={() => setSearchOpen(true)} />
+      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main area: offset by sidebar width on lg+ */}
       <div className="lg:ml-64 min-h-screen flex flex-col">
-        {/* Mobile-only topbar (hidden on lg+) */}
+        {/* Top bar */}
         <Topbar onMenuClick={() => setSidebarOpen(true)} onSearch={() => setSearchOpen(true)} />
 
         {/* Page content */}

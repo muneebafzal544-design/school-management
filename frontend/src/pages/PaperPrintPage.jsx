@@ -87,7 +87,7 @@ export default function PaperPrintPage() {
         <span className="text-sm font-semibold text-slate-700 flex-1">{paper.title}</span>
         <button onClick={() => window.print()}
           className="px-5 py-2 rounded-lg text-sm font-bold text-white"
-          style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+          style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
           🖨 Print Paper
         </button>
         <button onClick={() => window.close()}

@@ -47,7 +47,7 @@ const STATUS_CONFIG = {
   paid:      { label: 'Paid',     color: '#16a34a', bg: '#f0fdf4', border: '#86efac', dot: 'bg-emerald-500' },
   partial:   { label: 'Partial',  color: '#d97706', bg: '#fffbeb', border: '#fcd34d', dot: 'bg-amber-500'   },
   unpaid:    { label: 'Unpaid',   color: '#dc2626', bg: '#fef2f2', border: '#fca5a5', dot: 'bg-red-500'     },
-  overdue:   { label: 'Overdue',  color: '#0C574B', bg: '#faf5ff', border: '#d8b4fe', dot: 'bg-purple-500'  },
+  overdue:   { label: 'Overdue',  color: '#1d4ed8', bg: '#faf5ff', border: '#d8b4fe', dot: 'bg-purple-500'  },
   cancelled: { label: 'Cancelled',color: '#64748b', bg: '#f8fafc', border: '#cbd5e1', dot: 'bg-slate-400'   },
   waived:    { label: 'Waived',   color: '#0ea5e9', bg: '#f0f9ff', border: '#bae6fd', dot: 'bg-sky-500'     },
 };
@@ -353,7 +353,7 @@ function WhatsAppReminderModal({ inv, onClose }) {
                           className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all"
                           style={isCopied
                             ? { borderColor: '#16a34a', color: '#16a34a', background: '#f0fdf4' }
-                            : { borderColor: '#0F6B5C', color: '#0F6B5C', background: 'white' }}
+                            : { borderColor: '#2563eb', color: '#2563eb', background: 'white' }}
                         >
                           {isCopied ? <Check size={11} /> : <Copy size={11} />}
                           {isCopied ? 'Copied' : 'Copy'}
@@ -429,7 +429,7 @@ function WhatsAppReminderModal({ inv, onClose }) {
                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all disabled:opacity-50"
                 style={copiedId === current.id
                   ? { borderColor: '#16a34a', color: '#16a34a', background: '#f0fdf4' }
-                  : { borderColor: '#0F6B5C', color: '#0F6B5C', background: 'white' }}
+                  : { borderColor: '#2563eb', color: '#2563eb', background: 'white' }}
               >
                 {copiedId === current.id ? <Check size={15} /> : <Copy size={15} />}
                 {copiedId === current.id ? 'Copied!' : 'Copy Message'}
@@ -557,7 +557,7 @@ function OnlinePayModal({ invoice, onClose, onPaid }) {
 
               <button onClick={handleInitiate} disabled={busy}
                 className="w-full py-3 rounded-xl text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-opacity"
-                style={{ background: GATEWAYS.find(g => g.id === gateway)?.color || '#0F6B5C' }}>
+                style={{ background: GATEWAYS.find(g => g.id === gateway)?.color || '#2563eb' }}>
                 {busy ? <><Loader2 size={16} className="animate-spin" /> Initiating…</> : <><Smartphone size={16} /> Send OTP & Pay</>}
               </button>
             </>
@@ -735,7 +735,7 @@ function InvoiceDetailModal({ invoiceId, onClose, onPayClick, onWhatsApp, onOnli
               </button>
               <button onClick={() => onOnlinePayClick && onOnlinePayClick(inv)}
                 className="flex-1 py-3 rounded-xl text-white font-semibold flex items-center justify-center gap-2 shadow-md"
-                style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+                style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
                 <Smartphone size={16} />
                 Pay Online
               </button>
@@ -814,7 +814,7 @@ function CreateInvoiceModal({ onClose, onCreated, feeHeads }) {
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               <FileText size={16} className="text-white" />
             </div>
             <div>
@@ -871,7 +871,7 @@ function CreateInvoiceModal({ onClose, onCreated, feeHeads }) {
             {[['admission','Admission'],['monthly','Monthly'],['one_time','One-Time']].map(([k, l]) => (
               <button key={k} type="button" onClick={() => setType(k)}
                 className={`py-2 rounded-xl text-xs font-semibold border transition-all ${invoiceType === k ? 'text-white border-transparent shadow-sm' : 'text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-indigo-300'}`}
-                style={invoiceType === k ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
+                style={invoiceType === k ? { background: 'linear-gradient(135deg,#2563eb,#3b82f6)' } : {}}>
                 {l}
               </button>
             ))}
@@ -960,7 +960,7 @@ function CreateInvoiceModal({ onClose, onCreated, feeHeads }) {
             </button>
             <button type="submit" disabled={saving}
               className="flex-1 px-4 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60 flex items-center justify-center gap-2 shadow-md"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <ReceiptText size={14} />}
               Create Invoice
             </button>
@@ -1025,7 +1025,7 @@ const INST_STATUS = {
   unpaid:  { label: 'Unpaid',  bg: '#fef2f2', color: '#dc2626', border: '#fca5a5' },
   partial: { label: 'Partial', bg: '#fffbeb', color: '#d97706', border: '#fcd34d' },
   paid:    { label: 'Paid',    bg: '#f0fdf4', color: '#16a34a', border: '#86efac' },
-  overdue: { label: 'Overdue', bg: '#faf5ff', color: '#0C574B', border: '#d8b4fe' },
+  overdue: { label: 'Overdue', bg: '#faf5ff', color: '#1d4ed8', border: '#d8b4fe' },
 };
 const INST_METHODS = ['cash', 'bank', 'online', 'cheque'];
 
@@ -1187,7 +1187,7 @@ function InstallmentModal({ invoice, onClose, onUpdated }) {
                 </div>
                 <div className="w-full bg-slate-200 dark:bg-slate-600 rounded-full h-2.5 overflow-hidden">
                   <div className="h-2.5 rounded-full transition-all duration-500"
-                    style={{ width: `${pct}%`, background: pct === 100 ? '#16a34a' : '#0F6B5C' }} />
+                    style={{ width: `${pct}%`, background: pct === 100 ? '#16a34a' : '#2563eb' }} />
                 </div>
                 <div className="flex justify-between mt-1.5">
                   <span className="text-xs text-slate-400">Paid: Rs. {fmt(paidAmount)}</span>
@@ -1446,7 +1446,7 @@ function InvoicesTab({ classes, feeHeads }) {
             </button>
             <button onClick={() => setShowCreate(true)}
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               <Plus size={14} /> New Invoice
             </button>
           </div>
@@ -1457,7 +1457,7 @@ function InvoicesTab({ classes, feeHeads }) {
       {invoices.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           {[
-            { l: 'Total Billed',  v: totals.billed,    color: '#0F6B5C' },
+            { l: 'Total Billed',  v: totals.billed,    color: '#2563eb' },
             { l: 'Collected',     v: totals.collected, color: '#16a34a' },
             { l: 'Outstanding',   v: totals.balance,   color: '#dc2626' },
           ].map(({ l, v, color }) => (
@@ -1729,7 +1729,7 @@ function GenerateTab({ classes }) {
           {[['monthly','Monthly Fees'],['admission','Admission Invoice']].map(([k, l]) => (
             <button key={k} onClick={() => setMode(k)}
               className={`flex-1 py-2.5 text-sm font-medium transition-all ${mode === k ? 'text-white' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
-              style={mode === k ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
+              style={mode === k ? { background: 'linear-gradient(135deg,#2563eb,#3b82f6)' } : {}}>
               {l}
             </button>
           ))}
@@ -1815,7 +1815,7 @@ function GenerateTab({ classes }) {
 
         <button onClick={handleGenerate} disabled={loading}
           className="w-full py-3 rounded-xl text-white font-semibold flex items-center justify-center gap-2 shadow-md disabled:opacity-60"
-          style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+          style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
           {loading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <ReceiptText size={16} />}
           Generate {mode === 'monthly' ? 'Monthly Fees' : 'Admission Invoice'}
         </button>
@@ -2147,7 +2147,7 @@ function ConcessionsTab({ classes, feeHeads }) {
           )}
           <button onClick={() => setBulkWaiverOpen(true)}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md ml-auto"
-            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+            style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
             <Users2 size={14} /> Bulk Class Waiver
           </button>
         </div>
@@ -2404,7 +2404,7 @@ function SetupTab({ classes }) {
             {editHead && <button onClick={() => { setEditHead(null); setHeadForm({ name: '', category: 'monthly', description: '' }); }} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 text-sm"><X size={14} /></button>}
             <button onClick={handleSaveHead} disabled={saving}
               className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-medium disabled:opacity-60"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               <Plus size={14} /> {editHead ? 'Update' : 'Add Fee Head'}
             </button>
           </div>
@@ -2441,7 +2441,7 @@ function SetupTab({ classes }) {
               window.open(`/fees/structure/print?${p}`, '_blank');
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-colors"
-            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}
+            style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}
           >
             <Printer size={13} /> Print Structure
           </button>
@@ -2583,7 +2583,7 @@ function ReportsTab({ classes }) {
       {/* Summary totals */}
       {summary.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
-          {[['Total Billed', totalBilled, '#0F6B5C'], ['Collected', totalCollected, '#16a34a'], ['Pending', totalPending, '#dc2626']].map(([l, v, c]) => (
+          {[['Total Billed', totalBilled, '#2563eb'], ['Collected', totalCollected, '#16a34a'], ['Pending', totalPending, '#dc2626']].map(([l, v, c]) => (
             <div key={l} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div className="text-xs text-slate-400 mb-1">{l}</div>
               <div className="text-2xl font-bold" style={{ color: c }}>Rs. {fmt(v)}</div>
@@ -2600,7 +2600,7 @@ function ReportsTab({ classes }) {
         {[['monthly','Monthly Summary'],['outstanding','Outstanding Balances'],['class-collection','Class Collection']].map(([k, l]) => (
           <button key={k} onClick={() => { setTab(k); if (k === 'class-collection') loadClassCollection(); }}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${tab === k ? 'text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
-            style={tab === k ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
+            style={tab === k ? { background: 'linear-gradient(135deg,#2563eb,#3b82f6)' } : {}}>
             {l}
           </button>
         ))}

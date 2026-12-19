@@ -227,7 +227,7 @@ export default function QuizResultsPage() {
             <div className="flex justify-end">
               <button onClick={handleSaveGrades} disabled={savingGrades}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
+                style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}>
                 {savingGrades ? 'Saving…' : 'Save Grades'}
               </button>
             </div>

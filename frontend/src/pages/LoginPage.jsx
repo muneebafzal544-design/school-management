@@ -13,7 +13,7 @@ const ROLE_HOME = {
 };
 
 const DEMO_ACCOUNTS = [
-  { role: 'Admin',       username: 'admin',      password: 'admin123',      color: '#0F6B5C', bg: 'rgba(15,107,92,0.15)',  border: 'rgba(15,107,92,0.3)'  },
+  { role: 'Admin',       username: 'admin',      password: 'admin123',      color: '#2563eb', bg: 'rgba(37,99,235,0.15)',  border: 'rgba(37,99,235,0.3)'  },
   { role: 'Teacher',     username: 'teacher',    password: 'teacher123',    color: '#0ea5e9', bg: 'rgba(14,165,233,0.15)',  border: 'rgba(14,165,233,0.3)'  },
   { role: 'Student',     username: 'student',    password: 'student123',    color: '#10b981', bg: 'rgba(16,185,129,0.15)', border: 'rgba(16,185,129,0.3)'  },
   { role: 'Super Admin', username: 'superadmin', password: 'superadmin123', color: '#f59e0b', bg: 'rgba(245,158,11,0.15)', border: 'rgba(245,158,11,0.3)'  },
@@ -192,16 +192,16 @@ export default function LoginPage() {
       {/* Background blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-10"
-          style={{ background: 'radial-gradient(circle, #0F6B5C, transparent)' }} />
+          style={{ background: 'radial-gradient(circle, #2563eb, transparent)' }} />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full opacity-10"
-          style={{ background: 'radial-gradient(circle, #13806E, transparent)' }} />
+          style={{ background: 'radial-gradient(circle, #3b82f6, transparent)' }} />
       </div>
 
       <div className="relative w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl shadow-2xl mb-4"
-            style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
+            style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}>
             <GraduationCap size={32} className="text-white" />
           </div>
           <h1 className="text-3xl font-extrabold text-white">SchoolMS</h1>
@@ -260,7 +260,7 @@ export default function LoginPage() {
                 type="submit"
                 disabled={!schoolInfo || resolving}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}
+                style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}
               >
                 Continue <ArrowRight size={15} />
               </button>
@@ -336,7 +336,7 @@ export default function LoginPage() {
                 type="submit"
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}
+                style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}
               >
                 {loading
                   ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Signing in…</>
@@ -375,7 +375,7 @@ export default function LoginPage() {
                 type="submit"
                 disabled={loading || totpCode.length !== 6}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}
+                style={{ background: 'linear-gradient(135deg, #2563eb, #3b82f6)' }}
               >
                 {loading
                   ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Verifying…</>

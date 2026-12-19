@@ -39,7 +39,7 @@ export default function AnnualReportPage() {
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-md"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               <FileText size={20} className="text-white" />
             </div>
             <div>
@@ -64,7 +64,7 @@ export default function AnnualReportPage() {
             </button>
             <button onClick={() => window.print()}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all"
-              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
+              style={{ background: 'linear-gradient(135deg,#2563eb,#3b82f6)' }}>
               <Printer size={14} /> Print Report
             </button>
           </div>
@@ -86,9 +86,9 @@ export default function AnnualReportPage() {
             </div>
 
             {/* ── Section: Enrollment ── */}
-            <ReportSection title="Enrollment" icon={Users} iconColor="#0F6B5C">
+            <ReportSection title="Enrollment" icon={Users} iconColor="#2563eb">
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                <Stat label="Active Students" value={data.enrollment.active_students} accent="#0F6B5C" />
+                <Stat label="Active Students" value={data.enrollment.active_students} accent="#2563eb" />
                 <Stat label="Total Enrolled" value={data.enrollment.total_enrolled} />
                 <Stat label="Male" value={data.enrollment.male_count} />
                 <Stat label="Female" value={data.enrollment.female_count} />
@@ -97,9 +97,9 @@ export default function AnnualReportPage() {
             </ReportSection>
 
             {/* ── Section: Staff ── */}
-            <ReportSection title="Staff" icon={UserCheck} iconColor="#13806E">
+            <ReportSection title="Staff" icon={UserCheck} iconColor="#3b82f6">
               <div className="grid grid-cols-2 gap-4">
-                <Stat label="Active Teachers" value={data.teachers.active_teachers} accent="#13806E" />
+                <Stat label="Active Teachers" value={data.teachers.active_teachers} accent="#3b82f6" />
                 <Stat label="Total Staff" value={data.teachers.total_teachers} />
               </div>
             </ReportSection>
@@ -182,7 +182,7 @@ export default function AnnualReportPage() {
             {/* ── Section: Financials ── */}
             <ReportSection title="Financials" icon={TrendingUp} iconColor="#f97316">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <Stat label="Total Income"   value={`PKR ${fmt(data.income.total)}`} accent="#0F6B5C" />
+                <Stat label="Total Income"   value={`PKR ${fmt(data.income.total)}`} accent="#2563eb" />
                 <Stat label="Total Expenses" value={`PKR ${fmt(data.expenses.total)}`} accent="#f97316" />
                 <Stat label="Net"            value={`PKR ${fmt(data.income.total - data.expenses.total)}`} accent={data.income.total >= data.expenses.total ? '#10b981' : '#ef4444'} />
                 <Stat label="Expense Txns"   value={data.expenses.transactions} />

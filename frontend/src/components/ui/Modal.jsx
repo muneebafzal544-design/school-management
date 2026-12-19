@@ -151,8 +151,8 @@ export function ConfirmDialog({ isOpen, onConfirm, onCancel, title, message, con
             style={{
               background: danger
                 ? 'linear-gradient(135deg, #ef4444, #f97316)'
-                : 'linear-gradient(135deg, #0F6B5C, #13806E)',
-              boxShadow: danger ? '0 4px 20px -4px rgba(239,68,68,0.4)' : '0 4px 20px -4px rgba(15,107,92,0.4)',
+                : 'linear-gradient(135deg, #2563eb, #3b82f6)',
+              boxShadow: danger ? '0 4px 20px -4px rgba(239,68,68,0.4)' : '0 4px 20px -4px rgba(37,99,235,0.4)',
             }}
           >
             {confirmLabel}

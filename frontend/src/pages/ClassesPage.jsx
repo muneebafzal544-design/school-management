@@ -14,9 +14,9 @@ import ClassFormModal from '../components/ClassFormModal';
 
 /* ── Gradient palette for class cards ── */
 const CARD_GRADIENTS = [
-  ['#13806E','#0C574B'], ['#3b82f6','#0F6B5C'], ['#06b6d4','#3b82f6'],
+  ['#3b82f6','#1d4ed8'], ['#3b82f6','#2563eb'], ['#06b6d4','#3b82f6'],
   ['#14b8a6','#10b981'], ['#10b981','#0d9488'], ['#f59e0b','#ea580c'],
-  ['#f97316','#dc2626'], ['#ec4899','#f43f5e'], ['#0F6B5C','#0C574B'],
+  ['#f97316','#dc2626'], ['#ec4899','#f43f5e'], ['#2563eb','#1d4ed8'],
   ['#64748b','#475569'],
 ];
 function pickCardGradient(grade) {
@@ -155,7 +155,7 @@ export default function ClassesPage() {
 
         {/* ── Hero ── */}
         <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
-          style={{ background: 'linear-gradient(135deg, #0C574B, #0C574B, #0F6B5C)' }}>
+          style={{ background: 'linear-gradient(135deg, #1d4ed8, #1d4ed8, #2563eb)' }}>
           <div className="absolute -top-12 -right-12 w-56 h-56 bg-white/5 rounded-full" />
           <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-white/5 rounded-full" />
           <div className="absolute inset-0 opacity-[0.05]"
@@ -185,7 +185,7 @@ export default function ClassesPage() {
 
           {/* ── Stats ── */}
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-            <StatCard label="Total Classes"  value={classes.length}  icon={BookOpen}   gradientFrom="#13806E" gradientTo="#0C574B" iconBg="bg-violet-50 dark:bg-violet-500/10"  textColor="text-violet-600 dark:text-violet-400" />
+            <StatCard label="Total Classes"  value={classes.length}  icon={BookOpen}   gradientFrom="#3b82f6" gradientTo="#1d4ed8" iconBg="bg-violet-50 dark:bg-violet-500/10"  textColor="text-violet-600 dark:text-violet-400" />
             <StatCard label="Active"         value={classes.filter(c => c.status === 'active').length} icon={TrendingUp} gradientFrom="#10b981" gradientTo="#0d9488" iconBg="bg-emerald-50 dark:bg-emerald-500/10" textColor="text-emerald-600 dark:text-emerald-400" />
             <StatCard label="Enrolled"       value={totalStudents}   icon={Users}      gradientFrom="#3b82f6" gradientTo="#06b6d4" iconBg="bg-blue-50 dark:bg-blue-500/10"     textColor="text-blue-600 dark:text-blue-400" />
             <StatCard label="Capacity"       value={totalCapacity}   icon={Users}      gradientFrom="#f59e0b" gradientTo="#ea580c" iconBg="bg-amber-50 dark:bg-amber-500/10"   textColor="text-amber-600 dark:text-amber-400" />

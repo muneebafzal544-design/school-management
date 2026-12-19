@@ -552,7 +552,7 @@ export default function MessagingPage() {
             /* Empty state */
             <div className="flex-1 flex flex-col items-center justify-center gap-5">
               <div className={`w-20 h-20 rounded-3xl flex items-center justify-center shadow-xl ${dark ? 'bg-slate-800' : 'bg-white'}`}
-                style={{ background: 'linear-gradient(135deg, #0F6B5C15, #13806E15)' }}>
+                style={{ background: 'linear-gradient(135deg, #2563eb15, #3b82f615)' }}>
                 <MessageSquare size={34} className="text-indigo-400" />
               </div>
               <div className="text-center">
