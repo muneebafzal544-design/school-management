@@ -1049,7 +1049,7 @@ function ResultsTab() {
                 const p = new URLSearchParams({ type: 'class', exam_id: selExam, class_id: selClass });
                 window.open(`/exams/report-card/print?${p}`, '_blank');
               }}
-              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               <Printer size={14} /> Print All Report Cards
             </Button>
             <Button
@@ -1352,7 +1352,7 @@ function ReportCardModal({ data, onClose }) {
                 }
               }}
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-sm font-medium"
-              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               <Printer size={13} /> Print
             </button>
             <button
@@ -1377,7 +1377,7 @@ function ReportCardModal({ data, onClose }) {
 //  TAB 5 — Paper Creator
 // ─────────────────────────────────────────────────────────────
 const SECTION_META = {
-  mcq:   { label: 'Section A — MCQs',             color: '#6366f1', bg: '#eef2ff' },
+  mcq:   { label: 'Section A — MCQs',             color: '#0F6B5C', bg: '#EEF7F5' },
   short: { label: 'Section B — Short Questions',  color: '#0ea5e9', bg: '#f0f9ff' },
   long:  { label: 'Section C — Long Questions',   color: '#10b981', bg: '#f0fdf4' },
 };
@@ -1749,7 +1749,7 @@ function PaperCreatorTab() {
               <div className="flex items-center gap-2 shrink-0">
                 <button onClick={() => window.open(`/exams/papers/${selected.id}/print`, '_blank')}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-semibold"
-                  style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                  style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                   <Printer size={13} /> Print Preview
                 </button>
                 <button onClick={() => { setMetaEdit(v => !v); setMetaForm({ title: selected.title, subject: selected.subject, class_name: selected.class_name, exam_id: selected.exam_id || '', academic_year: selected.academic_year, total_marks: selected.total_marks, duration_mins: selected.duration_mins, paper_date: selected.paper_date?.split('T')[0] || '', instructions: selected.instructions || '', note: selected.note || '' }); setMetaFormConfig(null); }}

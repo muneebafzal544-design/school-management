@@ -94,7 +94,7 @@ function ItemModal({ item, onClose, onSaved }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
         <div className="flex items-center justify-between px-6 py-5 shrink-0"
-          style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+          style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
           <div className="flex items-center gap-3">
             <div className="bg-white/20 p-2 rounded-xl"><Package size={18} className="text-white" /></div>
             <div>
@@ -157,7 +157,7 @@ function ItemModal({ item, onClose, onSaved }) {
           </div>
           <div className="flex justify-end gap-3 px-6 py-4 border-t border-slate-100 dark:border-slate-800 shrink-0">
             <Button variant="secondary" type="button" onClick={onClose}>Cancel</Button>
-            <Button type="submit" loading={saving} style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+            <Button type="submit" loading={saving} style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
               {item ? 'Save Changes' : 'Add Item'}
             </Button>
           </div>
@@ -257,7 +257,7 @@ export default function InventoryPage() {
               >
                 <Download size={14} /> Export
               </button>
-              <Button onClick={() => setModal('add')} style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+              <Button onClick={() => setModal('add')} style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                 <Plus size={14} /> Add Item
               </Button>
             </div>
@@ -268,8 +268,8 @@ export default function InventoryPage() {
 
           {summary && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
-              <SumCard label="Total Items"  value={fmt(summary.total_items)}              icon={Package}       gradient="linear-gradient(135deg,#6366f1,#8b5cf6)" textColor="text-violet-600 dark:text-violet-400" />
-              <SumCard label="Total Units"  value={fmt(summary.total_units)}              icon={BarChart3}     gradient="linear-gradient(135deg,#3b82f6,#6366f1)" textColor="text-blue-600 dark:text-blue-400" />
+              <SumCard label="Total Items"  value={fmt(summary.total_items)}              icon={Package}       gradient="linear-gradient(135deg,#0F6B5C,#13806E)" textColor="text-violet-600 dark:text-violet-400" />
+              <SumCard label="Total Units"  value={fmt(summary.total_units)}              icon={BarChart3}     gradient="linear-gradient(135deg,#3b82f6,#0F6B5C)" textColor="text-blue-600 dark:text-blue-400" />
               <SumCard label="Total Value"  value={"Rs " + fmtPrice(summary.total_value)} icon={TrendingDown}  gradient="linear-gradient(135deg,#10b981,#0d9488)"  textColor="text-emerald-600 dark:text-emerald-400" />
               <SumCard label="Out of Stock" value={fmt(summary.out_of_stock)}             icon={AlertCircle}   gradient="linear-gradient(135deg,#f59e0b,#d97706)"  textColor="text-amber-600 dark:text-amber-400" />
               <SumCard label="Low Stock"    value={fmt(summary.low_stock_count)}          icon={TrendingDown}  gradient="linear-gradient(135deg,#f97316,#ea580c)"  textColor="text-orange-600 dark:text-orange-400"
@@ -353,7 +353,7 @@ export default function InventoryPage() {
                         <td className="px-4 py-3 pl-5">
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white"
-                              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                               {getCatIcon(item.category)}
                             </div>
                             <div className="min-w-0">

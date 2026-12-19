@@ -1,13 +1,14 @@
 const express = require('express');
 const router  = express.Router();
 const { requireRole } = require('../middleware/authMiddleware');
+const { requireOwnStudent, requireOwnTopic } = require('../middleware/ownership');
 const {
   getStudentPlan, assignTopic, updateTopic,
   completeTopic, deleteTopic, getClassPlan,
 } = require('../controllers/studyPlannerController');
 
 // Student or admin/teacher can view a student's plan
-router.get('/student/:studentId', requireRole('admin', 'teacher', 'student'), getStudentPlan);
+router.get('/student/:studentId', requireRole('admin', 'teacher', 'student'), requireOwnStudent(req => req.params.studentId), getStudentPlan);
 
 // Teacher view: topics for a whole class
 router.get('/class/:classId', requireRole('admin', 'teacher'), getClassPlan);
@@ -18,6 +19,6 @@ router.patch('/:id',    requireRole('admin', 'teacher'), updateTopic);
 router.delete('/:id',   requireRole('admin', 'teacher'), deleteTopic);
 
 // Student (or teacher) marks complete / incomplete
-router.patch('/:id/complete', requireRole('admin', 'teacher', 'student'), completeTopic);
+router.patch('/:id/complete', requireRole('admin', 'teacher', 'student'), requireOwnTopic, completeTopic);
 
 module.exports = router;

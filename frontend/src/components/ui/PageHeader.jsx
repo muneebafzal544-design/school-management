@@ -36,11 +36,11 @@ export default function PageHeader({
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="text-xl font-bold text-slate-800 dark:text-white leading-tight truncate">
+          <h1 className="text-[28px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 truncate">
               {subtitle}
             </p>
           )}

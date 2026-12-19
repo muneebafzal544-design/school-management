@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const ctrl   = require('../controllers/trackingController');
 const { verifyToken, requireRole } = require('../middleware/authMiddleware');
+const { requireBusAccess } = require('../middleware/ownership');
 const asyncHandler = require('../utils/asyncHandler');
 
 // Inject the Socket.IO instance into req so controllers can broadcast
@@ -19,15 +20,15 @@ router.get('/all-buses',         requireRole('admin', 'teacher'), asyncHandler(c
 router.get('/my-bus',            asyncHandler(ctrl.getMyBus));
 
 // ── Bus live state ────────────────────────────────────────────────────────────
-router.get('/live/:busId',       asyncHandler(ctrl.getLiveBus));
-router.get('/route-stops/:busId',asyncHandler(ctrl.getRouteStops));
+router.get('/live/:busId',       requireBusAccess(req => req.params.busId), asyncHandler(ctrl.getLiveBus));
+router.get('/route-stops/:busId',requireBusAccess(req => req.params.busId), asyncHandler(ctrl.getRouteStops));
 
 // ── Driver REST fallback (when socket is disconnected) ────────────────────────
 router.post('/location',         requireRole('admin', 'teacher'), asyncHandler(ctrl.postLocationFallback));
 router.post('/start-trip',       requireRole('admin', 'teacher'), asyncHandler(ctrl.startTrip));
 router.post('/end-trip',         requireRole('admin', 'teacher'), asyncHandler(ctrl.endTrip));
 router.post('/event',            requireRole('admin', 'teacher'), asyncHandler(ctrl.logTripEvent));
-router.post('/emergency',        asyncHandler(ctrl.reportEmergency)); // any role (driver)
+router.post('/emergency',        requireBusAccess(req => req.body.busId), asyncHandler(ctrl.reportEmergency));
 
 // ── History ───────────────────────────────────────────────────────────────────
 router.get('/history/:busId',    requireRole('admin', 'teacher'), asyncHandler(ctrl.getLocationHistory));

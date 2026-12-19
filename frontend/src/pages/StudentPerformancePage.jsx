@@ -9,7 +9,7 @@ import { PageLoader } from '../components/ui/Spinner';
 import { getStudentPerformance } from '../api/exams';
 
 // ── Grade config ──────────────────────────────────────────────
-const GRADE_COLOR = { 'A1': '#10b981', A: '#34d399', B: '#6366f1', C: '#f59e0b', D: '#f97316', F: '#ef4444' };
+const GRADE_COLOR = { 'A1': '#10b981', A: '#34d399', B: '#0F6B5C', C: '#f59e0b', D: '#f97316', F: '#ef4444' };
 const GRADE_BG    = {
   'A1': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
    A:   'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
@@ -19,20 +19,20 @@ const GRADE_BG    = {
    F:   'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
 };
 const TYPE_LABEL = { midterm: 'Midterm', final: 'Final', quiz: 'Quiz', monthly_test: 'Monthly', other: 'Other' };
-const PALETTE    = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4'];
+const PALETTE    = ['#0F6B5C', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4'];
 
 function gradeColor(g) { return GRADE_COLOR[g] || '#94a3b8'; }
 function gradeBg(g)    { return GRADE_BG[g]    || 'bg-slate-100 text-slate-600'; }
 function pctColor(pct) {
   if (pct >= 80) return '#10b981';
-  if (pct >= 60) return '#6366f1';
+  if (pct >= 60) return '#0F6B5C';
   if (pct >= 50) return '#f59e0b';
   return '#ef4444';
 }
 
 // ── Mini bar ─────────────────────────────────────────────────
 function MiniBar({ pct, passing }) {
-  const color = pct >= passing ? '#6366f1' : '#ef4444';
+  const color = pct >= passing ? '#0F6B5C' : '#ef4444';
   return (
     <div className="flex items-center gap-2">
       <div className="relative flex-1 h-4 bg-slate-100 dark:bg-slate-800 rounded overflow-hidden">
@@ -358,7 +358,7 @@ export default function StudentPerformancePage() {
 
         {/* ── KPI pills ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <StatPill label="Exams Taken"  value={totalExams} sub="Total recorded" color="#6366f1" />
+          <StatPill label="Exams Taken"  value={totalExams} sub="Total recorded" color="#0F6B5C" />
           <StatPill
             label="Pass Rate"
             value={totalExams ? `${Math.round(passCount / totalExams * 100)}%` : '—'}

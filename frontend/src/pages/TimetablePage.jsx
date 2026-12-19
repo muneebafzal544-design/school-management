@@ -79,7 +79,7 @@ function PeriodModal({ period, onClose, onSaved }) {
       <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-slate-700">
         <div className="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               <Clock size={16} className="text-white" />
             </div>
             <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
@@ -153,7 +153,7 @@ function PeriodModal({ period, onClose, onSaved }) {
             </button>
             <button type="submit" disabled={saving}
               className="flex-1 px-4 py-2.5 rounded-xl text-white text-sm font-medium transition-opacity disabled:opacity-60 flex items-center justify-center gap-2"
-              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save size={14} />}
               {isEdit ? 'Update' : 'Create'}
             </button>
@@ -279,7 +279,7 @@ function SlotModal({ slot, classId, periodId, dayNum, dayLabel, periodName, acad
             </button>
             <button type="submit" disabled={saving}
               className="flex-1 px-4 py-2.5 rounded-xl text-white text-sm font-medium disabled:opacity-60 flex items-center justify-center gap-2"
-              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save size={14} />}
               Save
             </button>
@@ -414,12 +414,12 @@ export default function TimetablePage() {
       {/* ── Hero Header ─────────────────────────────── */}
       <div
         className="sticky top-14 lg:top-0 z-30 px-4 sm:px-6 lg:px-8 py-5"
-        style={{ background: 'linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#312e81 100%)' }}
+        style={{ background: 'linear-gradient(135deg,#0f172a 0%,#05231E 50%,#083830 100%)' }}
       >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg"
-              style={{ background: 'linear-gradient(135deg,#818cf8,#a78bfa)' }}>
+              style={{ background: 'linear-gradient(135deg,#43A08E,#43A08E)' }}>
               <CalendarDays size={22} className="text-white" />
             </div>
             <div>
@@ -497,7 +497,7 @@ export default function TimetablePage() {
                       ? 'text-white shadow-md'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
-                  style={tab === t.key ? { background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' } : {}}>
+                  style={tab === t.key ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
                   {t.label}
                 </button>
               ))}
@@ -529,7 +529,7 @@ export default function TimetablePage() {
                   window.open(`/timetable/print?${p}`, '_blank');
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-semibold shadow-sm hover:opacity-90 transition-opacity"
-                style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                 {selectedClassObj.name}
               </button>
             )}
@@ -583,7 +583,7 @@ export default function TimetablePage() {
                 <p className="text-sm text-slate-400 mt-1">Go to the Bell Schedule tab to create periods first</p>
                 <button onClick={() => setTab('periods')}
                   className="mt-4 px-5 py-2 rounded-xl text-white text-sm font-medium"
-                  style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                  style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                   Set Up Bell Schedule
                 </button>
               </div>
@@ -593,7 +593,7 @@ export default function TimetablePage() {
                 {selectedClassObj && (
                   <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold"
-                      style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                      style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                       {selectedClassObj.grade?.replace(/\D/g, '') || selectedClassObj.section}
                     </div>
                     <span className="font-semibold text-slate-800 dark:text-slate-100 text-sm">{selectedClassObj.name}</span>
@@ -692,7 +692,7 @@ export default function TimetablePage() {
                                   style={conflict
                                     ? { background: '#fff1f2', borderColor: '#fca5a5', borderWidth: '2px' }
                                     : isOver && dragSource
-                                      ? { background: '#eef2ff', borderColor: '#818cf8', borderWidth: '2px', borderStyle: 'dashed' }
+                                      ? { background: '#EEF7F5', borderColor: '#43A08E', borderWidth: '2px', borderStyle: 'dashed' }
                                       : color
                                         ? { background: color.bg, borderColor: color.border }
                                         : { background: 'transparent', borderColor: 'transparent' }
@@ -762,7 +762,7 @@ export default function TimetablePage() {
               <button
                 onClick={() => setPeriodModal({})}
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-medium shadow-md hover:shadow-lg transition-all"
-                style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                 <Plus size={16} />
                 <span className="hidden sm:inline">Add Period</span>
               </button>
@@ -800,7 +800,7 @@ export default function TimetablePage() {
                         <tr key={p.id} className={`border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors ${i % 2 ? 'bg-slate-50/30 dark:bg-slate-800/10' : ''}`}>
                           <td className="px-5 py-3.5">
                             <div className="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold text-white"
-                              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                               {p.period_no}
                             </div>
                           </td>

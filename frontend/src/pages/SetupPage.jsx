@@ -56,16 +56,16 @@ export default function SetupPage() {
       {/* Background decorations */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-10"
-          style={{ background: 'radial-gradient(circle, #6366f1, transparent)' }} />
+          style={{ background: 'radial-gradient(circle, #0F6B5C, transparent)' }} />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full opacity-10"
-          style={{ background: 'radial-gradient(circle, #8b5cf6, transparent)' }} />
+          style={{ background: 'radial-gradient(circle, #13806E, transparent)' }} />
       </div>
 
       <div className="relative w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl shadow-2xl mb-4"
-            style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+            style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
             <GraduationCap size={32} className="text-white" />
           </div>
           <h1 className="text-3xl font-extrabold text-white">SchoolMS</h1>
@@ -139,7 +139,7 @@ export default function SetupPage() {
             {/* Submit */}
             <button type="submit" disabled={loading}
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed mt-2"
-              style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
               {loading
                 ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 : <ShieldCheck size={16} />

@@ -59,7 +59,7 @@ export function KpiCardsSkeleton() {
 export function DashboardHeroSkeleton() {
   return (
     <div className="relative overflow-hidden px-6 sm:px-8 pt-10 pb-24 rounded-none"
-      style={{ background: 'linear-gradient(135deg,#1e1b4b 0%,#312e81 35%,#4f46e5 70%,#7c3aed 100%)' }}>
+      style={{ background: 'linear-gradient(135deg,#05231E 0%,#083830 35%,#0F6B5C 70%,#0C574B 100%)' }}>
       <div className="relative flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
         <div className="space-y-3">
           <Skeleton className="h-3 w-24 rounded-full bg-white/20" />

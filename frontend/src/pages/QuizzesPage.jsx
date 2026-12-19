@@ -157,7 +157,7 @@ function CreateQuizWizard({ classes, subjects, onClose, onSaved }) {
               <div className="flex justify-end pt-2">
                 <button onClick={handleCreateQuiz} disabled={saving}
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-                  style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                  style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                   {saving ? 'Creating…' : 'Create & Continue'} <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -231,7 +231,7 @@ function CreateQuizWizard({ classes, subjects, onClose, onSaved }) {
                 )}
                 <button onClick={handleAddQuestion} disabled={saving}
                   className="flex items-center gap-2 px-4 py-2 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-                  style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                  style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                   <Plus className="w-4 h-4" /> {saving ? 'Adding…' : 'Add Question'}
                 </button>
               </div>
@@ -240,7 +240,7 @@ function CreateQuizWizard({ classes, subjects, onClose, onSaved }) {
                 <button onClick={() => setWizStep(0)} className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">Back</button>
                 <button onClick={() => setWizStep(2)} disabled={questions.length === 0}
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-50"
-                  style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                  style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                   Review & Publish <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -272,7 +272,7 @@ function CreateQuizWizard({ classes, subjects, onClose, onSaved }) {
                 <button onClick={() => setWizStep(1)} className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">Back</button>
                 <button onClick={handleFinish} disabled={saving}
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-                  style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                  style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                   <CheckCircle2 className="w-4 h-4" /> {saving ? 'Publishing…' : 'Publish Quiz'}
                 </button>
               </div>

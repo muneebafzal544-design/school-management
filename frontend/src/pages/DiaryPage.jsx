@@ -31,9 +31,9 @@ const STATUS_META = {
 };
 
 const SUBJECT_PALETTE = [
-  ['#6366f1','#8b5cf6'],['#0ea5e9','#06b6d4'],['#10b981','#14b8a6'],
+  ['#0F6B5C','#13806E'],['#0ea5e9','#06b6d4'],['#10b981','#14b8a6'],
   ['#f59e0b','#f97316'],['#ec4899','#f43f5e'],['#84cc16','#10b981'],
-  ['#8b5cf6','#a855f7'],['#ef4444','#f97316'],
+  ['#13806E','#1E8472'],['#ef4444','#f97316'],
 ];
 const subjectGrad = (name = '') => SUBJECT_PALETTE[(name.charCodeAt(0) || 0) % SUBJECT_PALETTE.length];
 
@@ -701,8 +701,8 @@ function StudentDiaryView({ dark, classId }) {
         <div className="space-y-4">
           {/* Hero banner */}
           <div className="rounded-2xl p-5 text-white relative overflow-hidden"
-            style={{ background: 'linear-gradient(135deg, #4f46e5, #7c3aed)' }}>
-            <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 80% 50%, #a78bfa 0%, transparent 60%)' }} />
+            style={{ background: 'linear-gradient(135deg, #0F6B5C, #0C574B)' }}>
+            <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 80% 50%, #43A08E 0%, transparent 60%)' }} />
             <div className="relative flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shrink-0">
                 <BookText size={20} />
@@ -939,9 +939,9 @@ export default function DiaryPage() {
 
         {/* ─── Hero Header ─── */}
         <div className="relative overflow-hidden px-6 pt-8 pb-16"
-          style={{ background: 'linear-gradient(135deg, #1e1b4b, #312e81, #4f46e5)' }}>
+          style={{ background: 'linear-gradient(135deg, #05231E, #083830, #0F6B5C)' }}>
           <div className="absolute inset-0 opacity-10"
-            style={{ backgroundImage: 'radial-gradient(circle at 75% 50%, #a78bfa 0%, transparent 55%)' }} />
+            style={{ backgroundImage: 'radial-gradient(circle at 75% 50%, #43A08E 0%, transparent 55%)' }} />
           <div className="relative max-w-5xl mx-auto flex items-center gap-5">
             <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0">
               <BookText size={24} className="text-white" />

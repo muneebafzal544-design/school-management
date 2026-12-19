@@ -15,8 +15,8 @@ import Spinner from '../components/ui/Spinner';
 import { getFinancialAnalytics } from '../api/analytics';
 
 const PIE_COLORS = [
-  '#6366f1','#8b5cf6','#ec4899','#f97316','#f59e0b',
-  '#10b981','#0ea5e9','#14b8a6','#ef4444','#a855f7',
+  '#0F6B5C','#13806E','#ec4899','#f97316','#f59e0b',
+  '#10b981','#0ea5e9','#14b8a6','#ef4444','#1E8472',
 ];
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-PK');
@@ -72,7 +72,7 @@ export default function FinancialAnalyticsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg"
-                style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                 <BarChart3 size={22} className="text-white" />
               </div>
               <div>
@@ -127,7 +127,7 @@ export default function FinancialAnalyticsPage() {
                     <YAxis tickFormatter={formatK} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="income"   name="Income"   fill="#6366f1" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="income"   name="Income"   fill="#0F6B5C" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="expenses" name="Expenses" fill="#f97316" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -268,7 +268,7 @@ function SummaryRow({ summary }) {
       <SummaryCard
         label="Total Income" value={`PKR ${fmt(totalIncome)}`}
         prev={`PKR ${fmt(prevIncome)}`}
-        icon={TrendingUp} iconColor="#6366f1"
+        icon={TrendingUp} iconColor="#0F6B5C"
         growth={incomeGrowthPct} growthDir={growthDir}
       />
       <SummaryCard

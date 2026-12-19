@@ -45,6 +45,10 @@ const upsertSubmission = async (req, res) => {
     if (!student_id) {
       return res.status(400).json({ success: false, message: 'student_id is required' });
     }
+    // 'checked' and other review states belong to teachers
+    if (req.user?.role === 'student' && status && !['pending', 'submitted'].includes(status)) {
+      return res.status(403).json({ success: false, message: 'Students can only mark homework pending or submitted' });
+    }
 
     const submittedAt = status === 'submitted' ? 'NOW()' : 'NULL';
 

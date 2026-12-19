@@ -20,7 +20,7 @@ export default function Layout({ children }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+    <div className="min-h-screen bg-[#F5F7F6] dark:bg-slate-950 transition-colors duration-300">
       {/* Fixed sidebar — taken out of normal flow */}
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} onSearch={() => setSearchOpen(true)} />
 

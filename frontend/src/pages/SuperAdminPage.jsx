@@ -128,7 +128,7 @@ function CreateSchoolPanel({ onClose, onCreated }) {
             )}
             <button onClick={onClose}
               className="w-full py-2.5 rounded-xl text-white text-sm font-bold"
-              style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
               Done
             </button>
           </div>
@@ -265,7 +265,7 @@ function CreateSchoolPanel({ onClose, onCreated }) {
 
           <button type="submit" disabled={saving}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-white text-sm font-bold disabled:opacity-60 transition-all"
-            style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+            style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
             {saving
               ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Provisioning…</>
               : <><Plus size={15} /> {form.is_demo ? 'Create Demo' : 'Create School'}</>
@@ -509,7 +509,7 @@ export default function SuperAdminPage() {
             <button
               onClick={() => setShowCreate(true)}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-bold shadow-lg transition-all"
-              style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}
             >
               <Plus size={16} /> Create School
             </button>
@@ -602,7 +602,7 @@ export default function SuperAdminPage() {
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
                             <div className="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-extrabold text-white shrink-0"
-                              style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                               {s.name[0]}
                             </div>
                             <div>

@@ -455,7 +455,7 @@ export default function SalaryPage() {
             <StatCard label="Slips"      value={total}                icon={Users}        gradientFrom="#059669" gradientTo="#0d9488" iconBg="bg-emerald-50 dark:bg-emerald-500/10"  textColor="text-emerald-600 dark:text-emerald-400" />
             <StatCard label="Paid"       value={paid}                 icon={CheckCircle}  gradientFrom="#10b981" gradientTo="#059669" iconBg="bg-emerald-50 dark:bg-emerald-500/10"  textColor="text-emerald-600 dark:text-emerald-400" />
             <StatCard label="Pending"    value={pending}              icon={Clock}        gradientFrom="#f59e0b" gradientTo="#d97706" iconBg="bg-amber-50 dark:bg-amber-500/10"      textColor="text-amber-600 dark:text-amber-400" />
-            <StatCard label="Total Payroll" value={`Rs ${fmt(totalNet)}`} icon={DollarSign} gradientFrom="#0891b2" gradientTo="#6366f1" iconBg="bg-blue-50 dark:bg-blue-500/10" textColor="text-blue-600 dark:text-blue-400" />
+            <StatCard label="Total Payroll" value={`Rs ${fmt(totalNet)}`} icon={DollarSign} gradientFrom="#0891b2" gradientTo="#0F6B5C" iconBg="bg-blue-50 dark:bg-blue-500/10" textColor="text-blue-600 dark:text-blue-400" />
           </div>
 
           {/* Tabs */}

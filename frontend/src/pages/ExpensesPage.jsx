@@ -126,7 +126,7 @@ function CategoryBar({ name, icon, color, total, max, pct }) {
         <div className="h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-700"
-            style={{ width: `${pct}%`, backgroundColor: color || '#8b5cf6' }}
+            style={{ width: `${pct}%`, backgroundColor: color || '#13806E' }}
           />
         </div>
         <p className="text-xs text-slate-400 mt-0.5">{Number(pct).toFixed(1)}% of total</p>
@@ -231,7 +231,7 @@ function CategoryModal({ category, onSave, onClose }) {
     category_name: category?.category_name ?? '',
     description:   category?.description   ?? '',
     icon:          category?.icon          ?? '',
-    color:         category?.color         ?? '#8b5cf6',
+    color:         category?.color         ?? '#13806E',
     is_active:     category?.is_active     ?? true,
   });
   const set = (k) => (e) => setForm(p => ({ ...p, [k]: e.target.value }));
@@ -815,7 +815,7 @@ export default function ExpensesPage() {
                           className="w-full rounded-t-lg transition-all duration-500"
                           style={{
                             height: `${Math.max(pct, val > 0 ? 4 : 0)}%`,
-                            background: val > 0 ? 'linear-gradient(to top, #7c3aed, #a78bfa)' : '#e2e8f0',
+                            background: val > 0 ? 'linear-gradient(to top, #0C574B, #43A08E)' : '#e2e8f0',
                           }}
                         />
                       </div>
@@ -917,7 +917,7 @@ export default function ExpensesPage() {
                       {!c.is_active && <span className="text-[10px] text-slate-400 font-medium">Inactive</span>}
                     </div>
                   </div>
-                  <div style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: c.color || '#8b5cf6', flexShrink: 0 }} />
+                  <div style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: c.color || '#13806E', flexShrink: 0 }} />
                 </div>
                 {c.description && (
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{c.description}</p>

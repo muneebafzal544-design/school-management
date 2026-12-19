@@ -23,7 +23,7 @@ function calcGrade(pct) {
 
 function gradeColor(pct) {
   if (pct >= 80) return '#10b981';
-  if (pct >= 60) return '#6366f1';
+  if (pct >= 60) return '#0F6B5C';
   if (pct >= 50) return '#f59e0b';
   return '#ef4444';
 }
@@ -234,9 +234,9 @@ export default function GradebookPage() {
     <Layout>
       {/* ── Hero ── */}
       <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-16"
-        style={{ background: 'linear-gradient(135deg, #0f172a, #1e1b4b)' }}>
+        style={{ background: 'linear-gradient(135deg, #0f172a, #05231E)' }}>
         <div className="absolute inset-0 opacity-10"
-          style={{ backgroundImage: 'radial-gradient(circle at 60% 40%, #818cf8 0%, transparent 60%)' }} />
+          style={{ backgroundImage: 'radial-gradient(circle at 60% 40%, #43A08E 0%, transparent 60%)' }} />
         <div className="relative">
           <div className="flex items-center gap-2 mb-1">
             <BarChart2 size={14} className="text-indigo-300" />
@@ -523,7 +523,7 @@ export default function GradebookPage() {
                   <XAxis dataKey="grade" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                   <Tooltip formatter={(v) => [v, 'Students']} />
-                  <Bar dataKey="count" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" fill="#0F6B5C" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

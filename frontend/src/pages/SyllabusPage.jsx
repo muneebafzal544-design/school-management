@@ -15,7 +15,7 @@ const YEARS = ['2023-24', '2024-25', '2025-26', '2026-27'];
 
 function pct(done, total) { return total ? Math.round((done / total) * 100) : 0; }
 
-function ProgressBar({ value, color = '#6366f1' }) {
+function ProgressBar({ value, color = '#0F6B5C' }) {
   return (
     <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
       <div className="h-full rounded-full transition-all duration-500" style={{ width: `${value}%`, background: color }} />
@@ -118,7 +118,7 @@ export default function SyllabusPage() {
     catch { toast.error('Delete failed'); }
   };
 
-  const ringColor = overallPct >= 80 ? '#10b981' : overallPct >= 50 ? '#f59e0b' : '#6366f1';
+  const ringColor = overallPct >= 80 ? '#10b981' : overallPct >= 50 ? '#f59e0b' : '#0F6B5C';
 
   return (
     <Layout>
@@ -198,7 +198,7 @@ export default function SyllabusPage() {
                   <p className="text-xs font-bold text-slate-700 dark:text-slate-300 truncate mb-2">{s.subject_name}</p>
                   <p className="text-lg font-extrabold text-slate-800 dark:text-white mb-1">{pct(s.completed, s.total)}%</p>
                   <ProgressBar value={pct(s.completed, s.total)}
-                    color={pct(s.completed, s.total) >= 80 ? '#10b981' : pct(s.completed, s.total) >= 50 ? '#f59e0b' : '#6366f1'} />
+                    color={pct(s.completed, s.total) >= 80 ? '#10b981' : pct(s.completed, s.total) >= 50 ? '#f59e0b' : '#0F6B5C'} />
                   <p className="text-[10px] text-slate-400 mt-1">{s.completed}/{s.total} topics</p>
                 </div>
               ))}
@@ -214,7 +214,7 @@ export default function SyllabusPage() {
                 <div className="space-y-3">
                   {stats.map(s => {
                     const p = pct(s.completed, s.total);
-                    const color = p >= 80 ? '#10b981' : p >= 50 ? '#f59e0b' : '#6366f1';
+                    const color = p >= 80 ? '#10b981' : p >= 50 ? '#f59e0b' : '#0F6B5C';
                     return (
                       <div key={s.subject_id}>
                         <div className="flex items-center justify-between mb-1">
@@ -237,7 +237,7 @@ export default function SyllabusPage() {
                 {(isAdmin || isTeacher) && selSubj && (
                   <button onClick={openAdd}
                     className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white"
-                    style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                    style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                     <Plus size={14} /> Add First Topic
                   </button>
                 )}
@@ -248,7 +248,7 @@ export default function SyllabusPage() {
                   const isOpen = collapsed[grp.subject_id] !== true;
                   const done   = grp.items.filter(t => t.is_completed).length;
                   const p      = pct(done, grp.items.length);
-                  const color  = p >= 80 ? '#10b981' : p >= 50 ? '#f59e0b' : '#6366f1';
+                  const color  = p >= 80 ? '#10b981' : p >= 50 ? '#f59e0b' : '#0F6B5C';
                   return (
                     <div key={grp.subject_id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
                       {/* Subject header */}
@@ -256,7 +256,7 @@ export default function SyllabusPage() {
                         onClick={() => setCollapsed(c => ({ ...c, [grp.subject_id]: isOpen }))}
                         className="w-full flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                         <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-extrabold shrink-0"
-                          style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                          style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                           {grp.subject_name?.[0]}
                         </div>
                         <div className="flex-1 text-left min-w-0">
@@ -370,7 +370,7 @@ export default function SyllabusPage() {
               </button>
               <button onClick={handleSave} disabled={saving}
                 className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold text-white disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                 {saving ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save size={14} />}
                 Save
               </button>

@@ -19,7 +19,7 @@ export default function Topbar({ onMenuClick, onSearch }) {
       <div className="flex items-center gap-2">
         <div
           className="w-7 h-7 rounded-lg flex items-center justify-center"
-          style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+          style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}
         >
           <GraduationCap size={14} className="text-white" />
         </div>

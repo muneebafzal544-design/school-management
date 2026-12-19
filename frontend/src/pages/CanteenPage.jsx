@@ -77,7 +77,7 @@ function ItemModal({ item, onClose, onSaved }) {
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
             <button type="submit" disabled={saving} className="flex-1 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-              style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
               {saving ? 'Saving…' : item ? 'Save Changes' : 'Add Item'}
             </button>
           </div>
@@ -476,7 +476,7 @@ export default function CanteenPage() {
               <div className="flex justify-end">
                 <button onClick={() => setModal('new')}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md"
-                  style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                  style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                   <Plus className="w-4 h-4" /> Add Item
                 </button>
               </div>

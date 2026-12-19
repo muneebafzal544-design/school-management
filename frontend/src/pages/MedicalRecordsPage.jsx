@@ -57,7 +57,7 @@ function VaccinationForm({ studentId, onSaved }) {
       </div>
       <button type="submit" disabled={saving}
         className="flex items-center gap-2 px-4 py-2 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-        style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+        style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
         <Plus className="w-4 h-4" /> {saving ? 'Adding…' : 'Add Vaccination'}
       </button>
     </form>
@@ -130,7 +130,7 @@ function VisitForm({ studentId, onSaved }) {
 
       <button type="submit" disabled={saving}
         className="flex items-center gap-2 px-4 py-2 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-        style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+        style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
         <Plus className="w-4 h-4" /> {saving ? 'Adding…' : 'Add Visit'}
       </button>
     </form>
@@ -182,7 +182,7 @@ function StudentPanel({ student, onClose }) {
         <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
-              style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
               {(info.full_name || info.name || 'S')[0]}
             </div>
             <div>

@@ -203,7 +203,7 @@ export default function MeetingsPage() {
               <button onClick={() => setBookingSlot(null)} className="px-4 py-2 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
               <button onClick={handleBookSlot} disabled={bookingSlotLoading}
                 className="flex items-center gap-2 px-5 py-2 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                 <CheckCircle2 className="w-4 h-4" /> {bookingSlotLoading ? 'Booking…' : 'Book Slot'}
               </button>
             </div>
@@ -249,7 +249,7 @@ export default function MeetingsPage() {
                   </button>
                   <button onClick={() => setShowCreateForm(v => !v)}
                     className="ml-auto flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md"
-                    style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                    style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                     <Plus className="w-4 h-4" /> Create Slots
                   </button>
                 </div>
@@ -298,7 +298,7 @@ export default function MeetingsPage() {
                         className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
                       <button type="submit" disabled={creatingSlots}
                         className="flex items-center gap-2 px-5 py-2 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-                        style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                        style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                         <Plus className="w-4 h-4" /> {creatingSlots ? 'Creating…' : 'Create Slots'}
                       </button>
                     </div>
@@ -436,7 +436,7 @@ export default function MeetingsPage() {
                             <td className="px-5 py-3.5">
                               <div className="flex items-center gap-2">
                                 <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs text-white font-bold shrink-0"
-                                  style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                                  style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                                   {(b.student_name || 'S')[0]}
                                 </div>
                                 <span className="font-medium text-slate-900 dark:text-white">{b.student_name || '—'}</span>

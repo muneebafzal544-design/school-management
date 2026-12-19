@@ -220,8 +220,8 @@ export default function FeeAnalyticsPage() {
                   <YAxis tickFormatter={v => `${(v/1000).toFixed(0)}k`} tick={{ fontSize: 11 }} />
                   <Tooltip content={<ChartTooltip />} />
                   <Legend />
-                  <Bar dataKey="invoiced"  name="Invoiced"   fill="#e0e7ff" radius={[4,4,0,0]} />
-                  <Bar dataKey="collected" name="Collected"  fill="#6366f1" radius={[4,4,0,0]} />
+                  <Bar dataKey="invoiced"  name="Invoiced"   fill="#D5ECE6" radius={[4,4,0,0]} />
+                  <Bar dataKey="collected" name="Collected"  fill="#0F6B5C" radius={[4,4,0,0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -281,8 +281,8 @@ export default function FeeAnalyticsPage() {
                     <YAxis tickFormatter={v => `${(v/1000).toFixed(0)}k`} tick={{ fontSize: 11 }} />
                     <Tooltip content={<ChartTooltip />} />
                     <Legend />
-                    <Bar dataKey="total_billed"    name="Billed"    fill="#e0e7ff" radius={[3,3,0,0]} />
-                    <Bar dataKey="total_collected" name="Collected" fill="#6366f1" radius={[3,3,0,0]} />
+                    <Bar dataKey="total_billed"    name="Billed"    fill="#D5ECE6" radius={[3,3,0,0]} />
+                    <Bar dataKey="total_collected" name="Collected" fill="#0F6B5C" radius={[3,3,0,0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -444,7 +444,7 @@ export default function FeeAnalyticsPage() {
                     <YAxis tickFormatter={v => `${(v/1000).toFixed(0)}k`} tick={{ fontSize: 11 }} />
                     <Tooltip content={<ChartTooltip />} />
                     <Legend />
-                    <Line type="monotone" dataKey="collected" name="Actual"   stroke="#6366f1" strokeWidth={2} dot />
+                    <Line type="monotone" dataKey="collected" name="Actual"   stroke="#0F6B5C" strokeWidth={2} dot />
                     <Line type="monotone" dataKey="forecast"  name="Forecast" stroke="#10b981" strokeWidth={2} dot strokeDasharray="5 5" />
                   </LineChart>
                 </ResponsiveContainer>

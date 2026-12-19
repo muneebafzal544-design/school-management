@@ -5,10 +5,10 @@ const asyncHandler = require('../utils/asyncHandler');
 
 router.use(verifyToken);
 
-router.get('/summary',      asyncHandler(ctrl.getSummary));
-router.get('/trend',        asyncHandler(ctrl.getTrend));
-router.get('/',             asyncHandler(ctrl.getIncidents));
-router.get('/:id',          asyncHandler(ctrl.getIncident));
+router.get('/summary',      requireRole('admin', 'teacher'), asyncHandler(ctrl.getSummary));
+router.get('/trend',        requireRole('admin', 'teacher'), asyncHandler(ctrl.getTrend));
+router.get('/',             requireRole('admin', 'teacher'), asyncHandler(ctrl.getIncidents));
+router.get('/:id',          requireRole('admin', 'teacher'), asyncHandler(ctrl.getIncident));
 router.post('/',            requireRole('admin', 'teacher'), asyncHandler(ctrl.createIncident));
 router.put('/:id',          requireRole('admin', 'teacher'), asyncHandler(ctrl.updateIncident));
 router.post('/:id/resolve', requireRole('admin', 'teacher'), asyncHandler(ctrl.resolveIncident));

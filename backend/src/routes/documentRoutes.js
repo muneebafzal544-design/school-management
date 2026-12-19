@@ -5,8 +5,8 @@ const asyncHandler = require('../utils/asyncHandler');
 
 router.use(verifyToken);
 
-router.get('/',       asyncHandler(ctrl.getDocuments));
-router.get('/:id',    asyncHandler(ctrl.getDocument));
+router.get('/',       requireRole('admin', 'teacher'), asyncHandler(ctrl.getDocuments));
+router.get('/:id',    requireRole('admin', 'teacher'), asyncHandler(ctrl.getDocument));
 router.post('/',      requireRole('admin', 'teacher'), asyncHandler(ctrl.uploadDocument));
 router.put('/:id',    requireRole('admin', 'teacher'), asyncHandler(ctrl.updateDocument));
 router.delete('/:id', requireRole('admin'),            asyncHandler(ctrl.deleteDocument));

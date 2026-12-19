@@ -145,7 +145,7 @@ function CredentialsModal({ credentials, studentId, onClose, navigate }) {
           </button>
           <button onClick={onClose}
             className="flex-1 py-2.5 rounded-xl text-white text-sm font-bold transition-all hover:opacity-90"
-            style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
             Done
           </button>
         </div>
@@ -291,7 +291,7 @@ function DocumentsTab({ studentId }) {
           </select>
         </div>
         <label className={`flex items-center gap-2 cursor-pointer px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 w-fit ${uploading ? 'opacity-60 cursor-not-allowed' : ''}`}
-          style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+          style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
           {uploading
             ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
             : <FileUp size={15} />}
@@ -1021,7 +1021,7 @@ export default function AdmissionPage() {
               {loading ? <PageLoader /> : (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
                   <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-800"
-                    style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                    style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                     {(() => { const Icon = STEPS[step-1].icon; return <Icon size={18} className="text-white/80" />; })()}
                     <div>
                       <h2 className="text-sm font-bold text-white">{STEPS[step-1].label} Information</h2>
@@ -1052,7 +1052,7 @@ export default function AdmissionPage() {
                   {step < STEPS.length ? (
                     <button type="button" onClick={handleNext}
                       className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md transition-all hover:opacity-90"
-                      style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                      style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                       Next <ChevronRight size={15} />
                     </button>
                   ) : (

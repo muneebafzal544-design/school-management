@@ -198,7 +198,7 @@ export default function RolloverWizardPage() {
                   <div className="flex justify-end">
                     <button onClick={() => setStep(1)}
                       className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md"
-                      style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                      style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                       Continue <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -247,7 +247,7 @@ export default function RolloverWizardPage() {
                     <button onClick={() => setStep(2)}
                       disabled={Object.keys(promotionMap).length === 0}
                       className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md disabled:opacity-50"
-                      style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                      style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                       Review Summary <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -347,7 +347,7 @@ export default function RolloverWizardPage() {
                         placeholder="e.g. 2025–2026" className="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
                       <button onClick={handleActivateYear} disabled={activating}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60"
-                        style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                        style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                         {activating ? 'Activating…' : 'Activate Year'}
                       </button>
                     </div>

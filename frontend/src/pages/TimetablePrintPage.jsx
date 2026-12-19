@@ -310,7 +310,7 @@ export default function TimetablePrintPage() {
         /* ── Slot cells ── */
         .slot-cell { padding: 3px 4px; min-height: 38px; }
         .slot-subject { font-weight: 800; color: #1e293b; font-size: 9px; }
-        .slot-meta    { color: #4338ca; font-size: 7.5px; margin-top: 1.5px; }
+        .slot-meta    { color: #0A463D; font-size: 7.5px; margin-top: 1.5px; }
         .slot-room    { color: #64748b; font-size: 7px; margin-top: 1px; }
         .slot-empty   { height: 32px; }
 

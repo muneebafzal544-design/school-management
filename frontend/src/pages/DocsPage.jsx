@@ -13,7 +13,7 @@ const SECTIONS = [
     id: 'getting-started',
     label: 'Getting Started',
     icon: BookOpen,
-    color: '#6366f1',
+    color: '#0F6B5C',
     pages: [
       {
         id: 'overview',
@@ -385,7 +385,7 @@ Parent:  parent   / parent123`}</CodeBlock>
     id: 'developer',
     label: 'Developer Docs',
     icon: Terminal,
-    color: '#8b5cf6',
+    color: '#13806E',
     pages: [
       {
         id: 'dev-setup',

@@ -122,7 +122,7 @@ export default function ExamSeatingPage() {
         <th style="background:#e0e0e0;font-size:12px;padding:4px 6px;">${ALPHA[ri] || ri + 1}</th>
         ${row.map((seat, ci) => `
           <td style="border:1px solid #ccc;padding:4px 6px;text-align:center;min-width:80px;font-size:10px;vertical-align:top;background:${seat ? '#f0f4ff' : '#fafafa'}">
-            ${seat ? `<b style="color:#4f46e5">${seat.seat_label}</b><br/>${seat.student_name || ''}<br/><span style="color:#888">${seat.roll_number || ''}</span><br/><span style="color:#aaa;font-size:9px">${seat.class_name || ''}</span>` : '<span style="color:#ccc">Empty</span>'}
+            ${seat ? `<b style="color:#0F6B5C">${seat.seat_label}</b><br/>${seat.student_name || ''}<br/><span style="color:#888">${seat.roll_number || ''}</span><br/><span style="color:#aaa;font-size:9px">${seat.class_name || ''}</span>` : '<span style="color:#ccc">Empty</span>'}
           </td>`).join('')}
       </tr>`).join('');
 

@@ -9,8 +9,8 @@ const { verifyToken, requireRole } = require('../middleware/authMiddleware');
 router.post('/jazzcash/callback',  jazzcashCallback);
 router.post('/easypaisa/callback', easypaisaCallback);
 
-// Public status check (for polling from frontend)
-router.get('/status/:txnRef', verifyToken, getStatus);
+// Status check (staff poll this after initiating a payment)
+router.get('/status/:txnRef', verifyToken, requireRole('admin', 'teacher'), getStatus);
 
 // Admin / teacher protected
 router.post('/',  verifyToken, requireRole('admin', 'teacher'), initiate);

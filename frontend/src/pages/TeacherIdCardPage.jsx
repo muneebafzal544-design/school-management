@@ -11,7 +11,7 @@ function initials(name = '') {
 }
 
 const AVATAR_COLORS = [
-  ['#0f766e','#0d9488'], ['#1d4ed8','#2563eb'], ['#7c3aed','#8b5cf6'],
+  ['#0f766e','#0d9488'], ['#1d4ed8','#2563eb'], ['#0C574B','#13806E'],
   ['#be185d','#db2777'], ['#b45309','#d97706'], ['#065f46','#059669'],
 ];
 function avatarColor(id) { return AVATAR_COLORS[(id || 0) % AVATAR_COLORS.length]; }

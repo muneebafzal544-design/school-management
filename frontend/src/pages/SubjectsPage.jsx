@@ -553,7 +553,7 @@ function EmptyBox({ message }) {
 }
 
 const SUBJECT_COLORS = {
-  mathematics: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+  mathematics: 'linear-gradient(135deg,#0F6B5C,#13806E)',
   english:     'linear-gradient(135deg,#06b6d4,#3b82f6)',
   science:     'linear-gradient(135deg,#10b981,#14b8a6)',
   computer:    'linear-gradient(135deg,#f59e0b,#f97316)',

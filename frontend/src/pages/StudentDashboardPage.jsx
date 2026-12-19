@@ -224,9 +224,9 @@ export default function StudentDashboardPage() {
   return (
     <Layout>
       {/* ── Hero ── */}
-      <div className="relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)' }}>
+      <div className="relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #05231E 50%, #0f172a 100%)' }}>
         <div className="absolute top-0 left-1/4 w-72 h-72 rounded-full opacity-20 blur-3xl"
-          style={{ background: 'radial-gradient(circle, #6366f1, transparent)' }} />
+          style={{ background: 'radial-gradient(circle, #0F6B5C, transparent)' }} />
         <div className="absolute bottom-0 right-1/4 w-56 h-56 rounded-full opacity-15 blur-3xl"
           style={{ background: 'radial-gradient(circle, #38bdf8, transparent)' }} />
 
@@ -236,7 +236,7 @@ export default function StudentDashboardPage() {
         <div className="relative px-6 pt-10 pb-24 flex items-center gap-6">
           <div className="relative shrink-0">
             <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-extrabold text-white shadow-2xl"
-              style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
               {initials}
             </div>
             <div className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-400 border-2 border-slate-900 flex items-center justify-center">
@@ -282,7 +282,7 @@ export default function StudentDashboardPage() {
             iconBg="rgba(255,255,255,0.2)" />
           <GradientCard icon={NotebookPen} label="Homework"
             value={activeHomework.length} sub="pending tasks"
-            gradient="linear-gradient(135deg, #7c3aed, #8b5cf6)" iconBg="rgba(255,255,255,0.2)" />
+            gradient="linear-gradient(135deg, #0C574B, #13806E)" iconBg="rgba(255,255,255,0.2)" />
           <GradientCard icon={FileBarChart2} label="Upcoming Exams"
             value={upcomingExams.length} sub="scheduled"
             gradient="linear-gradient(135deg, #d97706, #f59e0b)" iconBg="rgba(255,255,255,0.2)" />
@@ -549,7 +549,7 @@ export default function StudentDashboardPage() {
                 <div key={qz.id}
                   className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
                   <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                    style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                    style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                     <FileCheck size={16} className="text-white" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -567,7 +567,7 @@ export default function StudentDashboardPage() {
                   </div>
                   <Link to={`/quizzes/${qz.id}/take`}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white text-xs font-semibold shrink-0"
-                    style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                    style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
                     Take Quiz
                   </Link>
                 </div>

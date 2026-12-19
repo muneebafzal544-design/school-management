@@ -16,7 +16,7 @@ const ENTITIES = [
     id: 'students',
     label: 'Students',
     icon: Users,
-    color: '#6366f1',
+    color: '#0F6B5C',
     columns: [
       { key: 'full_name',       label: 'Name' },
       { key: 'admission_number',label: 'Adm No' },
@@ -41,7 +41,7 @@ const ENTITIES = [
     id: 'teachers',
     label: 'Teachers',
     icon: GraduationCap,
-    color: '#8b5cf6',
+    color: '#13806E',
     columns: [
       { key: 'full_name',     label: 'Name' },
       { key: 'employee_id',   label: 'Employee ID' },
@@ -317,7 +317,7 @@ export default function CustomReportPage() {
               onClick={handleRun}
               disabled={loading}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               {loading ? <Spinner size="sm" /> : <Play size={14} />}
               {loading ? 'Running…' : 'Run Report'}
             </button>

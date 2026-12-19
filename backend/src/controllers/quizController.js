@@ -185,7 +185,8 @@ const deleteQuestion = async (req, res) => {
 const startAttempt = async (req, res) => {
   try {
     const { id } = req.params;
-    const studentId = req.body.student_id || req.user?.studentId;
+    // A student always acts as themselves; staff may name the student.
+    const studentId = req.user?.role === 'student' ? req.user.entity_id : req.body.student_id;
 
     if (!studentId) {
       return res.status(400).json({ success: false, message: 'student_id is required' });
@@ -247,7 +248,8 @@ const submitAttempt = async (req, res) => {
   const client = await pool.connect();
   try {
     const { id } = req.params;
-    const studentId = req.body.student_id || req.user?.studentId;
+    // A student always acts as themselves; staff may name the student.
+    const studentId = req.user?.role === 'student' ? req.user.entity_id : req.body.student_id;
     const { answers } = req.body;
 
     if (!studentId) return res.status(400).json({ success: false, message: 'student_id is required' });

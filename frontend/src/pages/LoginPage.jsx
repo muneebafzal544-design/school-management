@@ -13,7 +13,7 @@ const ROLE_HOME = {
 };
 
 const DEMO_ACCOUNTS = [
-  { role: 'Admin',       username: 'admin',      password: 'admin123',      color: '#6366f1', bg: 'rgba(99,102,241,0.15)',  border: 'rgba(99,102,241,0.3)'  },
+  { role: 'Admin',       username: 'admin',      password: 'admin123',      color: '#0F6B5C', bg: 'rgba(15,107,92,0.15)',  border: 'rgba(15,107,92,0.3)'  },
   { role: 'Teacher',     username: 'teacher',    password: 'teacher123',    color: '#0ea5e9', bg: 'rgba(14,165,233,0.15)',  border: 'rgba(14,165,233,0.3)'  },
   { role: 'Student',     username: 'student',    password: 'student123',    color: '#10b981', bg: 'rgba(16,185,129,0.15)', border: 'rgba(16,185,129,0.3)'  },
   { role: 'Super Admin', username: 'superadmin', password: 'superadmin123', color: '#f59e0b', bg: 'rgba(245,158,11,0.15)', border: 'rgba(245,158,11,0.3)'  },
@@ -192,16 +192,16 @@ export default function LoginPage() {
       {/* Background blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-10"
-          style={{ background: 'radial-gradient(circle, #6366f1, transparent)' }} />
+          style={{ background: 'radial-gradient(circle, #0F6B5C, transparent)' }} />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full opacity-10"
-          style={{ background: 'radial-gradient(circle, #8b5cf6, transparent)' }} />
+          style={{ background: 'radial-gradient(circle, #13806E, transparent)' }} />
       </div>
 
       <div className="relative w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl shadow-2xl mb-4"
-            style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+            style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}>
             <GraduationCap size={32} className="text-white" />
           </div>
           <h1 className="text-3xl font-extrabold text-white">SchoolMS</h1>
@@ -260,7 +260,7 @@ export default function LoginPage() {
                 type="submit"
                 disabled={!schoolInfo || resolving}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}
               >
                 Continue <ArrowRight size={15} />
               </button>
@@ -336,7 +336,7 @@ export default function LoginPage() {
                 type="submit"
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}
               >
                 {loading
                   ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Signing in…</>
@@ -375,7 +375,7 @@ export default function LoginPage() {
                 type="submit"
                 disabled={loading || totpCode.length !== 6}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
+                style={{ background: 'linear-gradient(135deg, #0F6B5C, #13806E)' }}
               >
                 {loading
                   ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Verifying…</>
@@ -399,7 +399,7 @@ export default function LoginPage() {
         </div>
 
         {/* ── Demo Accounts — only rendered in dev / when VITE_SHOW_DEMO_ACCOUNTS=true ── */}
-        {DEMO_ACCOUNTS.length > 0 && <div className="mt-5">
+        {(import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_ACCOUNTS === 'true') && <div className="mt-5">
           <div className="flex items-center gap-3 mb-3">
             <div className="flex-1 h-px bg-white/10" />
             <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap">

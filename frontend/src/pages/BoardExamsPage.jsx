@@ -39,7 +39,7 @@ const EXAM_GROUPS = [
 ];
 
 const STATUS_CONFIG = {
-  registered:      { label: 'Registered',      color: '#6366f1', bg: '#eef2ff', border: '#c7d2fe', icon: ClipboardList },
+  registered:      { label: 'Registered',      color: '#0F6B5C', bg: '#EEF7F5', border: '#ABD9CE', icon: ClipboardList },
   appeared:        { label: 'Appeared',         color: '#0891b2', bg: '#ecfeff', border: '#a5f3fc', icon: BookOpen      },
   result_awaited:  { label: 'Result Awaited',   color: '#d97706', bg: '#fffbeb', border: '#fcd34d', icon: Clock3        },
   passed:          { label: 'Passed',           color: '#15803d', bg: '#f0fdf4', border: '#86efac', icon: CheckCircle2  },
@@ -296,7 +296,7 @@ function RegistrationModal({ reg, students, onClose, onSaved }) {
             onClick={handleSubmit}
             disabled={saving}
             className="px-5 py-2 rounded-xl text-white text-sm font-semibold shadow-sm transition disabled:opacity-60"
-            style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
+            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}
           >
             {saving ? 'Saving…' : isEdit ? 'Update Registration' : 'Add Registration'}
           </button>
@@ -377,7 +377,7 @@ export default function BoardExamsPage() {
           <button
             onClick={() => { setEditing(null); setShowModal(true); }}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md"
-            style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
+            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}
           >
             <Plus size={15} /> Add Registration
           </button>
@@ -387,7 +387,7 @@ export default function BoardExamsPage() {
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
             {[
-              { label: 'Total',          value: totals.total          || 0, color: '#6366f1' },
+              { label: 'Total',          value: totals.total          || 0, color: '#0F6B5C' },
               { label: 'Registered',     value: totals.registered     || 0, color: '#0891b2' },
               { label: 'Appeared',       value: totals.appeared       || 0, color: '#d97706' },
               { label: 'Result Awaited', value: totals.result_awaited || 0, color: '#f59e0b' },

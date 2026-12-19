@@ -165,7 +165,7 @@ function TopicModal({ classes, subjects, students, preClassId, preStudentId, onC
             Cancel
           </button>
           <button onClick={handleSave} disabled={saving}
-            style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
+            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}
             className="flex items-center gap-2 px-5 py-2 rounded-xl text-white text-sm font-medium disabled:opacity-50 transition-opacity">
             <Save size={14} />
             {saving ? 'Saving…' : 'Assign Topic'}
@@ -369,7 +369,7 @@ export default function StudyPlannerPage() {
           </div>
           {isTeacher && (
             <button onClick={() => setShowModal(true)}
-              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
+              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-white text-sm font-medium shadow-sm">
               <Plus size={16} /> Assign Topic
             </button>

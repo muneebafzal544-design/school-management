@@ -78,7 +78,7 @@ export default function MeetingsPrintPage() {
         h2 { font-size: 16px; margin-top: 24px; margin-bottom: 8px; border-bottom: 2px solid #333; padding-bottom: 4px; }
         .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 24px; }
         .no-print { margin-bottom: 20px; }
-        .print-btn { padding: 8px 16px; background: #6366f1; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .print-btn { padding: 8px 16px; background: #0F6B5C; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
       `}</style>
 
       <div className="no-print" style={{ marginBottom: 20 }}>

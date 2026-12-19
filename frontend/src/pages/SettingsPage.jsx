@@ -1102,7 +1102,7 @@ function SecurityTab({ dark }) {
           </div>
           <button onClick={handleStartSetup} disabled={setting}
             className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white rounded-xl disabled:opacity-60"
-            style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
             {setting ? 'Generating…' : 'Generate QR Code'}
           </button>
         </div>
@@ -1132,7 +1132,7 @@ function SecurityTab({ dark }) {
             <div className="flex gap-2">
               <button type="submit" disabled={enabling || enableCode.length !== 6}
                 className="flex-1 py-2 text-sm font-semibold text-white rounded-xl disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                 {enabling ? 'Verifying…' : 'Enable 2FA'}
               </button>
               <button type="button" onClick={() => setSetupData(null)}

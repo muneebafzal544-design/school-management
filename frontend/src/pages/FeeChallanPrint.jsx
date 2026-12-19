@@ -342,7 +342,7 @@ export default function FeeChallanPrint() {
 
   if (loading) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc' }}>
-      <div style={{ width: '36px', height: '36px', borderRadius: '50%', border: '4px solid #6366f1', borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ width: '36px', height: '36px', borderRadius: '50%', border: '4px solid #0F6B5C', borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite' }} />
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
@@ -398,7 +398,7 @@ export default function FeeChallanPrint() {
               style={{
                 padding: '4px 10px', borderRadius: '6px', border: 'none', cursor: 'pointer',
                 fontSize: '11px', fontWeight: '600',
-                background: copies === opt.id ? '#6366f1' : 'transparent',
+                background: copies === opt.id ? '#0F6B5C' : 'transparent',
                 color: copies === opt.id ? 'white' : '#475569',
               }}>
               {opt.label}
@@ -407,13 +407,13 @@ export default function FeeChallanPrint() {
         </div>
         <button
           onClick={() => setIsUrdu(v => !v)}
-          style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', background: isUrdu ? '#7c3aed' : 'white', color: isUrdu ? 'white' : '#475569', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', background: isUrdu ? '#0C574B' : 'white', color: isUrdu ? 'white' : '#475569', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}
         >
           <Languages size={15} /> {isUrdu ? 'English' : 'اردو'}
         </button>
         <button
           onClick={() => window.print()}
-          style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 16px', borderRadius: '8px', background: '#6366f1', color: 'white', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 16px', borderRadius: '8px', background: '#0F6B5C', color: 'white', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}
         >
           <Printer size={15} /> {T('print', 'Print Challan')}
         </button>

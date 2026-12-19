@@ -277,10 +277,10 @@ function SubmissionBadge({ stats, hwId, onRemind }) {
         {/* Mini progress bar */}
         <div className="w-16 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
           <div className="h-full rounded-full transition-all"
-            style={{ width: `${pct}%`, background: pct === 100 ? '#10b981' : pct >= 60 ? '#6366f1' : '#f59e0b' }} />
+            style={{ width: `${pct}%`, background: pct === 100 ? '#10b981' : pct >= 60 ? '#0F6B5C' : '#f59e0b' }} />
         </div>
         <span className="text-[10px] font-bold tabular-nums"
-          style={{ color: pct === 100 ? '#10b981' : pct >= 60 ? '#6366f1' : '#f59e0b' }}>
+          style={{ color: pct === 100 ? '#10b981' : pct >= 60 ? '#0F6B5C' : '#f59e0b' }}>
           {pct}%
         </span>
       </div>
@@ -362,7 +362,7 @@ export default function HomeworkPage() {
 
         {/* Hero */}
         <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
-          style={{ background: 'linear-gradient(135deg, #2563eb, #7c3aed, #9333ea)' }}>
+          style={{ background: 'linear-gradient(135deg, #2563eb, #0C574B, #0C574B)' }}>
           <div className="absolute -top-12 -right-12 w-56 h-56 bg-white/5 rounded-full" />
           <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-white/5 rounded-full" />
           <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -387,7 +387,7 @@ export default function HomeworkPage() {
 
           {/* Stats */}
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-            <StatCard label="Total"     value={items.length} icon={BookOpen}    gradientFrom="#2563eb" gradientTo="#7c3aed" iconBg="bg-blue-50 dark:bg-blue-500/10"   textColor="text-blue-600 dark:text-blue-400" />
+            <StatCard label="Total"     value={items.length} icon={BookOpen}    gradientFrom="#2563eb" gradientTo="#0C574B" iconBg="bg-blue-50 dark:bg-blue-500/10"   textColor="text-blue-600 dark:text-blue-400" />
             <StatCard label="Active"    value={active}       icon={Clock}       gradientFrom="#0891b2" gradientTo="#2563eb" iconBg="bg-cyan-50 dark:bg-cyan-500/10"    textColor="text-cyan-600 dark:text-cyan-400" />
             <StatCard label="Completed" value={completed}    icon={CheckCircle} gradientFrom="#059669" gradientTo="#0d9488" iconBg="bg-emerald-50 dark:bg-emerald-500/10" textColor="text-emerald-600 dark:text-emerald-400" />
             <StatCard label="Overdue"   value={overdue}      icon={AlertCircle} gradientFrom="#dc2626" gradientTo="#f97316" iconBg="bg-red-50 dark:bg-red-500/10"      textColor="text-red-600 dark:text-red-400" />

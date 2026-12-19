@@ -55,7 +55,7 @@ function getInitials(name = '') {
 }
 
 const GRAD = [
-  ['#6366f1','#8b5cf6'], ['#ec4899','#f43f5e'], ['#f59e0b','#f97316'],
+  ['#0F6B5C','#13806E'], ['#ec4899','#f43f5e'], ['#f59e0b','#f97316'],
   ['#06b6d4','#3b82f6'], ['#10b981','#14b8a6'], ['#ef4444','#f97316'],
 ];
 const avatarGrad = (id) => { const [a, b] = GRAD[id % GRAD.length]; return `linear-gradient(135deg,${a},${b})`; };
@@ -356,7 +356,7 @@ function MarkTab({ classes, periods }) {
                   className={`px-4 py-2 text-sm font-medium flex items-center gap-2 transition-all ${
                     mode === m ? 'text-white' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
-                  style={mode === m ? { background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' } : {}}>
+                  style={mode === m ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
                   <Icon size={14} />{lbl}
                 </button>
               ))}
@@ -419,7 +419,7 @@ function MarkTab({ classes, periods }) {
       {mode === 'student' && !selectedClass ? (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-20 text-center shadow-sm">
           <div className="w-16 h-16 rounded-3xl mx-auto flex items-center justify-center mb-4"
-            style={{ background: 'linear-gradient(135deg,#e0e7ff,#c7d2fe)' }}>
+            style={{ background: 'linear-gradient(135deg,#D5ECE6,#ABD9CE)' }}>
             <Users size={28} className="text-indigo-500" />
           </div>
           <p className="font-bold text-slate-700 dark:text-slate-300 text-sm mb-1">Select a class to start</p>
@@ -553,7 +553,7 @@ function MarkTab({ classes, periods }) {
                   </span>
                   <div className="flex-1 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
                     <div className="h-full rounded-full transition-all duration-300"
-                      style={{ width: `${records.length ? ((records.length - counts.unmarked) / records.length) * 100 : 0}%`, background: 'linear-gradient(90deg,#6366f1,#8b5cf6)' }} />
+                      style={{ width: `${records.length ? ((records.length - counts.unmarked) / records.length) * 100 : 0}%`, background: 'linear-gradient(90deg,#0F6B5C,#13806E)' }} />
                   </div>
                   {counts.unmarked > 0 && (
                     <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 font-semibold">
@@ -681,7 +681,7 @@ function MarkTab({ classes, periods }) {
           </button>
           <button onClick={handleSave} disabled={saving}
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-white text-sm font-bold disabled:opacity-60 transition-all hover:scale-105"
-            style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', boxShadow: '0 4px 20px #6366f155' }}>
+            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)', boxShadow: '0 4px 20px #0F6B5C55' }}>
             {saving
               ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               : <Save size={14} />}
@@ -778,7 +778,7 @@ function ReportsTab({ classes }) {
                   className={`px-4 py-2 text-sm font-medium flex items-center gap-2 transition-all ${
                     mode === m ? 'text-white' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
-                  style={mode === m ? { background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' } : {}}>
+                  style={mode === m ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
                   <Icon size={14} />{lbl}
                 </button>
               ))}
@@ -814,7 +814,7 @@ function ReportsTab({ classes }) {
               <button
                 onClick={() => window.open(`/attendance/print?class_id=${classId}&month=${month}`, '_blank')}
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all"
-                style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                 <FileText size={14} /> Print Register
               </button>
             )}
@@ -831,7 +831,7 @@ function ReportsTab({ classes }) {
       {mode === 'student' && !classId ? (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-20 text-center shadow-sm">
           <div className="w-16 h-16 rounded-3xl mx-auto flex items-center justify-center mb-4"
-            style={{ background: 'linear-gradient(135deg,#e0e7ff,#c7d2fe)' }}>
+            style={{ background: 'linear-gradient(135deg,#D5ECE6,#ABD9CE)' }}>
             <BarChart3 size={28} className="text-indigo-500" />
           </div>
           <p className="font-bold text-slate-700 dark:text-slate-300 text-sm mb-1">Select a class</p>
@@ -843,7 +843,7 @@ function ReportsTab({ classes }) {
           {data.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { label: 'Total Records',   value: data.length,    icon: Layers,        color: '#6366f1' },
+                { label: 'Total Records',   value: data.length,    icon: Layers,        color: '#0F6B5C' },
                 { label: 'Avg Attendance',  value: `${avgPct}%`,   icon: TrendingUp,    color: '#16a34a' },
                 { label: 'Total Absences',  value: totalAbsent,    icon: XCircle,       color: '#dc2626' },
                 { label: 'At Risk (<75%)',  value: atRisk.length,  icon: AlertTriangle, color: '#d97706' },

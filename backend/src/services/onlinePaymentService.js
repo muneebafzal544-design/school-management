@@ -76,6 +76,8 @@ async function initiateJazzCash({ invoiceNo, amountPKR, phone, description }) {
 
 // Verify JazzCash callback secure hash
 function verifyJazzCashCallback(params) {
+  // Without a secret anyone can compute a valid hash
+  if (!JC.integritySalt) return false;
   const received = params.pp_SecureHash;
   const expected = jcSecureHash(params);
   return received === expected;
@@ -135,6 +137,7 @@ async function initiateEasyPaisa({ invoiceNo, amountPKR, phone, description }) {
 
 // Verify EasyPaisa callback
 function verifyEasyPaisaCallback(params) {
+  if (!EP.hashKey) return false;
   const received = params.signature;
   const { signature: _, ...rest } = params;
   return received === epHash(rest);

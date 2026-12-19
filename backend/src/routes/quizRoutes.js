@@ -1,6 +1,7 @@
 const express = require('express');
 const router  = express.Router();
 const { requireRole }     = require('../middleware/authMiddleware');
+const { requireOwnAttempt } = require('../middleware/ownership');
 const { auditMiddleware } = require('../middleware/auditLog');
 const {
   getQuizzes, getQuizById, createQuiz, updateQuiz, deleteQuiz,
@@ -12,7 +13,7 @@ const {
 router.use(auditMiddleware('quizzes'));
 
 // Attempt routes — specific paths before /:id
-router.get('/attempts/:id',              requireRole('admin', 'teacher', 'student'), getAttemptResults);
+router.get('/attempts/:id',              requireRole('admin', 'teacher', 'student'), requireOwnAttempt, getAttemptResults);
 router.put('/attempts/:attempt_id/grade',requireRole('admin', 'teacher'),            gradeShortAnswers);
 
 // Question routes

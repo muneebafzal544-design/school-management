@@ -9,6 +9,9 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { downloadBlob } from '../utils';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
 import Layout          from '../components/layout/Layout';
 import { INPUT_CLS }  from '../components/ui/Input';
 import EmptyState     from '../components/ui/EmptyState';
@@ -44,7 +47,7 @@ const STATUS_CONFIG = {
   paid:      { label: 'Paid',     color: '#16a34a', bg: '#f0fdf4', border: '#86efac', dot: 'bg-emerald-500' },
   partial:   { label: 'Partial',  color: '#d97706', bg: '#fffbeb', border: '#fcd34d', dot: 'bg-amber-500'   },
   unpaid:    { label: 'Unpaid',   color: '#dc2626', bg: '#fef2f2', border: '#fca5a5', dot: 'bg-red-500'     },
-  overdue:   { label: 'Overdue',  color: '#7c3aed', bg: '#faf5ff', border: '#d8b4fe', dot: 'bg-purple-500'  },
+  overdue:   { label: 'Overdue',  color: '#0C574B', bg: '#faf5ff', border: '#d8b4fe', dot: 'bg-purple-500'  },
   cancelled: { label: 'Cancelled',color: '#64748b', bg: '#f8fafc', border: '#cbd5e1', dot: 'bg-slate-400'   },
   waived:    { label: 'Waived',   color: '#0ea5e9', bg: '#f0f9ff', border: '#bae6fd', dot: 'bg-sky-500'     },
 };
@@ -350,7 +353,7 @@ function WhatsAppReminderModal({ inv, onClose }) {
                           className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all"
                           style={isCopied
                             ? { borderColor: '#16a34a', color: '#16a34a', background: '#f0fdf4' }
-                            : { borderColor: '#6366f1', color: '#6366f1', background: 'white' }}
+                            : { borderColor: '#0F6B5C', color: '#0F6B5C', background: 'white' }}
                         >
                           {isCopied ? <Check size={11} /> : <Copy size={11} />}
                           {isCopied ? 'Copied' : 'Copy'}
@@ -426,7 +429,7 @@ function WhatsAppReminderModal({ inv, onClose }) {
                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all disabled:opacity-50"
                 style={copiedId === current.id
                   ? { borderColor: '#16a34a', color: '#16a34a', background: '#f0fdf4' }
-                  : { borderColor: '#6366f1', color: '#6366f1', background: 'white' }}
+                  : { borderColor: '#0F6B5C', color: '#0F6B5C', background: 'white' }}
               >
                 {copiedId === current.id ? <Check size={15} /> : <Copy size={15} />}
                 {copiedId === current.id ? 'Copied!' : 'Copy Message'}
@@ -554,7 +557,7 @@ function OnlinePayModal({ invoice, onClose, onPaid }) {
 
               <button onClick={handleInitiate} disabled={busy}
                 className="w-full py-3 rounded-xl text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-opacity"
-                style={{ background: GATEWAYS.find(g => g.id === gateway)?.color || '#6366f1' }}>
+                style={{ background: GATEWAYS.find(g => g.id === gateway)?.color || '#0F6B5C' }}>
                 {busy ? <><Loader2 size={16} className="animate-spin" /> Initiating…</> : <><Smartphone size={16} /> Send OTP & Pay</>}
               </button>
             </>
@@ -732,7 +735,7 @@ function InvoiceDetailModal({ invoiceId, onClose, onPayClick, onWhatsApp, onOnli
               </button>
               <button onClick={() => onOnlinePayClick && onOnlinePayClick(inv)}
                 className="flex-1 py-3 rounded-xl text-white font-semibold flex items-center justify-center gap-2 shadow-md"
-                style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
                 <Smartphone size={16} />
                 Pay Online
               </button>
@@ -811,7 +814,7 @@ function CreateInvoiceModal({ onClose, onCreated, feeHeads }) {
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               <FileText size={16} className="text-white" />
             </div>
             <div>
@@ -868,7 +871,7 @@ function CreateInvoiceModal({ onClose, onCreated, feeHeads }) {
             {[['admission','Admission'],['monthly','Monthly'],['one_time','One-Time']].map(([k, l]) => (
               <button key={k} type="button" onClick={() => setType(k)}
                 className={`py-2 rounded-xl text-xs font-semibold border transition-all ${invoiceType === k ? 'text-white border-transparent shadow-sm' : 'text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-indigo-300'}`}
-                style={invoiceType === k ? { background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' } : {}}>
+                style={invoiceType === k ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
                 {l}
               </button>
             ))}
@@ -957,7 +960,7 @@ function CreateInvoiceModal({ onClose, onCreated, feeHeads }) {
             </button>
             <button type="submit" disabled={saving}
               className="flex-1 px-4 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60 flex items-center justify-center gap-2 shadow-md"
-              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <ReceiptText size={14} />}
               Create Invoice
             </button>
@@ -1022,7 +1025,7 @@ const INST_STATUS = {
   unpaid:  { label: 'Unpaid',  bg: '#fef2f2', color: '#dc2626', border: '#fca5a5' },
   partial: { label: 'Partial', bg: '#fffbeb', color: '#d97706', border: '#fcd34d' },
   paid:    { label: 'Paid',    bg: '#f0fdf4', color: '#16a34a', border: '#86efac' },
-  overdue: { label: 'Overdue', bg: '#faf5ff', color: '#7c3aed', border: '#d8b4fe' },
+  overdue: { label: 'Overdue', bg: '#faf5ff', color: '#0C574B', border: '#d8b4fe' },
 };
 const INST_METHODS = ['cash', 'bank', 'online', 'cheque'];
 
@@ -1184,7 +1187,7 @@ function InstallmentModal({ invoice, onClose, onUpdated }) {
                 </div>
                 <div className="w-full bg-slate-200 dark:bg-slate-600 rounded-full h-2.5 overflow-hidden">
                   <div className="h-2.5 rounded-full transition-all duration-500"
-                    style={{ width: `${pct}%`, background: pct === 100 ? '#16a34a' : '#6366f1' }} />
+                    style={{ width: `${pct}%`, background: pct === 100 ? '#16a34a' : '#0F6B5C' }} />
                 </div>
                 <div className="flex justify-between mt-1.5">
                   <span className="text-xs text-slate-400">Paid: Rs. {fmt(paidAmount)}</span>
@@ -1443,7 +1446,7 @@ function InvoicesTab({ classes, feeHeads }) {
             </button>
             <button onClick={() => setShowCreate(true)}
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md"
-              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               <Plus size={14} /> New Invoice
             </button>
           </div>
@@ -1454,7 +1457,7 @@ function InvoicesTab({ classes, feeHeads }) {
       {invoices.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           {[
-            { l: 'Total Billed',  v: totals.billed,    color: '#6366f1' },
+            { l: 'Total Billed',  v: totals.billed,    color: '#0F6B5C' },
             { l: 'Collected',     v: totals.collected, color: '#16a34a' },
             { l: 'Outstanding',   v: totals.balance,   color: '#dc2626' },
           ].map(({ l, v, color }) => (
@@ -1726,7 +1729,7 @@ function GenerateTab({ classes }) {
           {[['monthly','Monthly Fees'],['admission','Admission Invoice']].map(([k, l]) => (
             <button key={k} onClick={() => setMode(k)}
               className={`flex-1 py-2.5 text-sm font-medium transition-all ${mode === k ? 'text-white' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
-              style={mode === k ? { background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' } : {}}>
+              style={mode === k ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
               {l}
             </button>
           ))}
@@ -1812,7 +1815,7 @@ function GenerateTab({ classes }) {
 
         <button onClick={handleGenerate} disabled={loading}
           className="w-full py-3 rounded-xl text-white font-semibold flex items-center justify-center gap-2 shadow-md disabled:opacity-60"
-          style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+          style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
           {loading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <ReceiptText size={16} />}
           Generate {mode === 'monthly' ? 'Monthly Fees' : 'Admission Invoice'}
         </button>
@@ -2144,7 +2147,7 @@ function ConcessionsTab({ classes, feeHeads }) {
           )}
           <button onClick={() => setBulkWaiverOpen(true)}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md ml-auto"
-            style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
             <Users2 size={14} /> Bulk Class Waiver
           </button>
         </div>
@@ -2401,7 +2404,7 @@ function SetupTab({ classes }) {
             {editHead && <button onClick={() => { setEditHead(null); setHeadForm({ name: '', category: 'monthly', description: '' }); }} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 text-sm"><X size={14} /></button>}
             <button onClick={handleSaveHead} disabled={saving}
               className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-medium disabled:opacity-60"
-              style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+              style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}>
               <Plus size={14} /> {editHead ? 'Update' : 'Add Fee Head'}
             </button>
           </div>
@@ -2438,7 +2441,7 @@ function SetupTab({ classes }) {
               window.open(`/fees/structure/print?${p}`, '_blank');
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-colors"
-            style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
+            style={{ background: 'linear-gradient(135deg,#0F6B5C,#13806E)' }}
           >
             <Printer size={13} /> Print Structure
           </button>
@@ -2580,7 +2583,7 @@ function ReportsTab({ classes }) {
       {/* Summary totals */}
       {summary.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
-          {[['Total Billed', totalBilled, '#6366f1'], ['Collected', totalCollected, '#16a34a'], ['Pending', totalPending, '#dc2626']].map(([l, v, c]) => (
+          {[['Total Billed', totalBilled, '#0F6B5C'], ['Collected', totalCollected, '#16a34a'], ['Pending', totalPending, '#dc2626']].map(([l, v, c]) => (
             <div key={l} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
               <div className="text-xs text-slate-400 mb-1">{l}</div>
               <div className="text-2xl font-bold" style={{ color: c }}>Rs. {fmt(v)}</div>
@@ -2597,7 +2600,7 @@ function ReportsTab({ classes }) {
         {[['monthly','Monthly Summary'],['outstanding','Outstanding Balances'],['class-collection','Class Collection']].map(([k, l]) => (
           <button key={k} onClick={() => { setTab(k); if (k === 'class-collection') loadClassCollection(); }}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${tab === k ? 'text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
-            style={tab === k ? { background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' } : {}}>
+            style={tab === k ? { background: 'linear-gradient(135deg,#0F6B5C,#13806E)' } : {}}>
             {l}
           </button>
         ))}
@@ -3005,63 +3008,47 @@ export default function FeesPage() {
 
   return (
     <Layout>
-      {/* ── Hero ─────────────────────────────────────── */}
-      <div className="sticky top-14 lg:top-0 z-30 px-4 sm:px-6 lg:px-8 py-5"
-        style={{ background: 'linear-gradient(135deg,#052e16 0%,#065f46 50%,#047857 100%)' }}>
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-            <div className="flex items-center gap-4">
-              <div className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg"
-                style={{ background: 'linear-gradient(135deg,#34d399,#10b981)' }}>
-                <Banknote size={22} className="text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-white">Fee Management</h1>
-                <p className="text-xs text-emerald-300 mt-0.5">Invoices · Payments · Reports</p>
-              </div>
-            </div>
+      {/* ── Header ───────────────────────────────────── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-5">
+        <PageHeader
+          title="Fees"
+          subtitle="Invoices, payments and reports"
+          actions={
+            <>
+              <Button variant="secondary" icon={Mail} loading={sendingReminders} onClick={handleSendReminders}>
+                Send reminders
+              </Button>
+              <Button icon={CalendarDays} onClick={() => setTab('generate')}>Generate invoices</Button>
+            </>
+          }
+        />
 
-            {/* Quick stats */}
-            {stats && (
-              <div className="flex items-center gap-3 flex-wrap">
-                {[
-                  { l: 'Collected',  v: `Rs.${fmt(stats.collected_this_month||0)}`, color: '#34d399' },
-                  { l: 'Pending',    v: `Rs.${fmt(stats.total_pending||0)}`,        color: '#fbbf24' },
-                  { l: 'Overdue',    v: stats.overdue_count || 0,                   color: '#f87171' },
-                ].map(({ l, v, color }) => (
-                  <div key={l} className="text-center px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20">
-                    <div className="text-base font-bold" style={{ color }}>{v}</div>
-                    <div className="text-xs text-emerald-300">{l}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Send Reminders */}
-          <div className="flex items-center gap-2 mb-3">
-            <button
-              onClick={handleSendReminders}
-              disabled={sendingReminders}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/20 text-white transition-all disabled:opacity-50 backdrop-blur-sm">
-              {sendingReminders
-                ? <><Loader2 size={12} className="animate-spin" /> Sending…</>
-                : <><Mail size={12} /> Send Fee Reminders</>}
-            </button>
-          </div>
-
-          {/* Tab bar */}
-          <div className="flex items-center gap-1 bg-white/10 rounded-2xl p-1 backdrop-blur-sm w-fit">
-            {TABS.map(({ key, label, icon: Icon }) => (
-              <button key={key} onClick={() => setTab(key)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  tab === key ? 'bg-white text-slate-800 shadow-md' : 'text-white/80 hover:text-white hover:bg-white/10'
-                }`}>
-                <Icon size={14} />
-                <span className="hidden sm:inline">{label}</span>
-              </button>
+        {stats && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              { l: 'Collected this month', v: `Rs ${fmt(stats.collected_this_month)}`, tone: 'text-indigo-700 dark:text-indigo-400' },
+              { l: 'Pending',              v: `Rs ${fmt(stats.total_pending)}`,        tone: 'text-slate-900 dark:text-white' },
+              { l: 'Overdue invoices',     v: stats.overdue_count || 0,                tone: 'text-red-700 dark:text-red-400' },
+            ].map(({ l, v, tone }) => (
+              <Card key={l} className="p-5">
+                <p className="text-[13px] font-medium text-slate-500 dark:text-slate-400">{l}</p>
+                <p className={`mt-1.5 text-[28px] leading-tight font-bold tabular-nums ${tone}`}>{v}</p>
+              </Card>
             ))}
           </div>
+        )}
+
+        <div role="tablist" className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800">
+          {TABS.map(({ key, label }) => (
+            <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
+              className={`min-h-11 px-3.5 text-sm whitespace-nowrap border-b-[3px] transition-colors ${
+                tab === key
+                  ? 'border-indigo-600 font-bold text-slate-900 dark:text-white'
+                  : 'border-transparent font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}>
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 

@@ -70,318 +70,134 @@ import {
 //  for non-admin roles which see them as flat Dashboard links.
 // ─────────────────────────────────────────────────────────────────────────────
 export const NAV_LINKS = [
+  { label: 'Home', to: '/', icon: LayoutDashboard, description: 'Overview' },
 
-  // ── Dashboard ─────────────────────────────────────────────────────────────
-  {
-    label: 'Dashboard',
-    to: '/',
-    icon: LayoutDashboard,
-    description: 'Overview & analytics',
-    adminChildren: [
-      { label: 'Teacher View',  to: '/teacher-dashboard', description: 'Teacher portal view' },
-      { label: 'Student View',  to: '/student-dashboard', description: 'Student portal view' },
-      { label: 'Parent View',   to: '/parent-dashboard',  description: 'Parent portal view' },
-    ],
-  },
-
-  // Role-specific dashboards (rendered as flat for teacher / student / parent)
+  // Teacher / student / parent only (flat links; hidden from admin)
   { label: 'Dashboard', to: '/teacher-dashboard', icon: LayoutDashboard, description: 'Teacher portal', adminSkip: true },
   { label: 'Dashboard', to: '/student-dashboard', icon: LayoutDashboard, description: 'Student portal',  adminSkip: true },
   { label: 'Dashboard', to: '/parent-dashboard',  icon: LayoutDashboard, description: 'My child overview', adminSkip: true },
-
-  // Parent-only pages (flat, visible to parent role only via ROLE_LINKS)
   { label: 'Messages',      to: '/parent-messages',   icon: MessageSquare, description: 'Message teachers',    adminSkip: true },
   { label: 'Fee Ledger',    to: '/parent-fee-ledger', icon: Banknote,      description: 'Full fee history',    adminSkip: true },
   { label: 'Live Tracking', to: '/live-tracking',     icon: MapPin,        description: 'Track school van',    adminSkip: true },
   { label: 'Class Chat',   to: '/class-chat',        icon: MessagesSquare,description: 'Chat with classmates', adminSkip: true },
 
-  // ── People ────────────────────────────────────────────────────────────────
   {
     label: 'People',
     icon: Users,
-    color: '#0ea5e9',
     group: true,
     children: [
-      { label: 'Students',    to: '/students',      icon: Users,        description: 'Enrolled students' },
-      { label: 'Admissions',  to: '/admission/new', icon: ClipboardList, description: 'New enrollment' },
-      { label: 'Teachers',     to: '/teachers',      icon: GraduationCap, description: 'Staff & assignments' },
-      { label: 'Support Staff',to: '/staff',         icon: HardHat,       description: 'Non-teaching staff' },
-      { label: 'Staff Leaves', to: '/leaves',        icon: CalendarDays,  description: 'Leave management' },
-      { label: 'Alumni',       to: '/alumni',        icon: Users2,        description: 'Graduated students' },
+      { label: 'Students', to: '/students', icon: Users, description: 'Enrolled students' },
+      { label: 'Admissions', to: '/admission/new', icon: ClipboardList, description: 'New enrollment' },
+      { label: 'Teachers', to: '/teachers', icon: GraduationCap, description: 'Staff & assignments' },
+      { label: 'Support Staff', to: '/staff', icon: HardHat, description: 'Non-teaching staff' },
+      { label: 'Staff Leaves', to: '/leaves', icon: CalendarDays, description: 'Leave management' },
+      { label: 'Alumni', to: '/alumni', icon: Users2, description: 'Graduated students' },
+      { label: 'Discipline', to: '/discipline', icon: ShieldAlert, description: 'Student behavior & incidents' },
+      { label: 'Documents', to: '/documents', icon: FolderOpen, description: 'Student document storage' },
     ],
   },
-
-  // ── Academic ──────────────────────────────────────────────────────────────
   {
-    label: 'Academic',
+    label: 'Academics',
     icon: BookOpen,
-    color: '#8b5cf6',
     group: true,
     children: [
-      { label: 'Classes',   to: '/classes',   icon: BookOpen,    description: 'Classes & sections' },
-      { label: 'Subjects',  to: '/subjects',  icon: Library,     description: 'Subjects & teachers' },
+      { label: 'Classes', to: '/classes', icon: BookOpen, description: 'Classes & sections' },
+      { label: 'Subjects', to: '/subjects', icon: Library, description: 'Subjects & teachers' },
       { label: 'Timetable', to: '/timetable', icon: CalendarDays, description: 'Class schedules' },
-      { label: 'Syllabus',  to: '/syllabus',  icon: ListChecks,  description: 'Curriculum tracking' },
-    ],
-  },
-
-  // ── Attendance ────────────────────────────────────────────────────────────
-  {
-    label: 'Attendance',
-    icon: ClipboardCheck,
-    color: '#10b981',
-    group: true,
-    children: [
-      { label: 'Quick Attendance', to: '/quick-attendance', icon: Zap,           description: 'One-tap daily attendance' },
-      { label: 'Attendance',       to: '/attendance',       icon: ClipboardCheck, description: 'Daily tracking' },
-      { label: 'Late Arrivals',    to: '/late-arrivals',    icon: Clock,          description: 'Late arrival register' },
-    ],
-  },
-
-  // ── Exams ─────────────────────────────────────────────────────────────────
-  {
-    label: 'Exams',
-    icon: FileBarChart2,
-    color: '#f59e0b',
-    group: true,
-    children: [
-      { label: 'Exams',        to: '/exams',        icon: FileBarChart2, description: 'Marks & results' },
-      { label: 'Gradebook',   to: '/gradebook',   icon: BarChart2,     description: 'Spreadsheet marks entry' },
+      { label: 'AI Timetable', to: '/timetable-generator', icon: Sparkles, description: 'Auto-generate conflict-free timetable' },
+      { label: 'Syllabus', to: '/syllabus', icon: ListChecks, description: 'Curriculum tracking' },
+      { label: 'Quick Attendance', to: '/quick-attendance', icon: Zap, description: 'One-tap daily attendance' },
+      { label: 'Attendance', to: '/attendance', icon: ClipboardCheck, description: 'Daily tracking' },
+      { label: 'QR Attendance', to: '/qr-attendance', icon: QrCode, description: 'Scan QR codes to mark attendance' },
+      { label: 'Late Arrivals', to: '/late-arrivals', icon: Clock, description: 'Late arrival register' },
+      { label: 'Substitutions', to: '/substitutions', icon: UserX, description: 'Teacher substitution manager' },
+      { label: 'Exams', to: '/exams', icon: FileBarChart2, description: 'Marks & results' },
+      { label: 'Gradebook', to: '/gradebook', icon: BarChart2, description: 'Spreadsheet marks entry' },
       { label: 'Board Exams', to: '/board-exams', icon: GraduationCap, description: 'BISE registrations' },
-      { label: 'Quizzes',     to: '/quizzes',     icon: FileCheck,     description: 'Online assessments' },
-      { label: 'Exam Seating',to: '/exam-seating',icon: LayoutGrid,    description: 'Auto-generate seating plans' },
+      { label: 'Quizzes', to: '/quizzes', icon: FileCheck, description: 'Online assessments' },
+      { label: 'Exam Seating', to: '/exam-seating', icon: LayoutGrid, description: 'Auto-generate seating plans' },
+      { label: 'Online Classes', to: '/online-classes', icon: Video, description: 'Virtual classes' },
+      { label: 'Homework', to: '/homework', icon: NotebookPen, description: 'Assignments' },
+      { label: 'Study Planner', to: '/study-planner', icon: ListChecks, description: 'Focus topics & weak subjects' },
     ],
   },
-
-  // ── Finance ───────────────────────────────────────────────────────────────
   {
     label: 'Finance',
     icon: Banknote,
-    color: '#059669',
     group: true,
     children: [
-      { label: 'Fees',         to: '/fees',          icon: Banknote,     description: 'Fee management' },
-      { label: 'Fee Analytics',    to: '/fee-analytics',    icon: BarChart3,    description: 'Revenue trends & heatmaps' },
-      { label: 'Online Payments',  to: '/online-payments',  icon: Smartphone,   description: 'JazzCash & EasyPaisa history' },
-      { label: 'Salary',       to: '/salary',        icon: DollarSign,   description: 'Teacher payroll' },
-      { label: 'Expenses',     to: '/expenses',      icon: TrendingDown, description: 'School spending' },
-      { label: 'Income',       to: '/income',        icon: TrendingUp,   description: 'Revenue tracking' },
-      { label: 'Scholarships', to: '/scholarships',  icon: Award,        description: 'Concessions' },
+      { label: 'Fees', to: '/fees', icon: Banknote, description: 'Fee management' },
+      { label: 'Fee Installments', to: '/fee-installments', icon: Layers, description: 'Installment plans & tracking' },
+      { label: 'Online Payments', to: '/online-payments', icon: Smartphone, description: 'JazzCash & EasyPaisa history' },
+      { label: 'Scholarships', to: '/scholarships', icon: Award, description: 'Concessions' },
+      { label: 'Salary', to: '/salary', icon: DollarSign, description: 'Teacher payroll' },
+      { label: 'Expenses', to: '/expenses', icon: TrendingDown, description: 'School spending' },
+      { label: 'Income', to: '/income', icon: TrendingUp, description: 'Revenue tracking' },
+      { label: 'Budget', to: '/budget', icon: PieChart, description: 'Annual budget planning & tracking' },
     ],
   },
-
-  // ── Communication ─────────────────────────────────────────────────────────
   {
     label: 'Communication',
     icon: MessageSquare,
-    color: '#ec4899',
     group: true,
     children: [
-      { label: 'Announcements', to: '/announcements', icon: Megaphone,        description: 'Notices & updates' },
-      { label: 'Class Chat',    to: '/class-chat',    icon: MessagesSquare,  description: 'Real-time class rooms' },
-      { label: 'Messages',      to: '/messaging',     icon: MessageSquare,   description: 'Direct messaging' },
-      { label: 'Events',        to: '/events',        icon: CalendarRange, description: 'School events' },
-      { label: 'PTM Scheduler', to: '/meetings',      icon: CalendarCheck, description: 'Parent meetings' },
-      { label: 'Diary',         to: '/diary',         icon: BookText,      description: 'Class diary' },
+      { label: 'Announcements', to: '/announcements', icon: Megaphone, description: 'Notices & updates' },
+      { label: 'Messages', to: '/messaging', icon: MessageSquare, description: 'Direct messaging' },
+      { label: 'Class Chat', to: '/class-chat', icon: MessagesSquare, description: 'Real-time class rooms' },
+      { label: 'WhatsApp', to: '/whatsapp', icon: MessageCircle, description: 'Bulk messaging campaigns' },
+      { label: 'PTM Scheduler', to: '/meetings', icon: CalendarCheck, description: 'Parent meetings' },
+      { label: 'Events', to: '/events', icon: CalendarRange, description: 'School events' },
+      { label: 'Diary', to: '/diary', icon: BookText, description: 'Class diary' },
+      { label: 'Complaints', to: '/complaints', icon: MessageSquare, description: 'Complaints & feedback portal' },
+      { label: 'Approvals', to: '/approvals', icon: ClipboardCheck, description: 'Parent approval for promotions & grades' },
     ],
   },
-
-  // ── Learning ──────────────────────────────────────────────────────────────
   {
-    label: 'Learning',
-    icon: Video,
-    color: '#0891b2',
+    label: 'Operations',
+    icon: Bus,
     group: true,
     children: [
-      { label: 'Online Classes', to: '/online-classes', icon: Video,       description: 'Virtual classes' },
-      { label: 'Homework',       to: '/homework',       icon: NotebookPen, description: 'Assignments' },
-      { label: 'Study Planner',  to: '/study-planner',  icon: ListChecks,  description: 'Focus topics & weak subjects' },
+      { label: 'Transport', to: '/transport', icon: Bus, description: 'Buses & routes' },
+      { label: 'Live Tracking', to: '/live-tracking', icon: MapPin, description: 'Real-time bus map' },
+      { label: 'Driver Panel', to: '/driver-tracking', icon: Navigation, description: 'GPS driver dashboard' },
+      { label: 'Library', to: '/library', icon: BookMarked, description: 'Books & issues' },
+      { label: 'Inventory', to: '/inventory', icon: Package, description: 'Stock & assets' },
+      { label: 'Canteen', to: '/canteen', icon: ShoppingCart, description: 'POS & revenue' },
+      { label: 'Medical', to: '/medical', icon: Stethoscope, description: 'Health records' },
+      { label: 'Hostel', to: '/hostel', icon: Home, description: 'Boarding & hostel management' },
+      { label: 'Visitors', to: '/visitors', icon: UserCheck, description: 'Visitor log & badge printing' },
     ],
   },
-
-  // ── Resources ─────────────────────────────────────────────────────────────
-  {
-    label: 'Resources',
-    icon: Package,
-    color: '#7c3aed',
-    group: true,
-    children: [
-      { label: 'Library',       to: '/library',          icon: BookMarked,  description: 'Books & issues' },
-      { label: 'Inventory',     to: '/inventory',        icon: Package,     description: 'Stock & assets' },
-      { label: 'Transport',     to: '/transport',        icon: Bus,         description: 'Buses & routes' },
-      { label: 'Live Tracking', to: '/live-tracking',   icon: MapPin,      description: 'Real-time bus map' },
-      { label: 'Driver Panel',  to: '/driver-tracking', icon: Navigation,  description: 'GPS driver dashboard' },
-      { label: 'Canteen',       to: '/canteen',          icon: ShoppingCart, description: 'POS & revenue' },
-      { label: 'Medical',       to: '/medical',          icon: Stethoscope, description: 'Health records' },
-    ],
-  },
-
-  // ── Communication extras ──────────────────────────────────────────────────
-  {
-    label: 'WhatsApp',
-    to: '/whatsapp',
-    icon: MessageCircle,
-    description: 'Bulk messaging campaigns',
-  },
-
-  // ── Reports ───────────────────────────────────────────────────────────────
   {
     label: 'Reports',
     icon: BarChart3,
-    color: '#d97706',
     group: true,
     children: [
-      { label: 'At-Risk Students', to: '/risk',                       icon: AlertTriangle, description: 'AI risk scores' },
-      { label: 'Financial',        to: '/analytics/financial',        icon: BarChart3,     description: 'P&L analytics' },
-      { label: 'Annual Report',    to: '/analytics/annual-report',    icon: FileText,      description: 'Year summary' },
-      { label: 'Custom Report',    to: '/analytics/custom-report',    icon: ClipboardList, description: 'Custom exports' },
+      { label: 'At-Risk Students', to: '/risk', icon: AlertTriangle, description: 'AI risk scores' },
+      { label: 'Fee Analytics', to: '/fee-analytics', icon: BarChart3, description: 'Revenue trends & heatmaps' },
+      { label: 'Financial', to: '/analytics/financial', icon: BarChart3, description: 'P&L analytics' },
+      { label: 'Annual Report', to: '/analytics/annual-report', icon: FileText, description: 'Year summary' },
+      { label: 'Custom Report', to: '/analytics/custom-report', icon: ClipboardList, description: 'Custom exports' },
     ],
   },
-
-  // ── Resources extras ──────────────────────────────────────────────────────
-  {
-    label: 'Documents',
-    to: '/documents',
-    icon: FolderOpen,
-    description: 'Student document storage',
-  },
-
-  // ── Academic extras ───────────────────────────────────────────────────────
-  {
-    label: 'AI Timetable',
-    to: '/timetable-generator',
-    icon: Sparkles,
-    description: 'Auto-generate conflict-free timetable',
-  },
-
-  // ── Automation ────────────────────────────────────────────────────────────
-  {
-    label: 'Automation',
-    to: '/automation',
-    icon: Zap,
-    description: 'Smart workflows & AI insights',
-  },
-
-  // ── Settings (flat) ───────────────────────────────────────────────────────
   {
     label: 'Settings',
-    to: '/settings',
     icon: Settings,
-    description: 'School info & configuration',
+    group: true,
+    children: [
+      { label: 'General', to: '/settings', icon: Settings, description: 'School info & configuration' },
+      { label: 'Branches', to: '/branches', icon: GitBranch, description: 'Multi-campus branch management' },
+      { label: 'Automation', to: '/automation', icon: Zap, description: 'Smart workflows & AI insights' },
+      { label: 'Website Builder', to: '/website-builder', icon: Globe, description: 'Manage school public website' },
+      { label: 'Billing', to: '/billing', icon: CreditCard, description: 'Plan & subscription management' },
+      { label: 'Audit Logs', to: '/audit-logs', icon: ShieldCheck, description: 'Full action history' },
+      { label: 'System Health', to: '/system-health', icon: Activity, description: 'Performance & uptime metrics' },
+      { label: 'Documentation', to: '/docs', icon: BookOpen, description: 'API reference, user & developer guides' },
+      { label: 'Teacher portal view', to: '/teacher-dashboard', icon: LayoutDashboard, description: 'Preview', adminOnly: true },
+      { label: 'Student portal view', to: '/student-dashboard', icon: LayoutDashboard, description: 'Preview', adminOnly: true },
+      { label: 'Parent portal view', to: '/parent-dashboard', icon: LayoutDashboard, description: 'Preview', adminOnly: true },
+    ],
   },
-
-  // ── Documentation ─────────────────────────────────────────────────────────
-  {
-    label: 'Documentation',
-    to: '/docs',
-    icon: BookOpen,
-    description: 'API reference, user & developer guides',
-  },
-
-  // ── Admin tools ───────────────────────────────────────────────────────────
-  {
-    label: 'Audit Logs',
-    to: '/audit-logs',
-    icon: ShieldCheck,
-    description: 'Full action history',
-  },
-  {
-    label: 'System Health',
-    to: '/system-health',
-    icon: Activity,
-    description: 'Performance & uptime metrics',
-  },
-  {
-    label: 'Billing',
-    to: '/billing',
-    icon: CreditCard,
-    description: 'Plan & subscription management',
-  },
-
-  // ── New Features ──────────────────────────────────────────────────────────
-  {
-    label: 'Fee Installments',
-    to: '/fee-installments',
-    icon: Layers,
-    description: 'Installment plans & tracking',
-  },
-  {
-    label: 'Discipline',
-    to: '/discipline',
-    icon: ShieldAlert,
-    description: 'Student behavior & incidents',
-  },
-  {
-    label: 'Substitutions',
-    to: '/substitutions',
-    icon: UserX,
-    description: 'Teacher substitution manager',
-  },
-  {
-    label: 'Complaints',
-    to: '/complaints',
-    icon: MessageSquare,
-    description: 'Complaints & feedback portal',
-  },
-  {
-    label: 'Hostel',
-    to: '/hostel',
-    icon: Home,
-    description: 'Boarding & hostel management',
-  },
-  {
-    label: 'Branches',
-    to: '/branches',
-    icon: GitBranch,
-    description: 'Multi-campus branch management',
-  },
-  {
-    label: 'Budget',
-    to: '/budget',
-    icon: PieChart,
-    description: 'Annual budget planning & tracking',
-  },
-  {
-    label: 'Website Builder',
-    to: '/website-builder',
-    icon: Globe,
-    description: 'Manage school public website',
-  },
-  {
-    label: 'Visitors',
-    to: '/visitors',
-    icon: UserCheck,
-    description: 'Visitor log & badge printing',
-  },
-  {
-    label: 'QR Attendance',
-    to: '/qr-attendance',
-    icon: QrCode,
-    description: 'Scan QR codes to mark attendance',
-  },
-
-  // ── Live Tracking ─────────────────────────────────────────────────────────
-  {
-    label: 'Live Tracking',
-    to: '/live-tracking',
-    icon: MapPin,
-    description: 'Real-time bus location for parents',
-  },
-  {
-    label: 'Driver Panel',
-    to: '/driver-tracking',
-    icon: Navigation,
-    description: 'GPS tracking dashboard for drivers',
-  },
-
-  // ── Approvals ─────────────────────────────────────────────────────────────
-  {
-    label: 'Approvals',
-    to: '/approvals',
-    icon: ClipboardCheck,
-    description: 'Parent approval for promotions & grades',
-  },
-
 ];
 
 /* ── Student status colors (static full strings for Tailwind scanning) ── */

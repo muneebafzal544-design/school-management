@@ -1,5 +1,44 @@
 @import "tailwindcss";
 
+/* Brand: every existing indigo/violet/purple utility renders in the brand teal */
+@theme {
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --color-indigo-50: #EEF7F5;
+  --color-indigo-100: #D5ECE6;
+  --color-indigo-200: #ABD9CE;
+  --color-indigo-300: #77BEAF;
+  --color-indigo-400: #43A08E;
+  --color-indigo-500: #1E8472;
+  --color-indigo-600: #0F6B5C;
+  --color-indigo-700: #0C574B;
+  --color-indigo-800: #0A463D;
+  --color-indigo-900: #083830;
+  --color-indigo-950: #05231E;
+  --color-violet-50: #EEF7F5;
+  --color-violet-100: #D5ECE6;
+  --color-violet-200: #ABD9CE;
+  --color-violet-300: #77BEAF;
+  --color-violet-400: #43A08E;
+  --color-violet-500: #1E8472;
+  --color-violet-600: #0F6B5C;
+  --color-violet-700: #0C574B;
+  --color-violet-800: #0A463D;
+  --color-violet-900: #083830;
+  --color-violet-950: #05231E;
+  --color-purple-50: #EEF7F5;
+  --color-purple-100: #D5ECE6;
+  --color-purple-200: #ABD9CE;
+  --color-purple-300: #77BEAF;
+  --color-purple-400: #43A08E;
+  --color-purple-500: #1E8472;
+  --color-purple-600: #0F6B5C;
+  --color-purple-700: #0C574B;
+  --color-purple-800: #0A463D;
+  --color-purple-900: #083830;
+  --color-purple-950: #05231E;
+}
+
+
 /* Enable class-based dark mode for Tailwind v4 — ThemeContext toggles .dark on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
