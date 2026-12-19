@@ -426,7 +426,7 @@ export default function StudentsPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
 
         {/* ── Hero ── */}
-        <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
+        <div className="page-hero relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
           style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8, #1d4ed8)' }}>
           <div className="absolute -top-12 -right-12 w-56 h-56 bg-white/5 rounded-full" />
           <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-white/5 rounded-full" />
@@ -480,8 +480,7 @@ export default function StudentsPage() {
               </button>
               <Button
                 onClick={() => navigate('/admission/new')}
-                className="self-start sm:self-auto bg-white! text-indigo-700 hover:bg-indigo-50!"
-                style={{ background: '#fff', color: '#1e40af' }}
+                className="self-start sm:self-auto bg-white"
               >
                 <Plus size={15} /> Add Student
               </Button>

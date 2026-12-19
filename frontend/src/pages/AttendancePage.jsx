@@ -1108,7 +1108,7 @@ export default function AttendancePage() {
     <Layout>
       {/* Hero header */}
       <div
-        className="sticky top-14 z-30 px-4 sm:px-6 lg:px-8 py-4"
+        className="page-hero sticky top-14 z-30 px-4 sm:px-6 lg:px-8 py-4"
         style={{ background: 'linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#1e40af 100%)' }}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">

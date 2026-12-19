@@ -66,7 +66,7 @@ export default function FinancialAnalyticsPage() {
   return (
     <Layout>
       {/* ── Hero ─────────────────────────────────────── */}
-      <div className="px-4 sm:px-6 lg:px-8 pt-8 pb-20"
+      <div className="page-hero px-4 sm:px-6 lg:px-8 pt-8 pb-20"
         style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)' }}>
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

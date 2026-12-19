@@ -83,3 +83,20 @@
     background: #475569;
   }
 }
+/* Module page headers: older pages ship a coloured banner; render it as a clean header. */
+.page-hero { background: transparent !important; padding-top: 1.5rem !important; padding-bottom: 0 !important; }
+.page-hero.sticky { background: var(--color-slate-50) !important; padding-bottom: 0.75rem !important; border-bottom: 1px solid var(--color-slate-200); }
+.page-hero + * { margin-top: 0 !important; padding-top: 1.25rem; }
+.page-hero > .absolute, .page-hero .blur-3xl { display: none; }
+.page-hero [class*="text-white"], .page-hero [class*="text-indigo-"], .page-hero [class*="text-emerald-"] { color: var(--color-slate-500); }
+.page-hero :is(h1, h2).text-white, .page-hero [class*="font-extrabold"], .page-hero [class*="font-bold"] { color: var(--color-slate-900); }
+.page-hero [class*="bg-white/"] { background-color: #fff; border: 1px solid var(--color-slate-200); }
+.page-hero :is(button, a) { color: var(--color-slate-700); }
+.page-hero :is(button, a) [class*="text-"] { color: inherit; }
+.page-hero :is(button, a).bg-white { background: var(--color-indigo-600); border: 1px solid var(--color-indigo-600); color: #fff; }
+.page-hero [style*="gradient"], .page-hero [style*="gradient"] * { color: #fff !important; }
+
+.dark .page-hero.sticky { background: var(--color-slate-950) !important; border-color: var(--color-slate-800); }
+.dark .page-hero :is(h1, h2).text-white, .dark .page-hero [class*="font-extrabold"], .dark .page-hero [class*="font-bold"] { color: #fff; }
+.dark .page-hero [class*="bg-white/"] { background-color: var(--color-slate-900); border-color: var(--color-slate-800); }
+.dark .page-hero :is(button, a) { color: var(--color-slate-200); }

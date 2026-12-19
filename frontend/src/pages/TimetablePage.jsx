@@ -413,7 +413,7 @@ export default function TimetablePage() {
     <Layout>
       {/* ── Hero Header ─────────────────────────────── */}
       <div
-        className="sticky top-14 z-30 px-4 sm:px-6 lg:px-8 py-5"
+        className="page-hero sticky top-14 z-30 px-4 sm:px-6 lg:px-8 py-5"
         style={{ background: 'linear-gradient(135deg,#0f172a 0%,#172554 50%,#1e3a8a 100%)' }}
       >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">

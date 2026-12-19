@@ -233,7 +233,7 @@ export default function GradebookPage() {
   return (
     <Layout>
       {/* ── Hero ── */}
-      <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-16"
+      <div className="page-hero relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-16"
         style={{ background: 'linear-gradient(135deg, #0f172a, #172554)' }}>
         <div className="absolute inset-0 opacity-10"
           style={{ backgroundImage: 'radial-gradient(circle at 60% 40%, #60a5fa 0%, transparent 60%)' }} />

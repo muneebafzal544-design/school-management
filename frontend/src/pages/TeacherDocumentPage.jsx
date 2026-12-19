@@ -414,7 +414,7 @@ export default function TeacherDocumentPage() {
 
         {/* Hero */}
         <div
-          className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
+          className="page-hero relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
           style={{ background: 'linear-gradient(135deg, #047857, #059669, #0d9488)' }}
         >
           <div className="absolute -top-12 -right-12 w-56 h-56 bg-white/5 rounded-full" />

@@ -212,7 +212,7 @@ export default function QuickAttendancePage() {
   return (
     <Layout>
       {/* ── Hero ── */}
-      <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
+      <div className="page-hero relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
         style={{ background: 'linear-gradient(135deg, #172554, #1e3a8a)' }}>
         <div className="absolute inset-0 opacity-10"
           style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, #60a5fa 0%, transparent 60%)' }} />

@@ -153,7 +153,7 @@ export default function AcademicCalendarPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
 
         {/* ── Hero ── */}
-        <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
+        <div className="page-hero relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
           style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #2563eb 60%, #0891b2 100%)' }}>
           <div className="absolute -top-16 -right-16 w-72 h-72 bg-white/5 rounded-full" />
           <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-white/5 rounded-full" />

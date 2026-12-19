@@ -1673,7 +1673,7 @@ export default function LibraryPage() {
   return (
     <Layout>
       {/* Hero */}
-      <div className="sticky top-14 z-30 px-4 sm:px-6 lg:px-8 py-4"
+      <div className="page-hero sticky top-14 z-30 px-4 sm:px-6 lg:px-8 py-4"
         style={{ background: 'linear-gradient(135deg,#172554 0%,#1e3a8a 50%,#1e40af 100%)' }}>
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between gap-4 mb-4">

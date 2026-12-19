@@ -154,7 +154,7 @@ export default function ClassesPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
 
         {/* ── Hero ── */}
-        <div className="relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
+        <div className="page-hero relative overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20"
           style={{ background: 'linear-gradient(135deg, #1d4ed8, #1d4ed8, #2563eb)' }}>
           <div className="absolute -top-12 -right-12 w-56 h-56 bg-white/5 rounded-full" />
           <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-white/5 rounded-full" />

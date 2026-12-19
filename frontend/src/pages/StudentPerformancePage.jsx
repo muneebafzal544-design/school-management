@@ -330,7 +330,7 @@ export default function StudentPerformancePage() {
   return (
     <Layout>
       {/* ── Hero header ── */}
-      <div className="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 px-4 sm:px-6 lg:px-8 pt-8 pb-20">
+      <div className="page-hero bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 px-4 sm:px-6 lg:px-8 pt-8 pb-20">
         <div className="max-w-6xl mx-auto">
           <button
             onClick={() => navigate('/students')}
