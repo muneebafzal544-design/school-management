@@ -32,7 +32,7 @@ async function getRecipients(scope = 'all') {
     where = `AND s.section_id = $${params.length}`;
   }
   const { rows } = await db.query(
-    `SELECT s.id AS student_id, s.name, s.parent_phone AS phone
+    `SELECT s.id AS student_id, s.full_name AS name, s.parent_phone AS phone
      FROM students s
      WHERE s.status = 'active' AND s.parent_phone IS NOT NULL ${where}`,
     params

@@ -64,7 +64,7 @@ async function checkGeofence(busId, lat, lng, io) {
 
     // Notify parents of students on this bus
     const { rows: students } = await db.query(
-      `SELECT s.name, s.parent_phone, u.phone AS parent_user_phone, u.id AS parent_user_id
+      `SELECT s.full_name AS name, s.parent_phone, u.phone AS parent_user_phone, u.id AS parent_user_id
        FROM student_transport st
        JOIN students s ON s.id = st.student_id
        LEFT JOIN users u ON u.id = s.parent_user_id
@@ -189,7 +189,7 @@ async function getMyBus(req, res) {
             b.current_lat, b.current_lng, b.current_speed,
             b.last_seen, b.is_online, b.trip_status,
             r.route_name, r.id AS route_id,
-            s.name AS student_name, st.transport_type,
+            s.full_name AS student_name, st.transport_type,
             rs.stop_name, rs.latitude AS stop_lat, rs.longitude AS stop_lng,
             rs.pickup_time, rs.dropoff_time
      FROM student_transport st
@@ -410,7 +410,7 @@ async function getTripHistory(req, res) {
 // ── GET /api/tracking/events/:tripId ─────────────────────────────────────────
 async function getTripEvents(req, res) {
   const { rows } = await db.query(
-    `SELECT te.*, s.name AS student_name, rs.stop_name
+    `SELECT te.*, s.full_name AS student_name, rs.stop_name
      FROM trip_events te
      LEFT JOIN students s ON s.id = te.student_id
      LEFT JOIN route_stops rs ON rs.id = te.stop_id

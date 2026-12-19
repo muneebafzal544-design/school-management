@@ -132,14 +132,14 @@ async function getBoarders(req, res) {
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
   const { rows } = await db.query(
     `SELECT b.*,
-            s.name AS student_name, s.roll_number,
+            s.full_name AS student_name, s.roll_number,
             r.room_number, h.name AS hostel_name
      FROM hostel_boarders b
      JOIN students s ON s.id = b.student_id
      JOIN hostel_rooms r ON r.id = b.room_id
      JOIN hostels h ON h.id = r.hostel_id
      ${where}
-     ORDER BY b.active DESC, s.name`,
+     ORDER BY b.active DESC, s.full_name`,
     vals
   );
   res.json({ success: true, data: rows });

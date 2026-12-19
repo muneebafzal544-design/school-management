@@ -231,7 +231,7 @@ const getWallet = async (req, res) => {
   try {
     const { studentId } = req.params;
     const { rows: [wallet] } = await pool.query(
-      `SELECT cw.*, s.name AS student_name, s.roll_number
+      `SELECT cw.*, s.full_name AS student_name, s.roll_number
        FROM canteen_wallets cw
        JOIN students s ON s.id = cw.student_id
        WHERE cw.student_id = $1`,

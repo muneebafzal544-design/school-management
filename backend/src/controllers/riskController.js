@@ -18,7 +18,7 @@ async function getAllScores(req, res) {
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
   const { rows } = await db.query(
-    `SELECT srs.*, s.name AS student_name, s.roll_number, c.name AS class_name
+    `SELECT srs.*, s.full_name AS student_name, s.roll_number, c.name AS class_name
      FROM student_risk_scores srs
      JOIN students s ON s.id = srs.student_id
      LEFT JOIN classes c ON c.id = s.class_id

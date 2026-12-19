@@ -122,7 +122,7 @@ async function parentHasBus(userId, busId) {
 async function notifyNearPickup(io, busId, stop, etaMinutes) {
   // Get all students assigned to this stop
   const { rows } = await db.query(
-    `SELECT s.parent_user_id, s.name AS student_name
+    `SELECT s.parent_user_id, s.full_name AS student_name
      FROM student_transport st
      JOIN students s ON s.id = st.student_id
      WHERE st.bus_id = $1 AND st.stop_id = $2 AND st.status = 'active'`,

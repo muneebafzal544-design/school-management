@@ -85,7 +85,7 @@ export default function ParentDashboardPage() {
     setFeedLoading(true);
     try {
       const res = await getParentFeed({ limit: 40, student_id: cid });
-      setFeed(Array.isArray(res.data?.data) ? res.data.data : []);
+      setFeed(Array.isArray(res.data) ? res.data : (res.data?.data ?? []));
     } catch { /* silent */ }
     setFeedLoading(false);
   }, []);

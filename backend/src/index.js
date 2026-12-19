@@ -325,7 +325,7 @@ app.get('/api/health', async (_req, res) => {
 
 // Kubernetes-style liveness (instant 200) and readiness (DB ping) probes
 app.get('/api/health/live',  (_req, res) => res.json({ status: 'ok' }));
-app.get('/api/health/ready', async (_req, res) => {
+app.get(['/api/health/ready', '/api/v1/health/ready'], async (_req, res) => {
   try {
     const pool = require('./db');
     await pool.query('SELECT 1');

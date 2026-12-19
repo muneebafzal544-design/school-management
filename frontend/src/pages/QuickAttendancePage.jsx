@@ -252,7 +252,7 @@ export default function QuickAttendancePage() {
         ) : null}
 
         {/* ── Class not selected → class picker ── */}
-        {user.entity_id && !selectedClass ? (
+        {!user.entity_id ? null : !selectedClass ? (
           <>
             {!data?.classes?.length ? (
               <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center">

@@ -32,7 +32,7 @@ async function createWorkflow(req, res) {
   let studentQuery;
   if (student_ids?.length) {
     studentQuery = await db.query(
-      `SELECT s.id AS student_id, s.name, s.parent_user_id, s.parent_phone,
+      `SELECT s.id AS student_id, s.full_name AS name, s.parent_user_id, s.parent_phone,
               u.phone AS parent_user_phone, c.id AS class_id
        FROM students s
        LEFT JOIN classes c ON c.id = s.class_id
@@ -42,7 +42,7 @@ async function createWorkflow(req, res) {
     );
   } else if (class_id) {
     studentQuery = await db.query(
-      `SELECT s.id AS student_id, s.name, s.parent_user_id, s.parent_phone,
+      `SELECT s.id AS student_id, s.full_name AS name, s.parent_user_id, s.parent_phone,
               u.phone AS parent_user_phone, c.id AS class_id
        FROM students s
        LEFT JOIN classes c ON c.id = s.class_id
@@ -118,7 +118,7 @@ async function getWorkflows(req, res) {
 
   const { rows } = await db.query(
     `SELECT aw.*,
-            s.name AS student_name, s.roll_number,
+            s.full_name AS student_name, s.roll_number,
             c.name AS class_name,
             u.name AS parent_name, u.phone AS parent_phone,
             ru.name AS requested_by_name
@@ -144,7 +144,7 @@ async function getWorkflows(req, res) {
 async function getMyApprovals(req, res) {
   const { rows } = await db.query(
     `SELECT aw.*,
-            s.name AS student_name, s.roll_number,
+            s.full_name AS student_name, s.roll_number,
             c.name AS class_name,
             ru.name AS requested_by_name
      FROM approval_workflows aw

@@ -26,7 +26,7 @@ export default function DocumentManager({ studentId = null }) {
       if (studentId) params.student_id = studentId;
       if (category) params.category = category;
       const r = await getDocuments(params);
-      setDocs(r.data.data);
+      setDocs(Array.isArray(r.data) ? r.data : (r.data?.data ?? []));
     } catch {
       toast.error('Failed to load documents');
     } finally {

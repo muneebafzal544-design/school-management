@@ -19,7 +19,7 @@ async function getIncidents(req, res) {
 
   const { rows } = await db.query(
     `SELECT di.*,
-            s.name AS student_name, s.roll_number,
+            s.full_name AS student_name, s.roll_number,
             c.name AS class_name,
             u.name AS reported_by_name
      FROM discipline_incidents di
@@ -43,7 +43,7 @@ async function getIncidents(req, res) {
 // GET /api/discipline/:id
 async function getIncident(req, res) {
   const { rows: [row] } = await db.query(
-    `SELECT di.*, s.name AS student_name, s.roll_number, c.name AS class_name, u.name AS reported_by_name
+    `SELECT di.*, s.full_name AS student_name, s.roll_number, c.name AS class_name, u.name AS reported_by_name
      FROM discipline_incidents di
      JOIN students s      ON s.id = di.student_id
      LEFT JOIN classes c  ON c.id = s.class_id
@@ -151,11 +151,11 @@ async function getSummary(req, res) {
     `SELECT COUNT(*) AS total FROM discipline_incidents WHERE resolved = false`
   );
   const { rows: topStudents } = await db.query(
-    `SELECT s.id, s.name, s.roll_number, COUNT(*) AS incident_count
+    `SELECT s.id, s.full_name AS name, s.roll_number, COUNT(*) AS incident_count
      FROM discipline_incidents di
      JOIN students s ON s.id = di.student_id
      WHERE di.date >= CURRENT_DATE - INTERVAL '90 days'
-     GROUP BY s.id, s.name, s.roll_number
+     GROUP BY s.id, s.full_name, s.roll_number
      ORDER BY incident_count DESC
      LIMIT 5`
   );

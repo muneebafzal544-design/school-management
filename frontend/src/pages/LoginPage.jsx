@@ -86,7 +86,7 @@ export default function LoginPage() {
   // Debounced auto-resolve as the user types a 2–6 char code
   useEffect(() => {
     const code = schoolCode.trim().toUpperCase();
-    if (code.length < 2) { setSchoolInfo(null); setResolveError(''); return; }
+    if (!code) { setSchoolInfo(null); setResolveError(''); return; }
     if (code.length > 10) return;
 
     const t = setTimeout(async () => {

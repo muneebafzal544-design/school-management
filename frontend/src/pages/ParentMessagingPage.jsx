@@ -318,7 +318,7 @@ export default function ParentMessagingPage() {
   const loadConvs = useCallback(async () => {
     try {
       const res = await getConversations();
-      setConvs(Array.isArray(res.data?.data) ? res.data.data : []);
+      setConvs(Array.isArray(res.data) ? res.data : (res.data?.data ?? []));
     } catch { /* silent */ }
     setLoading(false);
   }, []);

@@ -43,8 +43,8 @@ async function getInstallments(req, res) {
 
   const { rows } = await db.query(
     `SELECT fi.*,
-            inv.invoice_no, inv.month, inv.total_amount,
-            s.name AS student_name, s.roll_number
+            inv.invoice_no, inv.billing_month AS month, inv.total_amount,
+            s.full_name AS student_name, s.roll_number
      FROM fee_installments fi
      JOIN fee_invoices inv ON inv.id = fi.invoice_id
      JOIN students s       ON s.id   = inv.student_id
@@ -156,14 +156,14 @@ async function deleteInstallmentPlan(req, res) {
 async function getUpcomingInstallments(req, res) {
   const { days = 7 } = req.query;
   const { rows } = await db.query(
-    `SELECT fi.*, inv.invoice_no, s.name AS student_name, s.roll_number, c.name AS class_name
+    `SELECT fi.*, inv.invoice_no, s.full_name AS student_name, s.roll_number, c.name AS class_name
      FROM fee_installments fi
      JOIN fee_invoices inv ON inv.id = fi.invoice_id
      JOIN students s       ON s.id   = inv.student_id
      LEFT JOIN classes c   ON c.id   = s.class_id
      WHERE fi.status IN ('unpaid','partial')
        AND fi.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + $1::int
-     ORDER BY fi.due_date, s.name`,
+     ORDER BY fi.due_date, s.full_name`,
     [+days]
   );
   res.json({ success: true, data: rows });
@@ -179,13 +179,13 @@ async function getOverdueInstallments(req, res) {
   );
   // Now fetch all overdue
   const { rows: all } = await db.query(
-    `SELECT fi.*, inv.invoice_no, s.name AS student_name, s.roll_number, c.name AS class_name
+    `SELECT fi.*, inv.invoice_no, s.full_name AS student_name, s.roll_number, c.name AS class_name
      FROM fee_installments fi
      JOIN fee_invoices inv ON inv.id = fi.invoice_id
      JOIN students s       ON s.id   = inv.student_id
      LEFT JOIN classes c   ON c.id   = s.class_id
      WHERE fi.status = 'overdue'
-     ORDER BY fi.due_date, s.name`
+     ORDER BY fi.due_date, s.full_name`
   );
   res.json({ success: true, data: all, newly_marked_overdue: rows.length });
 }

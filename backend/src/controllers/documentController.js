@@ -22,7 +22,7 @@ async function getDocuments(req, res) {
   vals.push(+limit, +offset);
 
   const { rows } = await db.query(
-    `SELECT d.*, s.name AS student_name, u.name AS uploaded_by_name
+    `SELECT d.*, s.full_name AS student_name, u.name AS uploaded_by_name
      FROM documents d
      LEFT JOIN students s ON s.id = d.student_id
      LEFT JOIN users u ON u.id = d.uploaded_by

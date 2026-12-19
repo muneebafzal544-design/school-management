@@ -17,7 +17,7 @@ async function getSubscription(req, res) {
     `SELECT ss.*, sp.name AS plan_name, sp.price_monthly, sp.max_students, sp.features
      FROM public.school_subscriptions ss
      JOIN public.subscription_plans sp ON sp.id = ss.plan_id
-     WHERE ss.school_id = (SELECT id FROM public.schools WHERE schema_name = $1)`,
+     WHERE ss.school_id = (SELECT id FROM public.schools WHERE 'school_' || slug = $1)`,
     [schema]
   );
   res.json({ success: true, data: sub || null });
@@ -30,7 +30,7 @@ async function getPayments(req, res) {
   const { rows } = await db.raw.query(
     `SELECT sp.*
      FROM public.subscription_payments sp
-     WHERE sp.school_id = (SELECT id FROM public.schools WHERE schema_name = $1)
+     WHERE sp.school_id = (SELECT id FROM public.schools WHERE 'school_' || slug = $1)
      ORDER BY sp.created_at DESC
      LIMIT $2 OFFSET $3`,
     [schema, +limit, +offset]
@@ -50,7 +50,7 @@ async function requestUpgrade(req, res) {
   // In a real system this would integrate with JazzCash/EasyPaisa
   // For now just record the request
   const { rows: [school] } = await db.raw.query(
-    `SELECT id FROM public.schools WHERE schema_name = $1`, [schema]
+    `SELECT id FROM public.schools WHERE 'school_' || slug = $1`, [schema]
   );
   await db.raw.query(
     `INSERT INTO public.subscription_payments (school_id, plan_id, amount, status, notes, created_at)

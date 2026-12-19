@@ -8,7 +8,7 @@ const getApplications = async (req, res) => {
     const { status, academic_year, student_id } = req.query;
     let q = `
       SELECT sa.*, s.full_name, s.admission_number, c.name AS class_name,
-             fh.head_name AS fee_head_name
+             fh.name AS fee_head_name
       FROM scholarship_applications sa
       JOIN students s ON s.id = sa.student_id
       LEFT JOIN classes c ON c.id = s.class_id

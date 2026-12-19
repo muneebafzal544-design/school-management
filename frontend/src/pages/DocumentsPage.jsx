@@ -62,7 +62,7 @@ export default function DocumentsPage() {
             <div className="mt-2 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
               {filtered.slice(0, 10).map(s => (
                 <button key={s.id}
-                  onClick={() => { setStudentId(s.id); setSearch(s.name); setFiltered([]); }}
+                  onClick={() => { setStudentId(s.id); setSearch(s.full_name); setFiltered([]); }}
                   className="w-full text-left px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
                   <span className="text-sm font-medium text-gray-900 dark:text-white">{s.full_name}</span>
                   <span className="text-xs text-gray-400">#{s.roll_number}</span>
