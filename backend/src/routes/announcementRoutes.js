@@ -8,8 +8,13 @@ const {
 } = require('../controllers/announcementController');
 const { requireRole }     = require('../middleware/authMiddleware');
 const { auditMiddleware } = require('../middleware/auditLog');
+const asyncHandler = require('../utils/asyncHandler');
+const { getMyAnnouncements } = require('../controllers/portalController');
 
 router.use(auditMiddleware('announcement'));
+
+// Students and parents: only what is addressed to them
+router.get('/mine', requireRole('student', 'parent'), asyncHandler(getMyAnnouncements));
 
 // Filtered views — all staff can read announcements
 router.get('/active',       requireRole('admin', 'teacher'), getActiveAnnouncements);

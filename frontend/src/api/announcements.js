@@ -21,3 +21,4 @@ export const getAnnouncementReads   = (id)          => api.get(`/announcements/$
 
 // ── Email broadcast ────────────────────────────────────────
 export const sendAnnouncementEmail  = (id)          => api.post(`/announcements/${id}/send-email`);
+export const getMyAnnouncements = () => api.get('/announcements/mine');

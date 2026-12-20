@@ -72,6 +72,8 @@ const CustomReportPage       = lazy(() => import('./pages/CustomReportPage'));
 const LateArrivalsPage       = lazy(() => import('./pages/LateArrivalsPage'));
 const MedicalRecordsPage     = lazy(() => import('./pages/MedicalRecordsPage'));
 const CanteenPage            = lazy(() => import('./pages/CanteenPage'));
+const NoticesPage            = lazy(() => import('./pages/NoticesPage'));
+const ParentMeetingsPage     = lazy(() => import('./pages/ParentMeetingsPage'));
 const MeetingsPage           = lazy(() => import('./pages/MeetingsPage'));
 const MeetingsPrintPage      = lazy(() => import('./pages/MeetingsPrintPage'));
 const ScholarshipsPage       = lazy(() => import('./pages/ScholarshipsPage'));
@@ -122,6 +124,14 @@ const StudyPlannerPage       = lazy(() => import('./pages/StudyPlannerPage'));
 const OnlinePaymentsPage        = lazy(() => import('./pages/OnlinePaymentsPage'));
 const ApprovalWorkflowPage      = lazy(() => import('./pages/ApprovalWorkflowPage'));
 /* Redirect / → role-appropriate home */
+// One address, a different page for students and parents
+function ByRole({ student, parent, other }) {
+  const { user } = useAuth();
+  if (user.role === 'student' && student) return student;
+  if (user.role === 'parent' && parent) return parent;
+  return other;
+}
+
 function RoleRedirect() {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
@@ -296,8 +306,8 @@ export default function App() {
               </ProtectedRoute>
             } />
             <Route path="/announcements" element={
-              <ProtectedRoute roles={['admin', 'teacher']}>
-                <AnnouncementsPage />
+              <ProtectedRoute roles={['admin', 'teacher', 'student', 'parent']}>
+                <ByRole student={<NoticesPage />} parent={<NoticesPage />} other={<AnnouncementsPage />} />
               </ProtectedRoute>
             } />
             <Route path="/expenses" element={
@@ -453,7 +463,7 @@ export default function App() {
             <Route path="/late-arrivals" element={<ProtectedRoute roles={['admin','teacher']}><LateArrivalsPage /></ProtectedRoute>} />
             <Route path="/medical" element={<ProtectedRoute roles={['admin','teacher']}><MedicalRecordsPage /></ProtectedRoute>} />
             <Route path="/canteen" element={<ProtectedRoute roles={['admin']}><CanteenPage /></ProtectedRoute>} />
-            <Route path="/meetings" element={<ProtectedRoute roles={['admin','teacher','parent']}><MeetingsPage /></ProtectedRoute>} />
+            <Route path="/meetings" element={<ProtectedRoute roles={['admin','teacher','parent']}><ByRole parent={<ParentMeetingsPage />} other={<MeetingsPage />} /></ProtectedRoute>} />
             <Route path="/meetings/print" element={<ProtectedRoute roles={['admin','teacher']}><MeetingsPrintPage /></ProtectedRoute>} />
             <Route path="/scholarships" element={<ProtectedRoute roles={['admin']}><ScholarshipsPage /></ProtectedRoute>} />
             <Route path="/alumni" element={<ProtectedRoute roles={['admin']}><AlumniPage /></ProtectedRoute>} />

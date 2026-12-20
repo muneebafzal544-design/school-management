@@ -6,3 +6,6 @@ export const bookSlot      = (id, d)  => api.post(`/meetings/slots/${id}/book`, 
 export const cancelBooking = (id)     => api.put(`/meetings/bookings/${id}/cancel`);
 export const getBookings   = (params) => api.get('/meetings/bookings', { params });
 export const getSchedulePrint = (params) => api.get('/meetings/schedule/print', { params });
+export const getParentSlots = (studentId) => api.get('/meetings/parent/slots', { params: { student_id: studentId } });
+export const bookAsParent   = (id, d)     => api.post(`/meetings/parent/slots/${id}/book`, d);
+export const cancelAsParent = (id)        => api.put(`/meetings/parent/bookings/${id}/cancel`);
