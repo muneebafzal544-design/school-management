@@ -16,23 +16,23 @@ router.use(auditMiddleware('expense'));
 // Import / Export
 router.get('/import/template', requireRole('admin'), getImportTemplate);
 router.post('/import',         requireRole('admin'), csvUpload.single('file'), importExpenses);
-router.get('/export',          requireRole('admin', 'teacher'), exportExpenses);
+router.get('/export',          requireRole('admin'), exportExpenses);
 
 // Categories — admin only for mutations
-router.get('/categories',      requireRole('admin', 'teacher'), getCategories);
+router.get('/categories',      requireRole('admin'), getCategories);
 router.post('/categories',     requireRole('admin'),            createCategory);
 router.put('/categories/:id',  requireRole('admin'),            updateCategory);
 
 // Reports
-router.get('/reports/summary',     requireRole('admin', 'teacher'), getSummary);
-router.get('/reports/monthly',     requireRole('admin', 'teacher'), getMonthlyReport);
-router.get('/reports/yearly',      requireRole('admin', 'teacher'), getYearlyReport);
-router.get('/reports/by-category', requireRole('admin', 'teacher'), getByCategoryReport);
+router.get('/reports/summary',     requireRole('admin'), getSummary);
+router.get('/reports/monthly',     requireRole('admin'), getMonthlyReport);
+router.get('/reports/yearly',      requireRole('admin'), getYearlyReport);
+router.get('/reports/by-category', requireRole('admin'), getByCategoryReport);
 
 // Expenses CRUD
-router.get('/',     requireRole('admin', 'teacher'), getExpenses);
+router.get('/',     requireRole('admin'), getExpenses);
 router.post('/',    requireRole('admin'), createExpenseValidator, createExpense);
-router.get('/:id',  requireRole('admin', 'teacher'), getExpenseById);
+router.get('/:id',  requireRole('admin'), getExpenseById);
 router.put('/:id',  requireRole('admin'),            updateExpense);
 router.delete('/:id', requireRole('admin'),          deleteExpense);
 

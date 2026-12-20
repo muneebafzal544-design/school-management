@@ -5,9 +5,9 @@ const asyncHandler = require('../utils/asyncHandler');
 
 router.use(verifyToken);
 
-router.get('/summary',                  asyncHandler(ctrl.getSummary));
-router.get('/',                         asyncHandler(ctrl.getPlans));
-router.get('/:id',                      asyncHandler(ctrl.getPlan));
+router.get('/summary',                  requireRole('admin'), asyncHandler(ctrl.getSummary));
+router.get('/',                         requireRole('admin'), asyncHandler(ctrl.getPlans));
+router.get('/:id',                      requireRole('admin'), asyncHandler(ctrl.getPlan));
 router.post('/',        requireRole('admin'), asyncHandler(ctrl.createPlan));
 router.put('/:id',      requireRole('admin'), asyncHandler(ctrl.updatePlan));
 router.post('/:id/approve', requireRole('admin'), asyncHandler(ctrl.approvePlan));

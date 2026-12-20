@@ -15,6 +15,6 @@ router.get('/status/:txnRef', verifyToken, platformGuard, requireRole('admin', '
 
 // Admin / teacher protected
 router.post('/',  verifyToken, platformGuard, requireRole('admin', 'teacher'), initiate);
-router.get('/',   verifyToken, platformGuard, requireRole('admin', 'teacher'), list);
+router.get('/',   verifyToken, platformGuard, requireRole('admin'), list);
 
 module.exports = router;

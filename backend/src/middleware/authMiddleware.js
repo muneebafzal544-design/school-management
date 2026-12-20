@@ -34,6 +34,11 @@ function verifyToken(req, _res, next) {
     return next(new AppError('Invalid token.', 401, 'INVALID_TOKEN'));
   }
 
+  // The temporary token issued between password and 2FA code is not a session
+  if (decoded.pending_2fa || !decoded.role) {
+    return next(new AppError('Invalid token.', 401, 'INVALID_TOKEN'));
+  }
+
   req.user = decoded;
 
   // ── Multi-tenant schema injection ────────────────────────────────────────

@@ -64,6 +64,7 @@ function authenticateSocket(socket, next) {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (decoded.pending_2fa || !decoded.role) return next(new Error('AUTH_INVALID'));
     socket.user = decoded;   // { id, role, schoolId, name, ... }
     next();
   } catch {

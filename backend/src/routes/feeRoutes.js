@@ -39,21 +39,21 @@ const { recordPaymentValidator, createInvoiceValidator } = require('../middlewar
 router.use(auditMiddleware('fee'));
 
 // Dashboard — admin + teacher can see fee stats
-router.get('/dashboard-stats', requireRole('admin', 'teacher'), getDashboardStats);
+router.get('/dashboard-stats', requireRole('admin'), getDashboardStats);
 
 // Fee Heads — admin only for mutations
-router.get('/heads',       requireRole('admin', 'teacher'), getFeeHeads);
+router.get('/heads',       requireRole('admin'), getFeeHeads);
 router.post('/heads',      requireRole('admin'),            createFeeHead);
 router.put('/heads/:id',   requireRole('admin'),            updateFeeHead);
 router.delete('/heads/:id',requireRole('admin'),            deleteFeeHead);
 
 // Fee Structures
-router.get('/structures',     requireRole('admin', 'teacher'), getFeeStructures);
+router.get('/structures',     requireRole('admin'), getFeeStructures);
 router.post('/structures',    requireRole('admin'),            upsertFeeStructure);
 router.delete('/structures/:id', requireRole('admin'),         deleteFeeStructure);
 
 // Concessions
-router.get('/concessions',             requireRole('admin', 'teacher'), getConcessions);
+router.get('/concessions',             requireRole('admin'), getConcessions);
 router.post('/concessions',            requireRole('admin'),            saveConcession);
 router.post('/concessions/bulk-class',  requireRole('admin'), bulkClassConcession);
 router.post('/concessions/apply-tier',  requireRole('admin'), applyScholarshipTier);
@@ -64,12 +64,12 @@ router.get('/bulk-print',                              requireRole('admin'), get
 router.post('/invoices/generate-monthly',              requireRole('admin'), generateMonthlyFees);
 router.post('/invoices/generate-admission/:studentId', requireRole('admin'), generateAdmissionInvoice);
 router.post('/invoices/apply-late-fees',               requireRole('admin'), applyLateFees);
-router.get('/invoices/:id/print',                      requireRole('admin', 'teacher'), getInvoicePrint);
-router.get('/invoices/:id/challan',                    requireRole('admin', 'teacher'), getChallanPrint);
-router.get('/invoices/:id/challan/pdf',                requireRole('admin', 'teacher'), getChallanPdf);
-router.get('/invoices',                                requireRole('admin', 'teacher'), getInvoices);
+router.get('/invoices/:id/print',                      requireRole('admin'), getInvoicePrint);
+router.get('/invoices/:id/challan',                    requireRole('admin'), getChallanPrint);
+router.get('/invoices/:id/challan/pdf',                requireRole('admin'), getChallanPdf);
+router.get('/invoices',                                requireRole('admin'), getInvoices);
 router.post('/invoices',                               requireRole('admin'), createInvoiceValidator, createInvoice);
-router.get('/invoices/:id',                            requireRole('admin', 'teacher'), getInvoice);
+router.get('/invoices/:id',                            requireRole('admin'), getInvoice);
 router.put('/invoices/:id',                            requireRole('admin'),            updateInvoice);
 router.delete('/invoices/:id',                         requireRole('admin'),            cancelInvoice);
 
@@ -79,27 +79,27 @@ router.post('/payments/import',         requireRole('admin'), csvUpload.single('
 
 // Payments
 router.post('/payments/bulk',          requireRole('admin'),            bulkRecordPayments);
-router.get('/payments/:id/receipt',    requireRole('admin', 'teacher'), getReceiptPrint);
-router.get('/payments',                requireRole('admin', 'teacher'), getPayments);
+router.get('/payments/:id/receipt',    requireRole('admin'), getReceiptPrint);
+router.get('/payments',                requireRole('admin'), getPayments);
 router.post('/payments',               requireRole('admin'), recordPaymentValidator, recordPayment);
 router.delete('/payments/:id',         requireRole('admin'),            voidPayment);
 
 // Reports
-router.get('/reports/monthly-summary',    requireRole('admin', 'teacher'), getMonthlySummary);
-router.get('/reports/outstanding',        requireRole('admin', 'teacher'), getOutstandingBalances);
-router.get('/reports/by-class',           requireRole('admin', 'teacher'), getByClassReport);
-router.get('/reports/daily',              requireRole('admin', 'teacher'), getDailyReport);
-router.get('/reports/student/:id',        requireRole('admin', 'teacher'), getStudentFeeHistory);
-router.get('/reports/class-collection',   requireRole('admin', 'teacher'), getClassFeeCollection);
+router.get('/reports/monthly-summary',    requireRole('admin'), getMonthlySummary);
+router.get('/reports/outstanding',        requireRole('admin'), getOutstandingBalances);
+router.get('/reports/by-class',           requireRole('admin'), getByClassReport);
+router.get('/reports/daily',              requireRole('admin'), getDailyReport);
+router.get('/reports/student/:id',        requireRole('admin'), getStudentFeeHistory);
+router.get('/reports/class-collection',   requireRole('admin'), getClassFeeCollection);
 router.get('/export',                  requireRole('admin'),            exportFeesExcel);
 
 // Fee reminders (email + SMS)
 router.post('/send-reminders',         requireRole('admin'),            sendFeeReminders);
-router.get ('/reminder-log',           requireRole('admin', 'teacher'), getReminderLog);
+router.get ('/reminder-log',           requireRole('admin'), getReminderLog);
 
 // Sibling vouchers (read-only, no DB writes)
-router.get('/sibling-groups',  requireRole('admin', 'teacher'), getSiblingGroups);
-router.get('/sibling-voucher', requireRole('admin', 'teacher'), getSiblingVoucher);
+router.get('/sibling-groups',  requireRole('admin'), getSiblingGroups);
+router.get('/sibling-voucher', requireRole('admin'), getSiblingVoucher);
 
 // ── ADVANCED FEE MODULE ────────────────────────────────────────────────────
 
@@ -115,24 +115,24 @@ router.get('/policy/:year',        requireRole('admin'),            getFeePolicy
 router.put('/policy/:year',        requireRole('admin'),            upsertFeePolicy);
 
 // Student ledger (bank-statement view)
-router.get('/ledger/:studentId',   requireRole('admin', 'teacher'), getStudentLedger);
+router.get('/ledger/:studentId',   requireRole('admin'), getStudentLedger);
 
 // Revenue analytics
-router.get('/analytics/revenue-trend',    requireRole('admin', 'teacher'), getRevenueTrend);
-router.get('/analytics/class-comparison', requireRole('admin', 'teacher'), getClassComparison);
-router.get('/analytics/collection-rate',  requireRole('admin', 'teacher'), getCollectionRate);
-router.get('/analytics/forecast',         requireRole('admin', 'teacher'), getForecast);
-router.get('/analytics/defaulter-heatmap',requireRole('admin', 'teacher'), getDefaulterHeatmap);
+router.get('/analytics/revenue-trend',    requireRole('admin'), getRevenueTrend);
+router.get('/analytics/class-comparison', requireRole('admin'), getClassComparison);
+router.get('/analytics/collection-rate',  requireRole('admin'), getCollectionRate);
+router.get('/analytics/forecast',         requireRole('admin'), getForecast);
+router.get('/analytics/defaulter-heatmap',requireRole('admin'), getDefaulterHeatmap);
 
 // Fee adjustments (waiver / refund / correction)
-router.get('/adjustments',              requireRole('admin', 'teacher'), getAdjustments);
+router.get('/adjustments',              requireRole('admin'), getAdjustments);
 router.post('/adjustments',             requireRole('admin', 'teacher'), createAdjustment);
 router.post('/adjustments/:id/approve', requireRole('admin'),            approveAdjustment);
 router.post('/adjustments/:id/reject',  requireRole('admin'),            rejectAdjustment);
 
 // Defaulter workflow
-router.get('/defaulters/list',    requireRole('admin', 'teacher'), getDefaultersList);
-router.get('/defaulters/actions', requireRole('admin', 'teacher'), getDefaulterActions);
+router.get('/defaulters/list',    requireRole('admin'), getDefaultersList);
+router.get('/defaulters/actions', requireRole('admin'), getDefaulterActions);
 router.post('/defaulters/actions',requireRole('admin', 'teacher'), addDefaulterAction);
 
 // Per-collector daily report
@@ -142,12 +142,12 @@ router.get('/reports/collector', requireRole('admin'), getCollectorReport);
 router.post('/rollover', requireRole('admin'), rolloverFeeStructures);
 
 // Collection targets
-router.get('/targets',        requireRole('admin', 'teacher'), getCollectionTargets);
+router.get('/targets',        requireRole('admin'), getCollectionTargets);
 router.post('/targets',       requireRole('admin'),            setCollectionTarget);
 router.delete('/targets/:id', requireRole('admin'),            deleteCollectionTarget);
 
 // Installment plans
-router.get('/invoices/:id/installments',    requireRole('admin', 'teacher'), getInstallments);
+router.get('/invoices/:id/installments',    requireRole('admin'), getInstallments);
 router.post('/invoices/:id/installments',   requireRole('admin'),            createInstallmentPlan);
 router.delete('/invoices/:id/installments', requireRole('admin'),            deleteInstallmentPlan);
 router.post('/installments/:id/pay',        requireRole('admin'),            payInstallment);

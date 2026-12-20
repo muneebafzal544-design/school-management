@@ -6,14 +6,14 @@ const asyncHandler = require('../utils/asyncHandler');
 router.use(verifyToken);
 
 // Halls
-router.get('/halls',         asyncHandler(ctrl.getHalls));
+router.get('/halls',         requireRole('admin', 'teacher'), asyncHandler(ctrl.getHalls));
 router.post('/halls',        requireRole('admin'), asyncHandler(ctrl.createHall));
 router.put('/halls/:id',     requireRole('admin'), asyncHandler(ctrl.updateHall));
 router.delete('/halls/:id',  requireRole('admin'), asyncHandler(ctrl.deleteHall));
 
 // Plans
-router.get('/',              asyncHandler(ctrl.getPlans));
-router.get('/:id',           asyncHandler(ctrl.getPlan));
+router.get('/',              requireRole('admin', 'teacher'), asyncHandler(ctrl.getPlans));
+router.get('/:id',           requireRole('admin', 'teacher'), asyncHandler(ctrl.getPlan));
 router.post('/generate',     requireRole('admin'), asyncHandler(ctrl.generatePlan));
 router.delete('/:id',        requireRole('admin'), asyncHandler(ctrl.deletePlan));
 

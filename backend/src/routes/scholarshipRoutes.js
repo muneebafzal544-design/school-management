@@ -8,7 +8,7 @@ const {
 
 router.use(auditMiddleware('scholarships'));
 
-router.get('/',             requireRole('admin', 'teacher'), getApplications);
+router.get('/',             requireRole('admin'), getApplications);
 router.post('/',            requireRole('admin', 'teacher'), createApplication);
 router.put('/:id/review',   requireRole('admin'),            reviewApplication);
 router.delete('/:id',       requireRole('admin'),            deleteApplication);

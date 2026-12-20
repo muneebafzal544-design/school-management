@@ -5,8 +5,8 @@ const asyncHandler = require('../utils/asyncHandler');
 
 router.use(verifyToken);
 
-router.get('/',                              asyncHandler(ctrl.getBranches));
-router.get('/:id',                           asyncHandler(ctrl.getBranch));
+router.get('/',                              requireRole('admin', 'teacher'), asyncHandler(ctrl.getBranches));
+router.get('/:id',                           requireRole('admin', 'teacher'), asyncHandler(ctrl.getBranch));
 router.post('/',          requireRole('admin'), asyncHandler(ctrl.createBranch));
 router.put('/:id',        requireRole('admin'), asyncHandler(ctrl.updateBranch));
 router.delete('/:id',     requireRole('admin'), asyncHandler(ctrl.deleteBranch));

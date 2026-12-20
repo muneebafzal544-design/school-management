@@ -3,7 +3,10 @@ const { AsyncLocalStorage } = require('async_hooks');
 require('dotenv').config();
 
 // ── Connection pool ───────────────────────────────────────────────────────────
-const dbUrl      = process.env.DATABASE_URL || '';
+// Tenant isolation depends on `SET search_path` staying on the connection it was
+// run on. Neon's "-pooler" host (PgBouncer, transaction mode) does not keep it,
+// so queries could run against another school's schema. Always connect directly.
+const dbUrl      = (process.env.DATABASE_URL || '').replace(/-pooler(?=\.[^@/]*neon\.tech)/, '');
 const isLocal    = dbUrl.includes('localhost') || dbUrl.includes('127.0.0.1');
 const isServerless = !!process.env.VERCEL;
 
@@ -16,7 +19,9 @@ const rawPool = new Pool({
   connectionTimeoutMillis:  8_000,
 });
 
-rawPool.on('connect', () => {
+rawPool.on('connect', (client) => {
+  // A dropped connection must not take the process down while a query holds it
+  client.on('error', (err) => console.warn('[db] connection error:', err.message));
   try { require('../utils/logger').info('Connected to PostgreSQL database'); }
   catch { console.log('Connected to PostgreSQL database'); }
 });
@@ -27,7 +32,6 @@ rawPool.on('error', (err) => {
 
 // ── Slow-query logger ─────────────────────────────────────────────────────────
 const SLOW_MS       = parseInt(process.env.DB_SLOW_MS || '500', 10);
-const _rawPoolQuery = rawPool.query.bind(rawPool);
 
 function logSlowQuery(text, duration) {
   try {
@@ -82,9 +86,26 @@ async function setSearchPath(client, schema) {
 //
 const _rawPoolConnect = rawPool.connect.bind(rawPool);
 
-async function connect() {
+// A pooled connection keeps the search_path of whoever used it last. Anything
+// that is not school-scoped must put it back to public before running.
+async function publicConnect() {
   const client = await _rawPoolConnect();
+  if ((schemaTags.get(client) ?? 'public') !== 'public') await setSearchPath(client, null);
+  return client;
+}
+
+async function publicQuery(text, params) {
+  const client = await publicConnect();
+  try {
+    return await _rawClientQuery(client, text, params);
+  } finally {
+    client.release();
+  }
+}
+
+async function connect() {
   const schema = schemaStore.getStore();
+  const client = schema ? await _rawPoolConnect() : await publicConnect();
   if (schema) {
     assertSafeSchema(schema);
     await setSearchPath(client, schema);
@@ -103,7 +124,7 @@ function _rawClientQuery(client, text, params) {
 // For simple (non-transaction) queries.
 // If a tenant schema is active: acquires a client, sets search_path (skipped if
 // this physical connection is already on the right schema), runs, releases.
-// If no schema (super-admin / public): delegates to raw pool directly.
+// If no schema (super-admin / public): runs with search_path reset to public.
 //
 async function query(text, params) {
   const queryText = typeof text === 'string' ? text : text?.text ?? String(text);
@@ -123,8 +144,8 @@ async function query(text, params) {
       client.release();
     }
   } else {
-    // Non-tenant path — direct pool query (same as before)
-    result = await _rawPoolQuery(text, params);
+    // Non-tenant path (super admin, public routes)
+    result = await publicQuery(text, params);
   }
 
   const duration = Date.now() - start;
@@ -139,14 +160,15 @@ async function query(text, params) {
 //   pool.query(...)    → schema-aware
 //   pool.connect()     → schema-aware client
 //   pool.schemaStore   → for middleware use
-//   pool.raw           → raw pg Pool (migrations, super-admin provisioning)
+//   pool.raw           → public-schema query/connect (super-admin, provisioning)
 //
 const db = {
   query,
   connect,
   schemaStore,
   setSearchPath,          // shared helper — any code manually setting search_path on a raw client MUST use this
-  raw: rawPool,          // used by schoolController provisioning (needs direct schema DDL)
+  // Public-schema access that ignores the current request's school
+  raw: { query: publicQuery, connect: publicConnect },
 
   // Pass-through events so callers doing pool.on('error') still work
   on:  rawPool.on.bind(rawPool),

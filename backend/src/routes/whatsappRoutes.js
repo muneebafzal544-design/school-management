@@ -29,7 +29,7 @@ router.use(requireRole('admin', 'teacher'));
 
 router.post('/send',    asyncHandler(ctrl.sendMessage));
 router.post('/bulk',    asyncHandler(ctrl.sendBulkMessage));
-router.get('/logs',     asyncHandler(ctrl.getLogs));
-router.get('/stats',    asyncHandler(ctrl.getStats));
+router.get('/logs',     requireRole('admin'), asyncHandler(ctrl.getLogs));
+router.get('/stats',    requireRole('admin'), asyncHandler(ctrl.getStats));
 
 module.exports = router;

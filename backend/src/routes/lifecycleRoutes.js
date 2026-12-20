@@ -14,8 +14,8 @@ router.use(verifyToken);
 router.get('/recent', requireRole('admin', 'teacher'), getRecentEvents);
 
 // Per-student routes (student/parent/admin/teacher)
-router.get('/:studentId',         getStudentTimeline);
-router.get('/:studentId/summary', getTimelineSummary);
+router.get('/:studentId',         requireRole('admin', 'teacher'), getStudentTimeline);
+router.get('/:studentId/summary', requireRole('admin', 'teacher'), getTimelineSummary);
 router.post('/:studentId/note',   requireRole('admin', 'teacher'), addManualNote);
 
 module.exports = router;
