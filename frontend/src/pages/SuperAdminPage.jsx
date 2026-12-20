@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   Building2, Plus, RefreshCw, CheckCircle2, XCircle,
   AlertTriangle, X, Eye, EyeOff, Key, ChevronDown,
-  BarChart3, Users, Zap, Crown, Settings,
+  BarChart3, Users, Zap, Crown, Settings, ShieldCheck,
 } from 'lucide-react';
+import SchoolControls, { BlockedIps } from '../components/superadmin/SchoolControls';
 import toast from 'react-hot-toast';
 import Layout from '../components/layout/Layout';
 import { getSchoolStats, listSchools, createSchool, updateSchool, resetSchoolAdmin } from '../api/schools';
@@ -443,6 +444,8 @@ export default function SuperAdminPage() {
   const [loading,     setLoading]     = useState(true);
   const [showCreate,  setShowCreate]  = useState(false);
   const [editSchool,  setEditSchool]  = useState(null);
+  const [controls,    setControls]    = useState(null);
+  const [ipVersion,   setIpVersion]   = useState(0);
   const [filterPlan,  setFilterPlan]  = useState('');
   const [filterStatus,setFilterStatus]= useState('');
   const [search,      setSearch]      = useState('');
@@ -491,6 +494,15 @@ export default function SuperAdminPage() {
           school={editSchool}
           onClose={() => setEditSchool(null)}
           onSaved={load}
+        />
+      )}
+
+      {controls && (
+        <SchoolControls
+          school={controls}
+          onClose={() => setControls(null)}
+          onSaved={load}
+          onIpChange={() => setIpVersion(v => v + 1)}
         />
       )}
 
@@ -646,13 +658,21 @@ export default function SuperAdminPage() {
                           }
                         </td>
                         <td className="px-4 py-3.5 text-xs text-slate-400">{fmtDate(s.created_at)}</td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <div className="flex flex-col items-stretch gap-1.5">
+                          <button
+                            onClick={() => setControls(s)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100"
+                          >
+                            <ShieldCheck size={12} /> Controls
+                          </button>
                           <button
                             onClick={() => setEditSchool(s)}
-                            className="opacity-0 group-hover:opacity-100 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-semibold transition-all"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-semibold transition-all"
                           >
                             <Settings size={12} /> Manage
                           </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -661,6 +681,8 @@ export default function SuperAdminPage() {
               </div>
             )}
           </div>
+
+          <BlockedIps version={ipVersion} />
 
         </div>
       </div>

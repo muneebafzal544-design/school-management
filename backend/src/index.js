@@ -27,6 +27,10 @@ const swaggerUi = require('swagger-ui-express');
 const { swaggerSpec, swaggerUiOptions } = require('./config/swagger');
 
 const { verifyToken, requireRole, requirePasswordChanged } = require('./middleware/authMiddleware');
+const { platformGuard, blockIp } = require('./middleware/platformGuard');
+const { myFeatures } = require('./controllers/platformController');
+const platformRoutes = require('./routes/platformRoutes');
+const asyncHandler = require('./utils/asyncHandler');
 const errorHandler                   = require('./middleware/errorHandler');
 const { getAuditLogs }               = require('./middleware/auditLog');
 const requestId                      = require('./middleware/requestId');
@@ -339,7 +343,7 @@ app.get(['/api/health/ready', '/api/v1/health/ready'], async (_req, res) => {
 // Both /api/ and /api/v1/ are supported — /api/ is the legacy alias
 for (const prefix of ['/api', '/api/v1']) {
   app.use(`${prefix}/auth/login`, loginLimiter);
-  app.use(`${prefix}/auth`, authRoutes);
+  app.use(`${prefix}/auth`, blockIp, authRoutes);
   // School resolve is public — login page calls it before JWT exists.
   // Mount the handler directly rather than the whole schoolRoutes router:
   // mounting the router here at '.../schools' (matching authRoutes' pattern)
@@ -358,6 +362,9 @@ for (const prefix of ['/api', '/api/v1']) {
 // ── 10. Global JWT guard ──────────────────────────────────────────────────────
 app.use(verifyToken);
 app.use(requirePasswordChanged);
+// Super-admin controls: blocked IPs, suspended schools, switched-off modules
+app.use(platformGuard);
+app.get(['/api/features', '/api/v1/features'], asyncHandler(myFeatures));
 
 // Per-user throttle on all authenticated routes
 app.use(userLimiter);
@@ -435,6 +442,7 @@ const routeMap = [
   // list, update, reset-admin, seed-demo) still needs the JWT verification
   // that only happens because this mount comes after the global verifyToken.
   ['/schools',              schoolRoutes],
+  ['/platform',             platformRoutes],
   ['/whatsapp',             whatsappRoutes],
   ['/risk',                 riskRoutes],
   ['/audit',                auditRoutes],

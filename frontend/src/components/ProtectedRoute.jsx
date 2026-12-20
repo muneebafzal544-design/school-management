@@ -1,4 +1,5 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, Link } from 'react-router-dom';
+import { useDisabledPages, isUnder } from '../hooks/useDisabledPages';
 import { useAuth } from '../context/AuthContext';
 import { PageLoader } from './ui/Spinner';
 
@@ -16,6 +17,7 @@ import { PageLoader } from './ui/Spinner';
 export default function ProtectedRoute({ children, roles, superAdminOnly }) {
   const { user, authLoading } = useAuth();
   const location = useLocation();
+  const disabledPages = useDisabledPages();
 
   // Show a loading screen while AuthContext re-validates the stored token.
   // Without this, every page refresh would flash the login screen briefly.
@@ -37,6 +39,16 @@ export default function ProtectedRoute({ children, roles, superAdminOnly }) {
 
   if (roles && !roles.includes(user.role)) {
     return <Navigate to="/" replace />;
+  }
+
+  if (isUnder(location.pathname, disabledPages)) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 p-6 text-center bg-slate-50">
+        <p className="text-lg font-bold text-slate-800">This module is not enabled for your school</p>
+        <p className="text-sm text-slate-500">Please contact support if you need it.</p>
+        <Link to="/" className="text-sm font-semibold text-indigo-600 hover:underline">Go to home</Link>
+      </div>
+    );
   }
 
   return children;

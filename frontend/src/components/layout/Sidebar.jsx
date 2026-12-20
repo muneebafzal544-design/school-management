@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { GraduationCap, X, ChevronRight, Building2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useDisabledPages, isUnder } from '../../hooks/useDisabledPages';
 import { NAV_LINKS } from '../../constants';
 
 // Paths each role is allowed to see
@@ -36,6 +37,7 @@ export default function Sidebar({ open, onClose }) {
   const isSuperAdmin = user?.is_super_admin === true;
   const isAdmin      = user?.role === 'admin' && !isSuperAdmin;
   const allowedPaths = user ? ROLE_LINKS[user.role] : [];
+  const disabledPages = useDisabledPages();
 
   const pathActive = (to) =>
     to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(to + '/');
@@ -43,14 +45,14 @@ export default function Sidebar({ open, onClose }) {
   const visibleItems = useMemo(() => {
     // Super admins have no tenant schema, so none of the school-scoped nav applies.
     if (isSuperAdmin) return [{ label: 'Schools', to: '/super-admin', icon: Building2 }];
-    const allowed = (to) => allowedPaths === null || allowedPaths.includes(to);
+    const allowed = (to) => !isUnder(to, disabledPages) && (allowedPaths === null || allowedPaths.includes(to));
     return NAV_LINKS
       .filter(item => !(isAdmin && item.adminSkip))
       .map(item => item.group
         ? { ...item, children: item.children.filter(c => allowed(c.to) && (isAdmin || !c.adminOnly)) }
         : item)
       .filter(item => item.group ? item.children.length > 0 : allowed(item.to));
-  }, [isSuperAdmin, isAdmin, allowedPaths]);
+  }, [isSuperAdmin, isAdmin, allowedPaths, disabledPages]);
 
   // One group open at a time; follows the current page.
   const currentGroup = visibleItems.find(i => i.group && i.children.some(c => pathActive(c.to)))?.label ?? null;

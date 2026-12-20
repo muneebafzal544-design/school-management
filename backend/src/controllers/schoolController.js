@@ -1,3 +1,4 @@
+const { clearPlatformCache } = require('../middleware/platformGuard');
 const bcrypt = require('bcryptjs');
 const fs     = require('fs');
 const path   = require('path');
@@ -259,6 +260,7 @@ const updateSchool = async (req, res) => {
       [plan, status, expires_at || null, max_students || null, req.params.id]
     );
     if (!school) return res.status(404).json({ success: false, message: 'School not found' });
+    clearPlatformCache(); // a suspension applies to signed-in users straight away
     res.json({ success: true, data: school });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
