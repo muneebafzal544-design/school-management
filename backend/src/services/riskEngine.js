@@ -31,7 +31,7 @@ async function getAttendanceSignal(studentId) {
     `SELECT COUNT(*) AS total,
             COUNT(*) FILTER (WHERE status = 'absent') AS absent
      FROM attendance
-     WHERE student_id = $1 AND date >= CURRENT_DATE - INTERVAL '30 days'`,
+     WHERE entity_type = 'student' AND entity_id = $1 AND period_id IS NULL AND date >= CURRENT_DATE - INTERVAL '30 days'`,
     [studentId]
   );
   const { total, absent } = rows[0];
@@ -43,11 +43,13 @@ async function getAttendanceSignal(studentId) {
 
 async function getExamSignal(studentId) {
   const { rows } = await db.query(
-    `SELECT AVG(CASE WHEN er.total_marks > 0
-                THEN (er.obtained_marks::float / er.total_marks) * 100
+    `SELECT AVG(CASE WHEN es.total_marks > 0 AND NOT sm.is_absent
+                THEN (sm.obtained_marks::float / es.total_marks) * 100
                 ELSE NULL END) AS avg_pct
-     FROM exam_results er
-     WHERE er.student_id = $1 AND er.created_at >= CURRENT_DATE - INTERVAL '90 days'`,
+     FROM student_marks sm
+     JOIN exam_subjects es
+       ON es.exam_id = sm.exam_id AND es.class_id = sm.class_id AND es.subject_id = sm.subject_id
+     WHERE sm.student_id = $1 AND sm.created_at >= CURRENT_DATE - INTERVAL '90 days'`,
     [studentId]
   );
   const avg_pct = parseFloat(rows[0]?.avg_pct) || null;

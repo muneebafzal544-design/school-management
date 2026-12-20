@@ -54,8 +54,8 @@ const getParentFeed = async (req, res) => {
          a.remarks,
          s.full_name           AS student_name
        FROM attendance a
-       JOIN students s ON s.id = a.student_id
-       WHERE a.student_id = $1
+       JOIN students s ON s.id = a.entity_id
+       WHERE a.entity_type = 'student' AND a.entity_id = $1 AND a.period_id IS NULL
          AND a.date >= CURRENT_DATE - INTERVAL '14 days'
        ORDER BY a.date DESC
        LIMIT 30`,
@@ -75,7 +75,7 @@ const getParentFeed = async (req, res) => {
        JOIN students st  ON st.class_id = h.class_id
        WHERE st.id = $1
          AND h.created_at >= NOW() - INTERVAL '14 days'
-         AND h.deleted_at IS NULL
+         AND h.status <> 'cancelled'
        ORDER BY h.created_at DESC
        LIMIT 20`,
       [studentId],
@@ -84,13 +84,13 @@ const getParentFeed = async (req, res) => {
     // --- Fee invoices (unpaid + recent 5 paid) ---
     const invP = pool.query(
       `SELECT
-         fi.id, fi.amount, fi.balance, fi.status,
-         fi.month, fi.created_at,
-         fh.name AS fee_head_name
+         fi.id, fi.total_amount AS amount,
+         (fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount) AS balance,
+         fi.status, fi.billing_month AS month, fi.created_at,
+         INITCAP(fi.invoice_type) AS fee_head_name
        FROM fee_invoices fi
-       JOIN fee_heads fh ON fh.id = fi.fee_head_id
        WHERE fi.student_id = $1
-         AND (fi.status IN ('unpaid','partial')
+         AND (fi.status IN ('unpaid','partial','overdue')
               OR (fi.status = 'paid' AND fi.updated_at >= NOW() - INTERVAL '30 days'))
        ORDER BY fi.created_at DESC
        LIMIT 15`,
@@ -101,12 +101,11 @@ const getParentFeed = async (req, res) => {
     const payP = pool.query(
       `SELECT
          fp.id, fp.amount, fp.payment_date::text AS payment_date,
-         fp.payment_method, fp.receipt_number,
-         fi.month, fh.name AS fee_head_name
+         fp.payment_method, fp.receipt_no AS receipt_number,
+         fi.billing_month AS month, INITCAP(fi.invoice_type) AS fee_head_name
        FROM fee_payments fp
        JOIN fee_invoices fi ON fi.id = fp.invoice_id
-       JOIN fee_heads fh    ON fh.id = fi.fee_head_id
-       WHERE fi.student_id = $1
+       WHERE fi.student_id = $1 AND fp.is_void = FALSE
        ORDER BY fp.payment_date DESC
        LIMIT 10`,
       [studentId],
@@ -115,28 +114,31 @@ const getParentFeed = async (req, res) => {
     // --- Published exam results ---
     const resP = pool.query(
       `SELECT
-         er.id, er.obtained_marks, er.total_marks,
-         er.is_absent,
-         e.title AS exam_title, e.date::text AS exam_date,
+         sm.id, sm.obtained_marks, es.total_marks,
+         sm.is_absent,
+         e.exam_name AS exam_title,
+         COALESCE(es.exam_date, e.start_date)::text AS exam_date,
          sub.name AS subject_name
-       FROM exam_results er
-       JOIN exams e     ON e.id  = er.exam_id
-       JOIN subjects sub ON sub.id = er.subject_id
-       WHERE er.student_id = $1
-         AND e.status = 'published'
-         AND e.date >= CURRENT_DATE - INTERVAL '60 days'
-       ORDER BY e.date DESC
+       FROM student_marks sm
+       JOIN exams e     ON e.id   = sm.exam_id
+       JOIN subjects sub ON sub.id = sm.subject_id
+       LEFT JOIN exam_subjects es
+         ON es.exam_id = sm.exam_id AND es.class_id = sm.class_id AND es.subject_id = sm.subject_id
+       WHERE sm.student_id = $1
+         AND e.results_published_at IS NOT NULL
+         AND e.results_published_at >= NOW() - INTERVAL '60 days'
+       ORDER BY e.results_published_at DESC, sub.name
        LIMIT 15`,
       [studentId],
     );
 
     // --- Announcements visible to parents (last 7 days) ---
     const annP = pool.query(
-      `SELECT id, title, body, created_at
+      `SELECT id, title, message AS body, created_at
        FROM announcements
-       WHERE (visible_to_parents = true OR target_audience = 'all' OR target_audience = 'parents')
+       WHERE target_audience IN ('all','parents')
+         AND is_active AND (expires_at IS NULL OR expires_at > NOW())
          AND created_at >= NOW() - INTERVAL '7 days'
-         AND deleted_at IS NULL
        ORDER BY created_at DESC
        LIMIT 10`,
     );
@@ -191,7 +193,7 @@ const getParentFeed = async (req, res) => {
     }
 
     // Map payments
-    for (const r of payP.rows) {
+    for (const r of payR.rows) {
       feed.push({
         type:      'fee_payment',
         icon:      '💰',

@@ -95,7 +95,7 @@ const addMedicalVisit = async (req, res) => {
             SET status = 'excused',
                 remarks = COALESCE(remarks || ' | ', '') || 'Medical leave — certificate on file',
                 updated_at = NOW()
-          WHERE student_id = $1
+          WHERE entity_type = 'student' AND entity_id = $1
             AND date BETWEEN $2 AND $3
             AND status = 'absent'`,
         [id, leave_from_date, leave_to_date],

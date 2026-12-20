@@ -162,30 +162,34 @@ const getTeacherDashboard = async (req, res) => {
   try {
     const teacherId = req.user.entity_id;
     const today = new Date().toISOString().slice(0, 10);
-    const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
 
     const [classes, periods, pendingHW, leaves] = await Promise.all([
-      // My assigned classes
+      // My assigned classes: class teacher, subject teacher or timetabled
       pool.query(
-        `SELECT DISTINCT c.id, c.name, c.section, c.grade,
-                (SELECT COUNT(*)::int FROM students WHERE class_id=c.id AND status='active') AS student_count
-         FROM teacher_class_assignments tca
-         JOIN classes c ON c.id = tca.class_id
-         WHERE tca.teacher_id = $1`,
+        `SELECT c.id, c.name, c.section, c.grade,
+                (SELECT COUNT(*)::int FROM students
+                  WHERE class_id=c.id AND status='active' AND deleted_at IS NULL) AS student_count
+         FROM classes c
+         WHERE c.status = 'active'
+           AND (c.teacher_id = $1
+                OR EXISTS (SELECT 1 FROM class_subjects cs
+                            WHERE cs.class_id = c.id AND cs.teacher_id = $1 AND cs.is_active)
+                OR EXISTS (SELECT 1 FROM timetable_entries te
+                            WHERE te.class_id = c.id AND te.teacher_id = $1))
+         ORDER BY c.grade, c.name, c.section`,
         [teacherId]
       ),
       // Today's timetable periods
       pool.query(
-        `SELECT tt.period_number, tt.start_time, tt.end_time,
-                s.name AS subject_name,
+        `SELECT p.period_no AS period_number, p.start_time, p.end_time,
+                te.subject AS subject_name,
                 c.name AS class_name, c.section
-         FROM timetable tt
-         JOIN subjects s   ON s.id = tt.subject_id
-         JOIN classes  c   ON c.id = tt.class_id
-         JOIN teacher_class_assignments tca ON tca.class_id = tt.class_id AND tca.teacher_id = $1
-         WHERE tt.day_of_week = $2
-         ORDER BY tt.period_number`,
-        [teacherId, dayName]
+         FROM timetable_entries te
+         JOIN periods p ON p.id = te.period_id
+         JOIN classes c ON c.id = te.class_id
+         WHERE te.teacher_id = $1 AND te.day_of_week = $2
+         ORDER BY p.period_no`,
+        [teacherId, new Date().getDay()]
       ),
       // Pending homework assignments
       pool.query(
@@ -223,7 +227,6 @@ const getStudentDashboard = async (req, res) => {
     const studentId = req.user.entity_id;
     const today     = new Date().toISOString().slice(0, 10);
     const thisMonth = today.slice(0, 7);
-    const dayName   = new Date().toLocaleDateString('en-US', { weekday: 'long' });
 
     // Get student + class info first
     const { rows: [student] } = await pool.query(
@@ -255,24 +258,27 @@ const getStudentDashboard = async (req, res) => {
       ),
       // Upcoming exams (next 30 days)
       pool.query(
-        `SELECT COUNT(*)::int AS cnt FROM exams
-         WHERE class_id=$1 AND exam_date BETWEEN $2 AND $2::date + INTERVAL '30 days'`,
+        `SELECT COUNT(DISTINCT es.exam_id)::int AS cnt FROM exam_subjects es
+         WHERE es.class_id=$1 AND es.exam_date BETWEEN $2::date AND $2::date + INTERVAL '30 days'`,
         [student.class_id, today]
       ),
       // Today's timetable
       student.class_id ? pool.query(
-        `SELECT tt.period_number, tt.start_time, tt.end_time, s.name AS subject_name
-         FROM timetable tt
-         JOIN subjects s ON s.id = tt.subject_id
-         WHERE tt.class_id=$1 AND tt.day_of_week=$2
-         ORDER BY tt.period_number`,
-        [student.class_id, dayName]
+        `SELECT p.period_no AS period_number, p.start_time, p.end_time, te.subject AS subject_name
+         FROM timetable_entries te
+         JOIN periods p ON p.id = te.period_id
+         WHERE te.class_id=$1 AND te.day_of_week=$2
+         ORDER BY p.period_no`,
+        [student.class_id, new Date().getDay()]
       ) : Promise.resolve({ rows: [] }),
       // Recent announcements
       pool.query(
         `SELECT id, title, created_at FROM announcements
-         WHERE target_audience IN ('all','students') OR target_audience IS NULL
-         ORDER BY created_at DESC LIMIT 5`
+         WHERE is_active AND (expires_at IS NULL OR expires_at > NOW())
+           AND (target_audience IN ('all','students') OR target_audience IS NULL
+                OR (target_audience = 'class' AND class_id = $1))
+         ORDER BY created_at DESC LIMIT 5`,
+        [student.class_id]
       ),
     ]);
 
@@ -300,18 +306,17 @@ const getStudentDashboard = async (req, res) => {
 
 const getParentDashboard = async (req, res) => {
   try {
-    const parentId  = req.user.entity_id;
     const thisMonth = new Date().toISOString().slice(0, 7);
 
-    // Get parent's child (first linked student)
+    // Parent's first linked child
     const { rows: [parent] } = await pool.query(
-      `SELECT p.id, p.student_id, s.full_name AS child_name,
+      `SELECT s.id AS student_id, s.full_name AS child_name,
               s.class_id, c.name AS class_name, c.section, c.grade
-       FROM parents p
-       JOIN students s ON s.id = p.student_id
+       FROM students s
        LEFT JOIN classes c ON c.id = s.class_id
-       WHERE p.id = $1`,
-      [parentId]
+       WHERE s.parent_user_id = $1 AND s.deleted_at IS NULL
+       ORDER BY s.id LIMIT 1`,
+      [req.user.id]
     );
 
     if (!parent) return res.json({ success: true, data: {} });
@@ -336,7 +341,8 @@ const getParentDashboard = async (req, res) => {
       // Recent announcements for parents
       pool.query(
         `SELECT id, title, created_at FROM announcements
-         WHERE target_audience IN ('all','parents') OR target_audience IS NULL
+         WHERE is_active AND (expires_at IS NULL OR expires_at > NOW())
+           AND (target_audience IN ('all','parents') OR target_audience IS NULL)
          ORDER BY created_at DESC LIMIT 5`
       ),
     ]);

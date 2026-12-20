@@ -28,15 +28,16 @@ const {
   getRollSlips,
 } = require('../controllers/examController');
 const { requireRole }     = require('../middleware/authMiddleware');
+const { requireOwnStudent } = require('../middleware/ownership');
 const { auditMiddleware } = require('../middleware/auditLog');
 
 router.use(auditMiddleware('exam'));
 
 // ── Student Performance ───────────────────────────────────────
-router.get('/student/:studentId/performance', requireRole('admin', 'teacher'), getStudentPerformance);
+router.get('/student/:studentId/performance', requireRole('admin', 'teacher', 'student', 'parent'), requireOwnStudent(req => req.params.studentId), getStudentPerformance);
 
 // ── Exams CRUD ────────────────────────────────────────────────
-router.get('/',              requireRole('admin', 'teacher'), getExams);
+router.get('/',              requireRole('admin', 'teacher', 'student', 'parent'), getExams);
 router.post('/',             requireRole('admin'),            createExam);
 router.get('/:id',           requireRole('admin', 'teacher'), getExamById);
 router.put('/:id',           requireRole('admin'),            updateExam);

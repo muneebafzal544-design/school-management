@@ -1,4 +1,5 @@
 const pool = require('../db');
+const { isPortalUser, ownClassFilter } = require('../middleware/ownership');
 const { serverErr } = require('../utils/serverErr');
 
 
@@ -15,6 +16,11 @@ const getHomework = async (req, res) => {
       WHERE 1=1
     `;
     const p = [];
+    if (isPortalUser(req.user)) {
+      const own = ownClassFilter(req.user, 'h.class_id', p.length + 1);
+      p.push(own.value);
+      q += ` AND ${own.sql} AND h.status <> 'cancelled'`;
+    }
     if (class_id)      { p.push(class_id);      q += ` AND h.class_id=$${p.length}`; }
     if (subject_id)    { p.push(subject_id);    q += ` AND h.subject_id=$${p.length}`; }
     if (teacher_id)    { p.push(teacher_id);    q += ` AND h.teacher_id=$${p.length}`; }

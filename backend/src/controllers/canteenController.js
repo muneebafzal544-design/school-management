@@ -115,15 +115,15 @@ const createSale = async (req, res) => {
 
     // 2) Look up canteen income category
     const { rows: catRows } = await client.query(
-      `SELECT id FROM income_categories WHERE LOWER(category_name) = 'canteen' LIMIT 1`,
+      `SELECT id FROM income_categories WHERE LOWER(name) = 'canteen' LIMIT 1`,
     );
     const categoryId = catRows[0]?.id || null;
 
     // 3) Insert income_entry
     const { rows: incomeRows } = await client.query(
-      `INSERT INTO income_entries (category_id, amount, entry_date, description, academic_year)
-       VALUES ($1,$2,$3,$4,$5) RETURNING id`,
-      [categoryId, total_amount, sale.sale_date || new Date().toISOString().slice(0, 10),
+      `INSERT INTO income_entries (category_id, title, amount, income_date, description, academic_year)
+       VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [categoryId, `Canteen sale: ${item_name}`, total_amount, sale.sale_date || new Date().toISOString().slice(0, 10),
        `Canteen sale: ${item_name}`, academic_year || '2024-25'],
     );
     const incomeEntryId = incomeRows[0]?.id || null;

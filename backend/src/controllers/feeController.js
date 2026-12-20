@@ -1829,7 +1829,8 @@ const sendFeeReminders = async (req, res) => {
       SELECT fi.id, fi.invoice_no,
              (fi.total_amount + COALESCE(fi.fine_amount,0) - COALESCE(fi.discount_amount,0)) AS net_amount,
              fi.due_date, fi.status,
-             s.full_name AS student_name, s.parent_email, s.parent_phone
+             s.full_name AS student_name, s.father_email AS parent_email,
+             COALESCE(s.father_phone, s.guardian_phone) AS parent_phone
       FROM fee_invoices fi
       JOIN students s ON s.id = fi.student_id
       WHERE ${statusFilter} AND fi.due_date IS NOT NULL

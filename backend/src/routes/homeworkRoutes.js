@@ -9,7 +9,7 @@ const { auditMiddleware } = require('../middleware/auditLog');
 router.use(auditMiddleware('homework'));
 
 // Teachers create/manage homework; admin has full access
-router.get('/',    requireRole('admin', 'teacher'), getHomework);
+router.get('/',    requireRole('admin', 'teacher', 'student', 'parent'), getHomework);
 router.post('/',   requireRole('admin', 'teacher'), createHomework);
 router.get('/:id', requireRole('admin', 'teacher'), getHomeworkById);
 router.put('/:id', requireRole('admin', 'teacher'), updateHomework);

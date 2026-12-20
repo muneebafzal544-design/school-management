@@ -18,7 +18,7 @@ async function getProgress(req, res) {
 
   // School info
   const { rows: [school] } = await db.raw.query(
-    `SELECT name, address, phone FROM public.schools WHERE schema_name = $1`, [schema]
+    `SELECT name, address, phone FROM public.schools WHERE 'school_' || slug = $1`, [schema]
   );
   if (school?.name && school?.phone) completed.push('school_info');
 
@@ -57,7 +57,7 @@ async function saveSchoolInfo(req, res) {
   const { name, address, phone, logo_url } = req.body;
   if (!name) throw new AppError('School name is required', 400);
   await db.raw.query(
-    `UPDATE public.schools SET name = $1, address = $2, phone = $3, logo_url = $4 WHERE schema_name = $5`,
+    `UPDATE public.schools SET name = $1, address = $2, phone = $3, logo_url = $4 WHERE 'school_' || slug = $5`,
     [name, address, phone, logo_url, req.schema]
   );
   res.json({ success: true, message: 'School info saved' });
@@ -66,7 +66,7 @@ async function saveSchoolInfo(req, res) {
 // POST /api/onboarding/complete
 async function markComplete(req, res) {
   await db.raw.query(
-    `UPDATE public.schools SET onboarding_complete = true WHERE schema_name = $1`,
+    `UPDATE public.schools SET onboarding_complete = true WHERE 'school_' || slug = $1`,
     [req.schema]
   );
   res.json({ success: true, message: 'Onboarding complete' });

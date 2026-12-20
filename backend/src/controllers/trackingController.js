@@ -64,7 +64,7 @@ async function checkGeofence(busId, lat, lng, io) {
 
     // Notify parents of students on this bus
     const { rows: students } = await db.query(
-      `SELECT s.full_name AS name, s.parent_phone, u.phone AS parent_user_phone, u.id AS parent_user_id
+      `SELECT s.full_name AS name, COALESCE(s.father_phone, s.guardian_phone) AS parent_phone, NULL AS parent_user_phone, u.id AS parent_user_id
        FROM student_transport st
        JOIN students s ON s.id = st.student_id
        LEFT JOIN users u ON u.id = s.parent_user_id
@@ -349,7 +349,7 @@ async function logTripEvent(req, res) {
   // Broadcast to parents if student event
   if (req.io && studentId && ['student_picked', 'student_dropped'].includes(eventType)) {
     const { rows: [student] } = await db.query(
-      `SELECT name, parent_user_id FROM students WHERE id = $1`, [studentId]
+      `SELECT full_name AS name, parent_user_id FROM students WHERE id = $1`, [studentId]
     );
     if (student?.parent_user_id) {
       req.io.to(`parent:${student.parent_user_id}`).emit('notification', {

@@ -32,22 +32,22 @@ async function createWorkflow(req, res) {
   let studentQuery;
   if (student_ids?.length) {
     studentQuery = await db.query(
-      `SELECT s.id AS student_id, s.full_name AS name, s.parent_user_id, s.parent_phone,
-              u.phone AS parent_user_phone, c.id AS class_id
+      `SELECT s.id AS student_id, s.full_name AS name, s.parent_user_id, COALESCE(s.father_phone, s.guardian_phone) AS parent_phone,
+              NULL AS parent_user_phone, c.id AS class_id
        FROM students s
        LEFT JOIN classes c ON c.id = s.class_id
        LEFT JOIN users u ON u.id = s.parent_user_id
-       WHERE s.id = ANY($1) AND s.is_deleted = false`,
+       WHERE s.id = ANY($1) AND s.deleted_at IS NULL`,
       [student_ids]
     );
   } else if (class_id) {
     studentQuery = await db.query(
-      `SELECT s.id AS student_id, s.full_name AS name, s.parent_user_id, s.parent_phone,
-              u.phone AS parent_user_phone, c.id AS class_id
+      `SELECT s.id AS student_id, s.full_name AS name, s.parent_user_id, COALESCE(s.father_phone, s.guardian_phone) AS parent_phone,
+              NULL AS parent_user_phone, c.id AS class_id
        FROM students s
        LEFT JOIN classes c ON c.id = s.class_id
        LEFT JOIN users u ON u.id = s.parent_user_id
-       WHERE s.class_id = $1 AND s.is_deleted = false AND s.status = 'active'`,
+       WHERE s.class_id = $1 AND s.deleted_at IS NULL AND s.status = 'active'`,
       [class_id]
     );
   } else {
@@ -120,7 +120,7 @@ async function getWorkflows(req, res) {
     `SELECT aw.*,
             s.full_name AS student_name, s.roll_number,
             c.name AS class_name,
-            u.name AS parent_name, u.phone AS parent_phone,
+            u.name AS parent_name, COALESCE(s.father_phone, s.guardian_phone) AS parent_phone,
             ru.name AS requested_by_name
      FROM approval_workflows aw
      LEFT JOIN students s ON s.id = aw.student_id
@@ -174,8 +174,8 @@ async function respondWorkflow(req, res) {
   );
   if (!aw) throw new AppError('Approval request not found', 404);
 
-  // Parent can only respond to their own records
-  if (req.user.role === 'parent' && aw.parent_user_id !== req.user.id) {
+  // Only the linked parent (or an admin) may respond
+  if (req.user.role !== 'admin' && aw.parent_user_id !== req.user.id) {
     throw new AppError('Not authorised', 403);
   }
   if (aw.status !== 'pending') {

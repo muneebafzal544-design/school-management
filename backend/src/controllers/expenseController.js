@@ -523,13 +523,13 @@ const importExpenses = async (req, res, next) => {
     try {
       // Find or create category
       let { rows: cats } = await pool.query(
-        `SELECT id FROM expense_categories WHERE LOWER(name) = LOWER($1) LIMIT 1`,
+        `SELECT id FROM expense_categories WHERE LOWER(category_name) = LOWER($1) LIMIT 1`,
         [data.category_name.trim()]
       );
       let catId = cats[0]?.id;
       if (!catId) {
         const { rows: newCat } = await pool.query(
-          `INSERT INTO expense_categories (name) VALUES ($1) RETURNING id`,
+          `INSERT INTO expense_categories (category_name) VALUES ($1) RETURNING id`,
           [data.category_name.trim()]
         );
         catId = newCat[0].id;
@@ -537,16 +537,15 @@ const importExpenses = async (req, res, next) => {
 
       await pool.query(
         `INSERT INTO expenses
-           (category_id, amount, expense_date, title, description, payment_method, vendor, receipt_number, status)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'approved')`,
+           (category_id, amount, expense_date, title, description, payment_method, reference_number, status)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,'approved')`,
         [
           catId,
           parseFloat(data.amount),
           data.date,
           data.title || data.category_name,
-          data.description || null,
+          [data.vendor && `Vendor: ${data.vendor}`, data.description].filter(Boolean).join(' — ') || null,
           data.payment_method || 'cash',
-          data.vendor || null,
           data.receipt_no || null,
         ]
       );
@@ -572,8 +571,8 @@ const exportExpenses = async (req, res, next) => {
     if (year)  { params.push(year);        where += ` AND EXTRACT(YEAR FROM e.expense_date) = $${params.length}`; }
 
     const { rows } = await pool.query(
-      `SELECT e.expense_date, ec.name AS category, e.title, e.description,
-              e.amount, e.payment_method, e.vendor, e.receipt_number, e.status
+      `SELECT e.expense_date, ec.category_name AS category, e.title, e.description,
+              e.amount, e.payment_method, e.reference_number AS receipt_number, e.status
        FROM expenses e LEFT JOIN expense_categories ec ON ec.id = e.category_id
        ${where} ORDER BY e.expense_date DESC`,
       params

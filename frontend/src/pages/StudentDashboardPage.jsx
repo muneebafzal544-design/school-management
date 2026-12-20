@@ -182,7 +182,7 @@ export default function StudentDashboardPage() {
 
   const activeHomework = homework.filter(h => h.status !== 'graded').slice(0, 5);
   const upcomingExams  = exams.filter(e => e.status === 'scheduled')
-    .sort((a, b) => new Date(a.exam_date) - new Date(b.exam_date))
+    .sort((a, b) => new Date(a.start_date) - new Date(b.start_date))
     .slice(0, 4);
 
   const ringColor = attendancePct >= 80 ? '#10b981' : attendancePct >= 60 ? '#f59e0b' : '#ef4444';
@@ -394,7 +394,7 @@ export default function StudentDashboardPage() {
             ) : (
               <div className="p-4 space-y-3">
                 {upcomingExams.map(exam => {
-                  const days   = daysUntil(exam.exam_date);
+                  const days   = daysUntil(exam.start_date);
                   const urgent = days !== null && days <= 3;
                   const soon   = days !== null && days <= 7;
                   return (
@@ -411,9 +411,9 @@ export default function StudentDashboardPage() {
                         <span className="text-[9px] font-semibold opacity-80">days</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-slate-800 dark:text-white truncate">{exam.title}</p>
+                        <p className="text-sm font-bold text-slate-800 dark:text-white truncate">{exam.exam_name || exam.title}</p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {exam.subject_name || exam.class_name || '—'} · {exam.exam_date || '—'}
+                          {exam.subject_name || exam.class_name || '—'} · {exam.start_date || '—'}
                         </p>
                       </div>
                       {urgent && <Zap size={14} className="text-red-500 shrink-0" />}

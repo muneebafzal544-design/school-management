@@ -353,6 +353,7 @@ function GenerateModal({ teacher, templates, onClose }) {
                 ref={iframeRef}
                 title="document-preview"
                 srcDoc={html}
+                sandbox="allow-same-origin allow-modals"
                 className="flex-1 w-full border-0 bg-white"
                 style={{ minHeight: 600 }}
               />

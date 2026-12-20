@@ -13,6 +13,7 @@ const {
 
 const { photoUpload, docUpload, csvUpload } = require('../middleware/upload');
 const { requireRole }             = require('../middleware/authMiddleware');
+const { requireOwnStudent } = require('../middleware/ownership');
 const { auditMiddleware }         = require('../middleware/auditLog');
 const { createStudentValidator }  = require('../middleware/validate');
 
@@ -35,7 +36,7 @@ router.get('/deleted',      requireRole('admin'), getDeletedStudents);
 router.post('/:id/restore', requireRole('admin'), restoreStudent);
 
 // Single student CRUD
-router.get('/:id',    requireRole('admin', 'teacher'), getStudentById);
+router.get('/:id',    requireRole('admin', 'teacher', 'student', 'parent'), requireOwnStudent(req => req.params.id), getStudentById);
 router.put('/:id',    requireRole('admin'),             updateStudent);
 router.delete('/:id', requireRole('admin'),             deleteStudent);
 

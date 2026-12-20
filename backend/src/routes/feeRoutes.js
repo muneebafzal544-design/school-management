@@ -32,6 +32,7 @@ const {
 } = require('../controllers/feeAdvancedController');
 
 const { requireRole }     = require('../middleware/authMiddleware');
+const { requireOwnStudent } = require('../middleware/ownership');
 const { auditMiddleware } = require('../middleware/auditLog');
 const { csvUpload }       = require('../middleware/upload');
 const { recordPaymentValidator, createInvoiceValidator } = require('../middleware/validate');
@@ -67,7 +68,7 @@ router.post('/invoices/apply-late-fees',               requireRole('admin'), app
 router.get('/invoices/:id/print',                      requireRole('admin'), getInvoicePrint);
 router.get('/invoices/:id/challan',                    requireRole('admin'), getChallanPrint);
 router.get('/invoices/:id/challan/pdf',                requireRole('admin'), getChallanPdf);
-router.get('/invoices',                                requireRole('admin'), getInvoices);
+router.get('/invoices',                                requireRole('admin', 'student', 'parent'), requireOwnStudent(req => req.query.student_id), getInvoices);
 router.post('/invoices',                               requireRole('admin'), createInvoiceValidator, createInvoice);
 router.get('/invoices/:id',                            requireRole('admin'), getInvoice);
 router.put('/invoices/:id',                            requireRole('admin'),            updateInvoice);
@@ -89,7 +90,7 @@ router.get('/reports/monthly-summary',    requireRole('admin'), getMonthlySummar
 router.get('/reports/outstanding',        requireRole('admin'), getOutstandingBalances);
 router.get('/reports/by-class',           requireRole('admin'), getByClassReport);
 router.get('/reports/daily',              requireRole('admin'), getDailyReport);
-router.get('/reports/student/:id',        requireRole('admin'), getStudentFeeHistory);
+router.get('/reports/student/:id',        requireRole('admin', 'student', 'parent'), requireOwnStudent(req => req.params.id), getStudentFeeHistory);
 router.get('/reports/class-collection',   requireRole('admin'), getClassFeeCollection);
 router.get('/export',                  requireRole('admin'),            exportFeesExcel);
 

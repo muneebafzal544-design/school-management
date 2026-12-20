@@ -375,8 +375,7 @@ const gradeShortAnswers = async (req, res) => {
       `UPDATE quiz_attempts SET
          scored_marks = $1,
          is_graded    = TRUE,
-         status       = 'graded',
-         updated_at   = NOW()
+         status       = 'graded'
        WHERE id=$2`,
       [scoreRows[0].total, attempt_id],
     );

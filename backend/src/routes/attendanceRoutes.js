@@ -18,6 +18,7 @@ const {
   qrScanAttendance,
 } = require('../controllers/attendanceController');
 const { requireRole }     = require('../middleware/authMiddleware');
+const { requireOwnStudent } = require('../middleware/ownership');
 const { auditMiddleware } = require('../middleware/auditLog');
 
 router.use(auditMiddleware('attendance'));
@@ -50,6 +51,6 @@ router.get('/daily-summary', requireRole('admin', 'teacher'), getDailySummary);
 router.get('/export',        requireRole('admin'),            exportAttendanceExcel);
 
 // Per-student history
-router.get('/student/:id/history', requireRole('admin', 'teacher'), getStudentHistory);
+router.get('/student/:id/history', requireRole('admin', 'teacher', 'student', 'parent'), requireOwnStudent(req => req.params.id), getStudentHistory);
 
 module.exports = router;

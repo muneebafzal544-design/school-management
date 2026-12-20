@@ -1,4 +1,5 @@
 const pool = require('../db');
+const { isPortalUser, ownClassFilter } = require('../middleware/ownership');
 const { serverErr } = require('../utils/serverErr');
 
 const err400 = (res, msg) => res.status(400).json({ success: false, message: msg });
@@ -28,6 +29,11 @@ const getAll = async (req, res) => {
     const conds = []; const vals = [];
     const push  = (v) => { vals.push(v); return `$${vals.length}`; };
 
+    if (isPortalUser(req.user)) {
+      const own = ownClassFilter(req.user, 'oc.class_id', vals.length + 1);
+      push(own.value);
+      conds.push(own.sql);
+    }
     if (teacher_id) conds.push(`oc.teacher_id = ${push(Number(teacher_id))}`);
     if (class_id)   conds.push(`oc.class_id   = ${push(Number(class_id))}`);
     if (status)     conds.push(`oc.status      = ${push(status)}`);
@@ -47,23 +53,15 @@ const getAll = async (req, res) => {
 // For student/parent: classes for their enrolled class
 const getMy = async (req, res) => {
   try {
-    const studentId = req.user?.entity_id;
-    if (!studentId) return err400(res, 'Student entity not found in token');
-
-    const { rows: stuRows } = await pool.query(
-      'SELECT class_id FROM students WHERE id = $1 AND deleted_at IS NULL',
-      [studentId]
-    );
-    if (!stuRows[0]) return err400(res, 'Student not found');
-
+    const own = ownClassFilter(req.user, 'oc.class_id', 1);
     const { rows } = await pool.query(
       `${BASE_SELECT}
-       WHERE oc.class_id = $1
+       WHERE ${own.sql}
          AND oc.status IN ('scheduled','live')
          AND oc.scheduled_at > NOW() - INTERVAL '2 hours'
        ORDER BY oc.scheduled_at ASC
        LIMIT 30`,
-      [stuRows[0].class_id]
+      [own.value]
     );
     res.json({ success: true, data: rows });
   } catch (e) { serverErr(res, e); }
@@ -72,9 +70,14 @@ const getMy = async (req, res) => {
 // ── GET /online-classes/:id ───────────────────────────────────
 const getOne = async (req, res) => {
   try {
-    const { rows } = await pool.query(
-      `${BASE_SELECT} WHERE oc.id = $1`, [req.params.id]
-    );
+    const vals = [req.params.id];
+    let where = 'WHERE oc.id = $1';
+    if (isPortalUser(req.user)) {
+      const own = ownClassFilter(req.user, 'oc.class_id', 2);
+      vals.push(own.value);
+      where += ` AND ${own.sql}`;
+    }
+    const { rows } = await pool.query(`${BASE_SELECT} ${where}`, vals);
     if (!rows[0]) return err404(res);
     res.json({ success: true, data: rows[0] });
   } catch (e) { serverErr(res, e); }

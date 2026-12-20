@@ -445,7 +445,7 @@ const sendEmail = async (req, res) => {
 
     // Collect student parent emails
     if (['all', 'students', 'parents', 'class'].includes(audience)) {
-      let q = `SELECT parent_email FROM students WHERE is_active = TRUE AND parent_email IS NOT NULL AND parent_email <> ''`;
+      let q = `SELECT father_email AS parent_email FROM students WHERE status = 'active' AND deleted_at IS NULL AND father_email IS NOT NULL AND father_email <> ''`;
       const params = [];
       if (audience === 'class' && ann.class_id) {
         q += ` AND class_id = $1`;
@@ -458,7 +458,7 @@ const sendEmail = async (req, res) => {
     // Collect teacher emails
     if (['all', 'teachers'].includes(audience)) {
       const { rows } = await pool.query(
-        `SELECT email FROM teachers WHERE is_active = TRUE AND email IS NOT NULL AND email <> ''`
+        `SELECT email FROM teachers WHERE status = 'active' AND deleted_at IS NULL AND email IS NOT NULL AND email <> ''`
       );
       rows.forEach(r => emails.add(r.email.trim().toLowerCase()));
     }

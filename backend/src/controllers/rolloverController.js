@@ -171,15 +171,11 @@ const activateNewYear = async (req, res) => {
       );
     }
 
-    // Update settings if active_academic_year column exists
-    try {
-      await client.query(
-        `UPDATE settings SET active_academic_year=$1`,
-        [new_year_label],
-      );
-    } catch (_e) {
-      // Column may not exist — skip silently
-    }
+    await client.query(
+      `INSERT INTO settings (key, value) VALUES ('active_academic_year', $1)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+      [new_year_label],
+    );
 
     await client.query('COMMIT');
     res.json({ success: true, message: `Academic year ${new_year_label} activated` });

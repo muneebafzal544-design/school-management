@@ -1,4 +1,5 @@
 const pool = require('../db');
+const { isPortalUser } = require('../middleware/ownership');
 const { serverErr } = require('../utils/serverErr');
 const { logLifecycleBatch } = require('../services/lifecycleService');
 
@@ -741,6 +742,8 @@ const getClassReportCards = async (req, res) => {
 const getStudentPerformance = async (req, res) => {
   try {
     const { studentId } = req.params;
+    // Students and parents see results only once the school has published them
+    const publishedOnly = isPortalUser(req.user);
 
     // Student info
     const { rows: studentRows } = await pool.query(
@@ -779,8 +782,9 @@ const getStudentPerformance = async (req, res) => {
        JOIN exams   e ON e.id = rs.exam_id
        JOIN classes c ON c.id = rs.class_id
        WHERE rs.student_id = $1
+         AND ($2::boolean = FALSE OR e.results_published_at IS NOT NULL)
        ORDER BY e.start_date ASC`,
-      [studentId]
+      [studentId, publishedOnly]
     );
 
     // Subject-wise marks across all exams (for trend graph)
@@ -803,8 +807,9 @@ const getStudentPerformance = async (req, res) => {
                              AND es.subject_id = sm.subject_id
        JOIN exams         e  ON e.id  = sm.exam_id
        WHERE sm.student_id = $1
+         AND ($2::boolean = FALSE OR e.results_published_at IS NOT NULL)
        ORDER BY s.name, e.start_date ASC`,
-      [studentId]
+      [studentId, publishedOnly]
     );
 
     // Group marks by subject name

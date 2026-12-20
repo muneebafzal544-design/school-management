@@ -27,7 +27,7 @@ async function getBranch(req, res) {
 
   // Recent stats
   const { rows: recentStudents } = await db.query(
-    `SELECT id, name, roll_number FROM students WHERE branch_id = $1 AND status = 'active' LIMIT 5`,
+    `SELECT id, full_name AS name, roll_number FROM students WHERE branch_id = $1 AND status = 'active' LIMIT 5`,
     [req.params.id]
   );
   res.json({ success: true, data: { ...row, recent_students: recentStudents } });

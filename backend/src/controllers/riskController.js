@@ -50,7 +50,7 @@ async function getRiskSummary(req, res) {
 
 // ── GET /api/risk/interventions/:studentId ────────────────────────────────────
 async function getInterventions(req, res) {
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     `SELECT ri.*, u.name AS created_by_name
      FROM risk_interventions ri
      LEFT JOIN users u ON u.id = ri.created_by
@@ -67,7 +67,7 @@ async function addIntervention(req, res) {
   if (!student_id || !notes?.trim()) {
     return res.status(400).json({ success: false, message: 'student_id and notes are required' });
   }
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     `INSERT INTO risk_interventions
        (student_id, contact_date, method, contacted_by, notes, outcome, follow_up, created_by)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
@@ -88,7 +88,7 @@ async function addIntervention(req, res) {
 
 // ── DELETE /api/risk/interventions/:id ────────────────────────────────────────
 async function deleteIntervention(req, res) {
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     'DELETE FROM risk_interventions WHERE id=$1 RETURNING id', [req.params.id]
   );
   if (!rows[0]) return res.status(404).json({ success: false, message: 'Not found' });

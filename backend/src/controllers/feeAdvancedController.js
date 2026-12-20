@@ -513,12 +513,8 @@ const getForecast = async (req, res) => {
     // Average collection rate from past 6 months
     const { rows: rateRow } = await pool.query(
       `SELECT
-         AVG(
-           CASE WHEN SUM(fi.total_amount + fi.fine_amount - fi.discount_amount) > 0
-                THEN SUM(fi.paid_amount)::float / SUM(fi.total_amount + fi.fine_amount - fi.discount_amount)
-                ELSE NULL
-           END
-         ) AS avg_rate
+         SUM(fi.paid_amount)::float
+           / NULLIF(SUM(fi.total_amount + fi.fine_amount - fi.discount_amount), 0) AS avg_rate
        FROM fee_invoices fi
        WHERE fi.invoice_type = 'monthly'
          AND fi.status != 'cancelled'
@@ -582,7 +578,7 @@ const getDefaulterHeatmap = async (req, res) => {
          COALESCE(SUM(fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount)
                   FILTER (WHERE fi.status IN ('unpaid','partial','overdue')), 0)        AS outstanding_amount,
          ROUND(
-           COUNT(fi.id) FILTER (WHERE fi.status IN ('unpaid','partial','overdue'))::float * 100
+           COUNT(fi.id) FILTER (WHERE fi.status IN ('unpaid','partial','overdue'))::numeric * 100
            / NULLIF(COUNT(fi.id), 0), 1
          ) AS defaulter_pct
        FROM classes c
@@ -802,7 +798,7 @@ const getDefaultersList = async (req, res) => {
     const { rows } = await pool.query(
       `SELECT
          s.id AS student_id,
-         s.full_name, s.roll_number, s.parent_phone,
+         s.full_name, s.roll_number, COALESCE(s.father_phone, s.guardian_phone) AS parent_phone,
          c.name AS class_name, c.grade, c.section,
          COUNT(fi.id)::INT                                                                AS invoice_count,
          COALESCE(SUM(fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount), 0) AS total_owed,
@@ -817,7 +813,7 @@ const getDefaultersList = async (req, res) => {
        LEFT JOIN classes c ON c.id = s.class_id
        WHERE s.deleted_at IS NULL
          ${filters}
-       GROUP BY s.id, s.full_name, s.roll_number, s.parent_phone, c.name, c.grade, c.section
+       GROUP BY s.id, s.full_name, s.roll_number, s.father_phone, s.guardian_phone, c.name, c.grade, c.section
        HAVING COALESCE(SUM(fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount), 0) > 0
          ${days_overdue ? `AND (CURRENT_DATE - MIN(fi.due_date)) >= ${parseInt(days_overdue)}` : ''}
        ORDER BY total_owed DESC, days_overdue DESC NULLS LAST`,

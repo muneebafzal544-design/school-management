@@ -353,7 +353,7 @@ function setupSocketIO(io) {
 
         // Get student info for notification
         const { rows: [student] } = await db.query(
-          `SELECT name, parent_user_id FROM students WHERE id = $1`, [studentId]
+          `SELECT full_name AS name, parent_user_id FROM students WHERE id = $1`, [studentId]
         );
 
         const payload = { busId, studentId, studentName: student?.name, ts: Date.now() };
@@ -386,7 +386,7 @@ function setupSocketIO(io) {
         );
 
         const { rows: [student] } = await db.query(
-          `SELECT name, parent_user_id FROM students WHERE id = $1`, [studentId]
+          `SELECT full_name AS name, parent_user_id FROM students WHERE id = $1`, [studentId]
         );
 
         if (student?.parent_user_id) {

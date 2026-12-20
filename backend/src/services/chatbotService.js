@@ -214,9 +214,10 @@ async function queryHomework(user) {
   if (!classId) return [];
 
   const { rows } = await db.query(
-    `SELECT h.title, h.subject_name, h.due_date, h.description,
+    `SELECT h.title, sub.name AS subject_name, h.due_date, h.description,
             t.full_name AS teacher_name
      FROM homework h
+     LEFT JOIN subjects sub ON sub.id = h.subject_id
      LEFT JOIN teachers t ON t.id = h.teacher_id
      WHERE h.class_id = $1 AND h.due_date >= CURRENT_DATE
        AND h.status NOT IN ('cancelled')
@@ -235,13 +236,13 @@ async function queryExams(user) {
   if (!classId) return [];
 
   const { rows } = await db.query(
-    `SELECT e.name AS exam_name, es.date, es.start_time,
+    `SELECT e.exam_name, es.exam_date AS date, es.start_time,
             s.name AS subject_name, es.total_marks, es.passing_marks
      FROM exams e
      JOIN exam_subjects es ON es.exam_id = e.id AND es.class_id = $1
      JOIN subjects s ON s.id = es.subject_id
-     WHERE e.status NOT IN ('cancelled') AND es.date >= CURRENT_DATE
-     ORDER BY es.date, es.start_time LIMIT 5`,
+     WHERE e.status NOT IN ('cancelled') AND es.exam_date >= CURRENT_DATE
+     ORDER BY es.exam_date, es.start_time LIMIT 5`,
     [classId]
   );
 
@@ -299,7 +300,7 @@ async function queryAnnouncements(user) {
   const audienceValue = ROLE_TO_AUDIENCE[user.role] || 'all';
 
   const { rows } = await db.query(
-    `SELECT title, content, created_at
+    `SELECT title, message AS content, created_at
      FROM announcements
      WHERE (target_audience = 'all' OR target_audience = $1)
        AND is_active = TRUE

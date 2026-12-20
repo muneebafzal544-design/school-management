@@ -720,8 +720,12 @@ const generatePdf = async (req, res) => {
 
   // Fetch school settings for letterhead
   const { rows: [school] } = await db.query(
-    `SELECT school_name, address, phone, email, logo_url
-     FROM school_settings LIMIT 1`
+    `SELECT MAX(value) FILTER (WHERE key='school_name')    AS school_name,
+            MAX(value) FILTER (WHERE key='school_address') AS address,
+            MAX(value) FILTER (WHERE key='school_phone')   AS phone,
+            MAX(value) FILTER (WHERE key='school_email')   AS email,
+            MAX(value) FILTER (WHERE key='school_logo')    AS logo_url
+     FROM settings`
   ).catch(() => ({ rows: [{}] }));
 
   res.setHeader('Content-Type', 'application/pdf');

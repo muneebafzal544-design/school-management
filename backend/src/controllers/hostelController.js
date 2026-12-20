@@ -226,7 +226,7 @@ async function getSummary(req, res) {
 // GET /api/hostel/fee-heads  — list fee heads for linking
 async function getHostelFeeHeads(req, res) {
   const { rows } = await db.query(
-    `SELECT id, name, amount FROM fee_heads ORDER BY name`
+    `SELECT id, name, category FROM fee_heads WHERE is_active ORDER BY sort_order, name`
   );
   res.json({ success: true, data: rows });
 }

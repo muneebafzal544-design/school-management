@@ -8,13 +8,38 @@ const AppError = require('../utils/AppError');
 const forbidden = () => new AppError('You can only access your own records.', 403, 'FORBIDDEN');
 const sameId    = (a, b) => a != null && b != null && String(a) === String(b);
 
-/** Students may only act on their own student id. Other roles are left to requireRole(). */
+/**
+ * Students may only act on their own student id, parents only on their children's.
+ * Other roles are left to requireRole().
+ */
 function requireOwnStudent(getStudentId) {
   return (req, _res, next) => {
-    if (req.user?.role === 'student' && !sameId(getStudentId(req), req.user.entity_id)) {
-      return next(forbidden());
+    const role = req.user?.role;
+    if (role === 'student') {
+      return next(sameId(getStudentId(req), req.user.entity_id) ? undefined : forbidden());
     }
-    next();
+    if (role !== 'parent') return next();
+
+    const studentId = String(getStudentId(req) ?? '');
+    if (!/^\d+$/.test(studentId)) return next(forbidden());
+    return db.query(
+      'SELECT 1 FROM students WHERE id = $1 AND parent_user_id = $2 AND deleted_at IS NULL',
+      [studentId, req.user.id]
+    ).then(({ rows }) => next(rows.length ? undefined : forbidden()), next);
+  };
+}
+
+const isPortalUser = (user) => user?.role === 'student' || user?.role === 'parent';
+
+/**
+ * SQL condition limiting a class_id column to the portal user's own class
+ * (a parent: their children's classes). `param` is the placeholder number.
+ */
+function ownClassFilter(user, column, param) {
+  const byParent = user.role === 'parent';
+  return {
+    sql: `${column} IN (SELECT class_id FROM students WHERE ${byParent ? 'parent_user_id' : 'id'} = $${param} AND deleted_at IS NULL)`,
+    value: byParent ? user.id : user.entity_id,
   };
 }
 
@@ -70,4 +95,4 @@ function requireBusAccess(getBusId) {
   };
 }
 
-module.exports = { requireOwnStudent, requireOwnAttempt, requireOwnTopic, requireBusAccess };
+module.exports = { isPortalUser, ownClassFilter, requireOwnStudent, requireOwnAttempt, requireOwnTopic, requireBusAccess };

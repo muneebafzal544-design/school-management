@@ -11,6 +11,7 @@ import {
   getPlans, getPlan, generatePlan, deletePlan,
 } from '../api/examSeating';
 import { getExams } from '../api/exams';
+import { escapeHtml as esc } from '../utils/escapeHtml';
 
 const STRATEGIES = [
   { value: 'roll_alternating',  label: 'Roll Number Order' },
@@ -122,17 +123,17 @@ export default function ExamSeatingPage() {
         <th style="background:#e0e0e0;font-size:12px;padding:4px 6px;">${ALPHA[ri] || ri + 1}</th>
         ${row.map((seat, ci) => `
           <td style="border:1px solid #ccc;padding:4px 6px;text-align:center;min-width:80px;font-size:10px;vertical-align:top;background:${seat ? '#f0f4ff' : '#fafafa'}">
-            ${seat ? `<b style="color:#2563eb">${seat.seat_label}</b><br/>${seat.student_name || ''}<br/><span style="color:#888">${seat.roll_number || ''}</span><br/><span style="color:#aaa;font-size:9px">${seat.class_name || ''}</span>` : '<span style="color:#ccc">Empty</span>'}
+            ${seat ? `<b style="color:#2563eb">${esc(seat.seat_label)}</b><br/>${esc(seat.student_name)}<br/><span style="color:#888">${esc(seat.roll_number)}</span><br/><span style="color:#aaa;font-size:9px">${esc(seat.class_name)}</span>` : '<span style="color:#ccc">Empty</span>'}
           </td>`).join('')}
       </tr>`).join('');
 
     const colHeaders = Array.from({ length: grid[0]?.length || 0 }, (_, i) => `<th style="background:#e0e0e0;font-size:12px;padding:4px 6px;">${i + 1}</th>`).join('');
 
-    const html = `<!DOCTYPE html><html><head><title>Seating - ${plan.exam_title}</title>
+    const html = `<!DOCTYPE html><html><head><title>Seating - ${esc(plan.exam_title)}</title>
       <style>body{font-family:Arial,sans-serif;margin:16px}h1{font-size:16px;margin:0 0 4px}p{font-size:12px;color:#555;margin:0 0 12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px}@media print{body{margin:8px}}</style>
       </head><body>
-      <h1>Seating Plan: ${plan.exam_title || ''}</h1>
-      <p>Hall: ${plan.hall_name || ''} &nbsp;|&nbsp; Students: ${plan.seats.length} &nbsp;|&nbsp; Strategy: ${plan.strategy?.replace(/_/g,' ') || ''}</p>
+      <h1>Seating Plan: ${esc(plan.exam_title)}</h1>
+      <p>Hall: ${esc(plan.hall_name)} &nbsp;|&nbsp; Students: ${plan.seats.length} &nbsp;|&nbsp; Strategy: ${esc(plan.strategy?.replace(/_/g,' '))}</p>
       <div style="text-align:center;background:#1e1e2e;color:#fff;padding:6px;border-radius:4px;margin-bottom:10px;font-weight:bold;font-size:12px;">FRONT / BOARD</div>
       <table><thead><tr><th></th>${colHeaders}</tr></thead><tbody>${rows}</tbody></table>
       <script>window.onload=()=>{window.print();}</script></body></html>`;

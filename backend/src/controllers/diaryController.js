@@ -219,6 +219,9 @@ const submitDiary = async (req, res) => {
 const getClassDiary = async (req, res) => {
   try {
     const { classId, date } = req.params;
+    if (!/^\d+$/.test(classId) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return res.status(400).json({ success: false, message: 'Invalid class or date' });
+    }
 
     const [entriesRes, publishRes, classRes] = await Promise.all([
       pool.query(

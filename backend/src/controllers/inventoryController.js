@@ -136,14 +136,14 @@ const importInventory = async (req, res, next) => {
     try {
       await pool.query(
         `INSERT INTO inventory_items
-           (name, category, quantity, unit, unit_price, condition, supplier, location, purchase_date, notes)
+           (name, category, quantity, unit, purchase_price, condition, supplier, location, purchase_date, notes)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
         [
           data.name.trim(),
           data.category || 'other',
           parseInt(data.quantity, 10) || 0,
           data.unit || 'pcs',
-          parseFloat(data.unit_price) || null,
+          parseFloat(data.purchase_price || data.unit_price) || null,
           data.condition || 'good',
           data.supplier || null,
           data.location || null,
@@ -168,7 +168,7 @@ const exportInventory = async (req, res, next) => {
   try {
     const { format = 'csv' } = req.query;
     const { rows } = await pool.query(
-      `SELECT name, category, quantity, unit, unit_price, purchase_price,
+      `SELECT name, category, quantity, unit, purchase_price AS unit_price,
               condition, supplier, location, purchase_date, notes
        FROM inventory_items ORDER BY category, name`
     );
@@ -197,7 +197,7 @@ const exportInventory = async (req, res, next) => {
     const q   = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const hdr = ['Name','Category','Qty','Unit','Unit Price','Condition','Supplier','Location','Purchase Date','Notes'];
     const csv = [hdr, ...rows.map(r => [
-      r.name, r.category, r.quantity, r.unit, r.unit_price ?? r.purchase_price,
+      r.name, r.category, r.quantity, r.unit, r.unit_price,
       r.condition, r.supplier, r.location, r.purchase_date?.toString().slice(0,10), r.notes,
     ].map(q))].map(row => row.join(',')).join('\n');
 

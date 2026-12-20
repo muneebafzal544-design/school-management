@@ -14,22 +14,23 @@ async function logAudit(req, action, meta = {}) {
     const u = req.user || {};
     await db.query(
       `INSERT INTO audit_logs
-         (user_id, username, role, action, entity, entity_id,
-          method, path, ip, user_agent, payload, meta, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NOW())`,
+         (user_id, username, action, resource, resource_id, details, ip_address, user_agent)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
       [
         u.id       || null,
         u.username || null,
-        u.role     || null,
         action,
-        meta.entity    || null,
-        meta.entity_id ? String(meta.entity_id) : null,
-        req.method,
-        req.originalUrl,
-        req.ip,
-        req.headers?.['user-agent'] || null,
-        JSON.stringify(sanitise(req.body || {})),
-        JSON.stringify(meta),
+        meta.entity || null,
+        parseInt(meta.entity_id, 10) || null,
+        JSON.stringify({
+          role:   u.role || null,
+          method: req.method,
+          path:   req.originalUrl,
+          body:   sanitise(req.body || {}),
+          ...meta,
+        }),
+        req.ip || null,
+        req.headers?.['user-agent']?.slice(0, 250) || null,
       ]
     );
   } catch (err) {

@@ -382,7 +382,7 @@ async function runComplaintEscalation() {
   // Find complaints past SLA that are still open or in_review
   const { rows: overdue } = await pool.query(
     `SELECT c.id, c.subject, c.category, c.priority,
-            COALESCE(u.full_name, 'Anonymous') AS submitted_by_name
+            COALESCE(u.name, 'Anonymous') AS submitted_by_name
        FROM complaints c
        LEFT JOIN users u ON u.id = c.submitted_by
       WHERE c.status IN ('open', 'in_review')

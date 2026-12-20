@@ -782,15 +782,14 @@ const getTeacherQuickList = async (req, res) => {
       `SELECT DISTINCT ON (te.class_id)
          te.class_id,
          c.name AS class_name, c.grade, c.section,
-         te.subject_id, sub.name AS subject_name,
+         te.subject AS subject_name,
          p.period_no, p.start_time, p.end_time
        FROM timetable_entries te
        JOIN  classes  c   ON c.id   = te.class_id
-       LEFT JOIN subjects sub ON sub.id  = te.subject_id
        LEFT JOIN periods  p   ON p.id   = te.period_id
        WHERE te.teacher_id = $1 AND te.day_of_week = $2
        ORDER BY te.class_id, p.period_no ASC NULLS LAST`,
-      [teacher_id, dayName]
+      [teacher_id, new Date(`${targetDate}T12:00:00`).getDay()]
     );
 
     if (entries.length === 0) {
@@ -806,8 +805,9 @@ const getTeacherQuickList = async (req, res) => {
           [entry.class_id]
         ),
         pool.query(
-          `SELECT student_id, status, remarks
-           FROM attendance WHERE class_id = $1 AND date = $2 AND period_id IS NULL`,
+          `SELECT entity_id AS student_id, status, remarks
+           FROM attendance
+           WHERE entity_type = 'student' AND class_id = $1 AND date = $2 AND period_id IS NULL`,
           [entry.class_id, targetDate]
         ),
         // late_arrivals may not be populated — fail silently

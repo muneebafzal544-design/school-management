@@ -186,9 +186,11 @@ const getTeacherMetrics = async (req, res) => {
           COUNT(*) FILTER (WHERE sy.is_completed = TRUE)::numeric
           / NULLIF(COUNT(*), 0) * 100, 1
         ) AS completion_pct
-      FROM syllabus sy
+      FROM syllabus_topics sy
       JOIN subjects sub ON sub.id = sy.subject_id
-      WHERE sy.teacher_id = $1
+      WHERE EXISTS (SELECT 1 FROM class_subjects cs
+                     WHERE cs.class_id = sy.class_id AND cs.subject_id = sy.subject_id
+                       AND cs.teacher_id = $1 AND cs.is_active)
       GROUP BY sub.id, sub.name, sub.code
       ORDER BY completion_pct DESC
     `, [teacherId]);
@@ -521,7 +523,10 @@ const getAnnualReport = async (req, res) => {
       ORDER BY month_num
     `, [start, end]);
 
-    const settings = await pool.query(`SELECT school_name, school_address, school_phone FROM settings LIMIT 1`).catch(() => ({ rows: [{}] }));
+    const settings = await pool.query(`SELECT MAX(value) FILTER (WHERE key='school_name')    AS school_name,
+              MAX(value) FILTER (WHERE key='school_address') AS school_address,
+              MAX(value) FILTER (WHERE key='school_phone')   AS school_phone
+         FROM settings`).catch(() => ({ rows: [{}] }));
 
     res.json({
       success: true,

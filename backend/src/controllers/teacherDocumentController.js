@@ -117,6 +117,9 @@ const deleteTemplate = async (req, res) => {
 //  Body: { template_id, overrides: { from_date, to_date, issue_date, principal_name } }
 //  Returns: rendered HTML ready for print/PDF
 // ─────────────────────────────────────────────────────────────────────────────
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => HTML_ESCAPES[c]);
+
 const generateDocument = async (req, res) => {
   try {
     const teacherId   = req.params.id;
@@ -185,14 +188,18 @@ const generateDocument = async (req, res) => {
       ),
     };
 
-    const rendered = applyTokens(template.body, tokens);
+    // Template markup is admin-authored; the values dropped into it are not markup.
+    const safe = Object.fromEntries(
+      Object.entries(tokens).map(([k, v]) => [k, escapeHtml(v)])
+    );
+    const rendered = applyTokens(template.body, safe);
 
     // Build print-page wrapper (letterhead outer shell)
     const pageHtml = buildPrintPage({
-      schoolName: tokens.school_name,
-      schoolAddress: tokens.school_address,
-      schoolPhone: tokens.school_phone,
-      docTitle: applyTokens(template.subject_line || template.title, tokens),
+      schoolName: safe.school_name,
+      schoolAddress: safe.school_address,
+      schoolPhone: safe.school_phone,
+      docTitle: applyTokens(template.subject_line || template.title, safe),
       body: rendered,
     });
 
