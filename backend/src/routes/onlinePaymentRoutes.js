@@ -14,7 +14,7 @@ router.post('/easypaisa/callback', easypaisaCallback);
 router.get('/status/:txnRef', verifyToken, platformGuard, requireRole('admin', 'teacher'), getStatus);
 
 // Admin / teacher protected
-router.post('/',  verifyToken, platformGuard, requireRole('admin', 'teacher'), initiate);
+router.post(['/', '/initiate'],  verifyToken, platformGuard, requireRole('admin', 'teacher'), initiate);
 router.get('/',   verifyToken, platformGuard, requireRole('admin'), list);
 
 module.exports = router;

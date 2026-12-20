@@ -20,7 +20,7 @@ function jcBaseUrl() {
 // JazzCash HMAC-SHA256: sort pp_ params alpha, concat values with &, prepend salt
 function jcSecureHash(params) {
   const sorted = Object.keys(params)
-    .filter(k => k.startsWith('pp_') && params[k] !== '')
+    .filter(k => k.startsWith('pp_') && k !== 'pp_SecureHash' && params[k] !== '')
     .sort()
     .map(k => params[k]);
   const str = JC.integritySalt + '&' + sorted.join('&');
@@ -31,13 +31,24 @@ function jcDateTime(date = new Date()) {
   return date.toISOString().replace(/[-T:.Z]/g, '').slice(0, 14);
 }
 
-function jcTxnRef() {
-  return 'T' + jcDateTime() + Math.random().toString(36).slice(2, 6).toUpperCase();
+// Gateway callbacks carry no login, so the reference we generate names the school.
+// The reference is part of the signed callback. JazzCash allows 20 characters.
+const schoolTag = (schoolId) => Number(schoolId || 0).toString(36).toUpperCase().padStart(3, '0');
+const randomChars = (n) => crypto.randomBytes(4).toString('hex').slice(0, n).toUpperCase();
+
+const jcTxnRef = (schoolId) => `S${jcDateTime().slice(2)}${schoolTag(schoolId)}${randomChars(4)}`;
+const epOrderRef = (schoolId) =>
+  `ES${Date.now().toString(36).toUpperCase().padStart(8, '0')}${schoolTag(schoolId)}${randomChars(3)}`;
+
+/** School id held in a reference; 0 for the single-school (public) setup and old references. */
+function schoolIdFromRef(txnRef) {
+  const m = /^(?:S\d{12}([0-9A-Z]{3})[0-9A-F]{4}|ES[0-9A-Z]{8}([0-9A-Z]{3})[0-9A-F]{3})$/.exec(String(txnRef || ''));
+  return m ? parseInt(m[1] || m[2], 36) : 0;
 }
 
 // Initiate JazzCash MWALLET (mobile wallet) payment
-async function initiateJazzCash({ invoiceNo, amountPKR, phone, description }) {
-  const txnRef   = jcTxnRef();
+async function initiateJazzCash({ schoolId, invoiceNo, amountPKR, phone, description }) {
+  const txnRef   = jcTxnRef(schoolId);
   const now      = new Date();
   const expiry   = new Date(now.getTime() + 60 * 60 * 1000); // +1 hour
 
@@ -96,10 +107,6 @@ function epBaseUrl() {
     : 'https://easypaisa.com.pk/tpg';
 }
 
-function epOrderRef() {
-  return 'EP' + Date.now() + Math.random().toString(36).slice(2, 5).toUpperCase();
-}
-
 // EasyPaisa HMAC-SHA256: sort params alpha, join key=value with &, then HMAC
 function epHash(params) {
   const str = Object.keys(params).sort()
@@ -109,8 +116,8 @@ function epHash(params) {
 }
 
 // Initiate EasyPaisa Mobile Account payment
-async function initiateEasyPaisa({ invoiceNo, amountPKR, phone, description }) {
-  const orderRef = epOrderRef();
+async function initiateEasyPaisa({ schoolId, invoiceNo, amountPKR, phone, description }) {
+  const orderRef = epOrderRef(schoolId);
   const msisdn   = phone.replace(/^0/, '92').replace(/[^0-9]/g, '');
 
   const params = {
@@ -157,4 +164,5 @@ module.exports = {
   initiateEasyPaisa,
   verifyEasyPaisaCallback,
   isSuccess,
+  schoolIdFromRef,
 };

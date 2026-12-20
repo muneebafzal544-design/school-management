@@ -7,6 +7,7 @@ const {
   initiateJazzCash, verifyJazzCashCallback,
   initiateEasyPaisa, verifyEasyPaisaCallback,
   isSuccess,
+  schoolIdFromRef,
 } = require('../services/onlinePaymentService');
 
 // ── POST /api/online-payments/initiate ────────────────────────────────────────
@@ -46,11 +47,21 @@ const initiate = async (req, res, next) => {
       [invoice_id]
     );
 
+    const schema = pool.schemaStore.getStore();
+    let schoolId = 0;
+    if (schema) {
+      const { rows: [school] } = await pool.raw.query(
+        `SELECT id FROM public.schools WHERE 'school_' || slug = $1`, [schema]
+      );
+      if (!school) return next(new AppError('School not found.', 404));
+      schoolId = school.id;
+    }
+
     let result;
     if (gateway === 'jazzcash') {
-      result = await initiateJazzCash({ invoiceNo: inv.invoice_no, amountPKR, phone, description });
+      result = await initiateJazzCash({ schoolId, invoiceNo: inv.invoice_no, amountPKR, phone, description });
     } else {
-      result = await initiateEasyPaisa({ invoiceNo: inv.invoice_no, amountPKR, phone, description });
+      result = await initiateEasyPaisa({ schoolId, invoiceNo: inv.invoice_no, amountPKR, phone, description });
     }
 
     // Save to DB
@@ -83,6 +94,56 @@ const initiate = async (req, res, next) => {
   } catch (err) { serverErr(res, err); }
 };
 
+// ── Gateway callbacks ─────────────────────────────────────────────────────────
+// Runs `work` inside the schema of the school named by the reference.
+async function inSchoolOfRef(txnRef, work) {
+  const schoolId = schoolIdFromRef(txnRef);
+  if (!schoolId) return pool.schemaStore.run(null, work);
+  const { rows: [school] } = await pool.raw.query(
+    'SELECT slug FROM public.schools WHERE id = $1', [schoolId]
+  );
+  if (!school) return { code: 404, message: 'Transaction not found' };
+  return pool.schemaStore.run(`school_${school.slug}`, work);
+}
+
+/**
+ * Records the outcome of a signed callback. The status change and the fee payment
+ * are one transaction, and the row lock makes a repeated callback a no-op.
+ */
+async function settle({ gateway, txnRef, success, gatewayTxnId, responseCode, responseDesc, amount, params }) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows: [op] } = await client.query(
+      'SELECT * FROM online_payments WHERE txn_ref=$1 AND gateway=$2 FOR UPDATE', [txnRef, gateway]
+    );
+    let result = { code: 200 };
+    if (!op) {
+      result = { code: 404, message: 'Transaction not found' };
+    } else if (success && amount != null && Math.abs(amount - parseFloat(op.amount)) > 0.01) {
+      result = { code: 400, message: 'Amount does not match' };
+    } else if (op.status !== 'completed') {
+      await client.query(
+        `UPDATE online_payments
+         SET status=$1, gateway_txn_id=$2, response_code=$3, response_desc=$4,
+             raw_response=$5, completed_at=NOW()
+         WHERE id=$6`,
+        [success ? 'completed' : 'failed', gatewayTxnId, responseCode, responseDesc,
+         JSON.stringify(params), op.id]
+      );
+      if (success) await _recordPaymentFromGateway(client, op, gateway, gatewayTxnId);
+    }
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally { client.release(); }
+}
+
+const reply = (res, { code, message }) =>
+  res.status(code).json(code === 200 ? { success: true } : { success: false, message });
+
 // ── POST /api/online-payments/jazzcash/callback ───────────────────────────────
 // JazzCash posts back to this URL after payment
 const jazzcashCallback = async (req, res) => {
@@ -94,27 +155,16 @@ const jazzcashCallback = async (req, res) => {
     }
 
     const txnRef = params.pp_TxnRefNo;
-    const { rows } = await pool.query(
-      'SELECT * FROM online_payments WHERE txn_ref=$1', [txnRef]
-    );
-    const op = rows[0];
-    if (!op) return res.status(404).json({ success: false, message: 'Transaction not found' });
-
-    const success = isSuccess('jazzcash', params.pp_ResponseCode);
-    const newStatus = success ? 'completed' : 'failed';
-
-    await pool.query(
-      `UPDATE online_payments
-       SET status=$1, gateway_txn_id=$2, response_code=$3, response_desc=$4,
-           raw_response=$5, completed_at=NOW()
-       WHERE txn_ref=$6`,
-      [newStatus, params.pp_TxnRefNo, params.pp_ResponseCode, params.pp_ResponseMessage,
-       JSON.stringify(params), txnRef]
-    );
-
-    if (success) await _recordPaymentFromGateway(op, 'jazzcash', params.pp_TxnRefNo);
-
-    res.json({ success: true });
+    reply(res, await inSchoolOfRef(txnRef, () => settle({
+      gateway: 'jazzcash',
+      txnRef,
+      success: isSuccess('jazzcash', params.pp_ResponseCode),
+      gatewayTxnId: params.pp_RetreivalReferenceNo || txnRef,
+      responseCode: params.pp_ResponseCode,
+      responseDesc: params.pp_ResponseMessage,
+      amount: params.pp_Amount ? Number(params.pp_Amount) / 100 : null,
+      params,
+    })));
   } catch (err) { serverErr(res, err); }
 };
 
@@ -128,27 +178,16 @@ const easypaisaCallback = async (req, res) => {
     }
 
     const txnRef = params.orderRefNum;
-    const { rows } = await pool.query(
-      'SELECT * FROM online_payments WHERE txn_ref=$1', [txnRef]
-    );
-    const op = rows[0];
-    if (!op) return res.status(404).json({ success: false, message: 'Transaction not found' });
-
-    const success = isSuccess('easypaisa', params.responseCode);
-    const newStatus = success ? 'completed' : 'failed';
-
-    await pool.query(
-      `UPDATE online_payments
-       SET status=$1, gateway_txn_id=$2, response_code=$3, response_desc=$4,
-           raw_response=$5, completed_at=NOW()
-       WHERE txn_ref=$6`,
-      [newStatus, params.transactionId || '', params.responseCode, params.responseDesc || '',
-       JSON.stringify(params), txnRef]
-    );
-
-    if (success) await _recordPaymentFromGateway(op, 'easypaisa', params.transactionId || txnRef);
-
-    res.json({ success: true });
+    reply(res, await inSchoolOfRef(txnRef, () => settle({
+      gateway: 'easypaisa',
+      txnRef,
+      success: isSuccess('easypaisa', params.responseCode),
+      gatewayTxnId: params.transactionId || txnRef,
+      responseCode: params.responseCode,
+      responseDesc: params.responseDesc || '',
+      amount: params.amount ? Number(params.amount) : null,
+      params,
+    })));
   } catch (err) { serverErr(res, err); }
 };
 
@@ -189,43 +228,33 @@ const list = async (req, res) => {
 };
 
 // ── Internal: record payment in fee_payments after successful gateway callback ─
-async function _recordPaymentFromGateway(op, gateway, gatewayTxnId) {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+async function _recordPaymentFromGateway(client, op, gateway, gatewayTxnId) {
+  const ym = new Date().toISOString().slice(0, 7).replace('-', '');
+  const receiptNo = `${gateway === 'jazzcash' ? 'JC' : 'EP'}-${ym}-${String(op.id).padStart(5, '0')}`;
 
-    const ym = new Date().toISOString().slice(0, 7).replace('-', '');
-    const receiptNo = `${gateway === 'jazzcash' ? 'JC' : 'EP'}-${ym}-${String(op.id).padStart(5, '0')}`;
+  await client.query(
+    `INSERT INTO fee_payments
+       (invoice_id, student_id, amount, payment_date, payment_method, transaction_ref, receipt_no)
+     VALUES ($1,$2,$3,CURRENT_DATE,'online',$4,$5)
+     ON CONFLICT DO NOTHING`,
+    [op.invoice_id, op.student_id, op.amount, gatewayTxnId, receiptNo]
+  );
 
-    await client.query(
-      `INSERT INTO fee_payments
-         (invoice_id, student_id, amount, payment_date, payment_method, transaction_ref, receipt_no)
-       VALUES ($1,$2,$3,CURRENT_DATE,'online',$4,$5)
-       ON CONFLICT DO NOTHING`,
-      [op.invoice_id, op.student_id, op.amount, gatewayTxnId, receiptNo]
-    );
+  const { rows } = await client.query(
+    `SELECT total_amount, fine_amount, discount_amount,
+            COALESCE((SELECT SUM(amount) FROM fee_payments WHERE invoice_id=$1 AND is_void=FALSE),0) AS paid
+     FROM fee_invoices WHERE id=$1`,
+    [op.invoice_id]
+  );
+  const inv = rows[0];
+  const net  = parseFloat(inv.total_amount) + parseFloat(inv.fine_amount) - parseFloat(inv.discount_amount);
+  const paid = parseFloat(inv.paid);
+  const status = paid >= net - 0.01 ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
 
-    const { rows } = await client.query(
-      `SELECT total_amount, fine_amount, discount_amount,
-              COALESCE((SELECT SUM(amount) FROM fee_payments WHERE invoice_id=$1 AND is_void=FALSE),0) AS paid
-       FROM fee_invoices WHERE id=$1`,
-      [op.invoice_id]
-    );
-    const inv = rows[0];
-    const net  = parseFloat(inv.total_amount) + parseFloat(inv.fine_amount) - parseFloat(inv.discount_amount);
-    const paid = parseFloat(inv.paid);
-    const status = paid >= net - 0.01 ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
-
-    await client.query(
-      'UPDATE fee_invoices SET paid_amount=$1, status=$2, updated_at=NOW() WHERE id=$3',
-      [paid, status, op.invoice_id]
-    );
-
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally { client.release(); }
+  await client.query(
+    'UPDATE fee_invoices SET paid_amount=$1, status=$2, updated_at=NOW() WHERE id=$3',
+    [paid, status, op.invoice_id]
+  );
 }
 
 module.exports = { initiate, jazzcashCallback, easypaisaCallback, getStatus, list };
