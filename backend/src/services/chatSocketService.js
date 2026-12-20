@@ -28,6 +28,7 @@
 
 const db     = require('../db');
 const logger = require('../utils/logger');
+const tenantKey = require('../utils/tenantKey');
 
 // ── In-memory state ───────────────────────────────────────────────────────────
 
@@ -143,38 +144,35 @@ async function fetchInitialMessages(roomId, userId, limit = INITIAL_MESSAGES) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function addPresence(roomId, userId) {
-  if (!roomPresence.has(roomId)) roomPresence.set(roomId, new Set());
-  roomPresence.get(roomId).add(userId);
+  const key = tenantKey(roomId);
+  if (!roomPresence.has(key)) roomPresence.set(key, new Set());
+  roomPresence.get(key).add(userId);
 }
 
 function removePresence(roomId, userId) {
-  roomPresence.get(roomId)?.delete(userId);
+  roomPresence.get(tenantKey(roomId))?.delete(userId);
 }
 
 function getPresenceCount(roomId) {
-  return roomPresence.get(roomId)?.size ?? 0;
+  return roomPresence.get(tenantKey(roomId))?.size ?? 0;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// TYPING HELPERS
-// ─────────────────────────────────────────────────────────────────────────────
-
 function clearTyping(io, roomId, userId) {
-  const key = `${roomId}:${userId}`;
+  const key = tenantKey(`${roomId}:${userId}`);
   const timer = typingTimers.get(key);
   if (timer) {
     clearTimeout(timer);
     typingTimers.delete(key);
   }
-  io.to(`chat:${roomId}`).emit('chat:stop_typing', { roomId, userId });
+  io.to(tenantKey(`chat:${roomId}`)).emit('chat:stop_typing', { roomId, userId });
 }
 
 function setTyping(io, socket, roomId) {
   const { user } = socket;
-  const key = `${roomId}:${user.id}`;
+  const key = tenantKey(`${roomId}:${user.id}`);
 
   // Broadcast to room (exclude sender)
-  socket.to(`chat:${roomId}`).emit('chat:typing', {
+  socket.to(tenantKey(`chat:${roomId}`)).emit('chat:typing', {
     roomId,
     userId:   user.id,
     userName: user.name,
@@ -213,12 +211,12 @@ function setupChatSocket(io, socket) {
       }
 
       // Join the Socket.IO room
-      socket.join(`chat:${roomId}`);
+      socket.join(tenantKey(`chat:${roomId}`));
       socketRooms.get(socket.id)?.add(roomId);
 
       // Update presence
       addPresence(roomId, user.id);
-      io.to(`chat:${roomId}`).emit('chat:presence', {
+      io.to(tenantKey(`chat:${roomId}`)).emit('chat:presence', {
         roomId,
         count: getPresenceCount(roomId),
       });
@@ -265,11 +263,11 @@ function setupChatSocket(io, socket) {
   // ── chat:leave ────────────────────────────────────────────────────────────
   socket.on('chat:leave', ({ roomId }) => {
     if (!roomId) return;
-    socket.leave(`chat:${roomId}`);
+    socket.leave(tenantKey(`chat:${roomId}`));
     socketRooms.get(socket.id)?.delete(roomId);
     removePresence(roomId, user.id);
     clearTyping(io, roomId, user.id);
-    io.to(`chat:${roomId}`).emit('chat:presence', {
+    io.to(tenantKey(`chat:${roomId}`)).emit('chat:presence', {
       roomId, count: getPresenceCount(roomId),
     });
     logger.info({ userId: user.id, roomId }, '[chat] left room');
@@ -295,7 +293,7 @@ function setupChatSocket(io, socket) {
     for (const roomId of joined) {
       removePresence(roomId, user.id);
       clearTyping(io, roomId, user.id);
-      io.to(`chat:${roomId}`).emit('chat:presence', {
+      io.to(tenantKey(`chat:${roomId}`)).emit('chat:presence', {
         roomId, count: getPresenceCount(roomId),
       });
     }

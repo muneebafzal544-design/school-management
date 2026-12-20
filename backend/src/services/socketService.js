@@ -14,6 +14,7 @@
 const jwt         = require('jsonwebtoken');
 const db          = require('../db');
 const logger      = require('../utils/logger');
+const tenantKey   = require('../utils/tenantKey');
 const { setupChatSocket } = require('./chatSocketService');
 const {
   shouldAcceptLocation,
@@ -37,20 +38,27 @@ let batchTimer = null;
 async function flushLocationBatch() {
   if (locationBatch.length === 0) return;
   const toFlush = locationBatch.splice(0, locationBatch.length);
-  try {
-    const values = toFlush
-      .map((_, i) => `($${i * 7 + 1},$${i * 7 + 2},$${i * 7 + 3},$${i * 7 + 4},$${i * 7 + 5},$${i * 7 + 6},$${i * 7 + 7})`)
-      .join(',');
-    const params = toFlush.flatMap(p => [
-      p.busId, p.tripId || null, p.lat, p.lng,
-      p.speed, p.heading, new Date(p.ts),
-    ]);
-    await db.query(
-      `INSERT INTO vehicle_locations (bus_id, trip_id, lat, lng, speed, heading, recorded_at)
-       VALUES ${values}`, params
-    );
-  } catch (err) {
-    logger.error({ err: err.message }, '[socket] location batch flush error');
+  const bySchema = new Map();
+  for (const p of toFlush) {
+    if (!bySchema.has(p.schema)) bySchema.set(p.schema, []);
+    bySchema.get(p.schema).push(p);
+  }
+  for (const [schema, points] of bySchema) {
+    try {
+      const values = points
+        .map((_, i) => `($${i * 7 + 1},$${i * 7 + 2},$${i * 7 + 3},$${i * 7 + 4},$${i * 7 + 5},$${i * 7 + 6},$${i * 7 + 7})`)
+        .join(',');
+      const params = points.flatMap(p => [
+        p.busId, p.tripId || null, p.lat, p.lng,
+        p.speed, p.heading, new Date(p.ts),
+      ]);
+      await db.schemaStore.run(schema, () => db.query(
+        `INSERT INTO vehicle_locations (bus_id, trip_id, lat, lng, speed, heading, recorded_at)
+         VALUES ${values}`, params
+      ));
+    } catch (err) {
+      logger.error({ err: err.message, schema }, '[socket] location batch flush error');
+    }
   }
 }
 
@@ -77,7 +85,7 @@ const stopsCache = new Map(); // busId → { stops, ts }
 const STOPS_TTL  = 60_000;
 
 async function getRouteStopsForBus(busId) {
-  const cached = stopsCache.get(busId);
+  const cached = stopsCache.get(tenantKey(busId));
   if (cached && Date.now() - cached.ts < STOPS_TTL) return cached.stops;
 
   const { rows } = await db.query(
@@ -90,7 +98,7 @@ async function getRouteStopsForBus(busId) {
      ORDER BY rs.stop_order`,
     [busId]
   );
-  stopsCache.set(busId, { stops: rows, ts: Date.now() });
+  stopsCache.set(tenantKey(busId), { stops: rows, ts: Date.now() });
   return rows;
 }
 
@@ -132,7 +140,7 @@ async function notifyNearPickup(io, busId, stop, etaMinutes) {
 
   rows.forEach(r => {
     if (r.parent_user_id) {
-      io.to(`parent:${r.parent_user_id}`).emit('notification', {
+      io.to(tenantKey(`parent:${r.parent_user_id}`)).emit('notification', {
         type: 'near_pickup',
         message: `Van is ${etaMinutes <= 1 ? 'almost at' : `${etaMinutes} min from`} your pickup point`,
         studentName: r.student_name,
@@ -153,16 +161,32 @@ function setupSocketIO(io) {
   // Start batch flush interval (10 seconds)
   batchTimer = setInterval(flushLocationBatch, 10_000);
 
-  io.on('connection', async (socket) => {
+  io.on('connection', (socket) => {
     const { user } = socket;
+    const inSchool = (fn) => db.schemaStore.run(user.schema || null, fn);
+    const rawOn = socket.on.bind(socket);
+    socket.on = (event, handler) => rawOn(event, (...args) => inSchool(() => handler(...args)));
+
+    // Staff may act on any bus; anyone else only on the bus they are assigned to drive
+    const drivable = new Set();
+    const canDrive = async (busId) => {
+      if (['admin', 'teacher'].includes(user.role) || drivable.has(String(busId))) return true;
+      if (!busId || !(await driverOwnsBus(user.id, busId))) return false;
+      drivable.add(String(busId));
+      return true;
+    };
+
+    inSchool(() => {
     logger.info({ userId: user.id, role: user.role }, '[socket] connected');
 
     // ── Join personal room (for targeted notifications) ───────────────────────
-    socket.join(`user:${user.id}`);
-    if (user.role === 'admin') socket.join('admin:tracking');
+    socket.join(tenantKey(`user:${user.id}`));
+    if (user.role === 'admin') socket.join(tenantKey('admin:tracking'));
+
+    });
 
     // ── Chat system — class-based Slack-style rooms ───────────────────────────
-    setupChatSocket(io, socket);
+    inSchool(() => setupChatSocket(io, socket));
 
     // ════════════════════════════════════════════════════════════════════════
     // DRIVER EVENTS
@@ -171,15 +195,11 @@ function setupSocketIO(io) {
     // driver:join — driver announces which bus they're driving
     socket.on('driver:join', async ({ busId }, ack) => {
       try {
-        if (!['admin', 'teacher'].includes(user.role)) {
-          // For drivers, validate ownership
-          const owns = await driverOwnsBus(user.id, busId);
-          if (!owns) return ack?.({ error: 'Not your bus' });
-        }
+        if (!(await canDrive(busId))) return ack?.({ error: 'Not your bus' });
 
         socket.busId = busId;
-        socket.join(`bus:${busId}`);
-        socket.join(`driver:${user.id}`);
+        socket.join(tenantKey(`bus:${busId}`));
+        socket.join(tenantKey(`driver:${user.id}`));
 
         // Mark bus online
         await db.query(
@@ -191,8 +211,8 @@ function setupSocketIO(io) {
         await getRouteStopsForBus(busId);
 
         // Notify all watchers
-        io.to(`bus:${busId}`).emit('bus:online', { busId, driverName: user.name, ts: Date.now() });
-        io.to('admin:tracking').emit('bus:online', { busId, ts: Date.now() });
+        io.to(tenantKey(`bus:${busId}`)).emit('bus:online', { busId, driverName: user.name, ts: Date.now() });
+        io.to(tenantKey('admin:tracking')).emit('bus:online', { busId, ts: Date.now() });
 
         logger.info({ busId, userId: user.id }, '[socket] driver joined bus');
         ack?.({ ok: true });
@@ -205,6 +225,7 @@ function setupSocketIO(io) {
     // trip:start — driver begins a new trip session
     socket.on('trip:start', async ({ busId, tripType = 'morning', lat, lng }, ack) => {
       try {
+        if (!(await canDrive(busId))) return ack?.({ error: 'Not your bus' });
         socket.busId = busId;
 
         // Get current route
@@ -236,11 +257,11 @@ function setupSocketIO(io) {
         socket.tripId = trip.id;
 
         // Broadcast trip started
-        io.to(`bus:${busId}`).emit('trip:started', {
+        io.to(tenantKey(`bus:${busId}`)).emit('trip:started', {
           tripId: trip.id, busId, tripType, driverName: user.name,
           ts: Date.now(), lat, lng,
         });
-        io.to('admin:tracking').emit('trip:started', { tripId: trip.id, busId, ts: Date.now() });
+        io.to(tenantKey('admin:tracking')).emit('trip:started', { tripId: trip.id, busId, ts: Date.now() });
 
         logger.info({ tripId: trip.id, busId }, '[socket] trip started');
         ack?.({ ok: true, tripId: trip.id });
@@ -255,12 +276,13 @@ function setupSocketIO(io) {
       try {
         const busId = data.busId || socket.busId;
         if (!busId) return ack?.({ error: 'No bus context' });
+        if (!(await canDrive(busId))) return ack?.({ error: 'Not your bus' });
 
         // Throttle: reject if too frequent
-        if (!shouldAcceptLocation(busId)) return ack?.({ throttled: true });
+        if (!shouldAcceptLocation(tenantKey(busId))) return ack?.({ throttled: true });
 
         // Get previous state for speed/heading calc
-        const prev = busStateCache.get(busId);
+        const prev = busStateCache.get(tenantKey(busId));
 
         const payload = buildLocationPayload({
           busId,
@@ -276,10 +298,10 @@ function setupSocketIO(io) {
         });
 
         // Update in-memory cache
-        busStateCache.set(busId, { ...payload, tripId: payload.tripId });
+        busStateCache.set(tenantKey(busId), { ...payload, tripId: payload.tripId });
 
         // Batch for DB write (non-blocking)
-        locationBatch.push(payload);
+        locationBatch.push({ ...payload, schema: user.schema || null });
 
         // Update bus live columns (fast, just one row)
         await db.query(
@@ -299,7 +321,7 @@ function setupSocketIO(io) {
             [payload.tripId, busId, payload.lat, payload.lng, payload.speed,
              `Speed ${payload.speed} km/h exceeds ${SPEED_LIMIT_KMH} km/h limit`]
           );
-          io.to('admin:tracking').emit('alert:overspeed', {
+          io.to(tenantKey('admin:tracking')).emit('alert:overspeed', {
             busId, speed: payload.speed, lat: payload.lat, lng: payload.lng, ts: payload.ts,
           });
           socket.emit('warning:overspeed', { speed: payload.speed, limit: SPEED_LIMIT_KMH });
@@ -307,7 +329,7 @@ function setupSocketIO(io) {
 
         // Route deviation check
         if (stops.length > 0 && isDeviatingFromRoute(payload.lat, payload.lng, stops)) {
-          io.to('admin:tracking').emit('alert:deviation', {
+          io.to(tenantKey('admin:tracking')).emit('alert:deviation', {
             busId, lat: payload.lat, lng: payload.lng, ts: payload.ts,
           });
         }
@@ -318,12 +340,12 @@ function setupSocketIO(io) {
           const eta = calcEtaMinutes(payload.lat, payload.lng,
             +nearest.stop.latitude, +nearest.stop.longitude, payload.speed);
           // Only fire if not already fired recently (simple debounce with cache flag)
-          const nKey = `near:${busId}:${nearest.stop.id}`;
+          const nKey = tenantKey(`near:${busId}:${nearest.stop.id}`);
           const lastNear = busStateCache.get(nKey);
           if (!lastNear || Date.now() - lastNear > 120_000) { // 2-min cooldown
             busStateCache.set(nKey, Date.now());
             notifyNearPickup(io, busId, nearest.stop, eta);
-            io.to(`bus:${busId}`).emit('bus:near_stop', {
+            io.to(tenantKey(`bus:${busId}`)).emit('bus:near_stop', {
               busId, stopId: nearest.stop.id, stopName: nearest.stop.stop_name,
               etaMinutes: eta, ts: payload.ts,
             });
@@ -331,8 +353,8 @@ function setupSocketIO(io) {
         }
 
         // Broadcast location to all watchers (parents + admin)
-        io.to(`bus:${busId}`).emit('location:update', payload);
-        io.to('admin:tracking').emit('location:update', payload);
+        io.to(tenantKey(`bus:${busId}`)).emit('location:update', payload);
+        io.to(tenantKey('admin:tracking')).emit('location:update', payload);
 
         ack?.({ ok: true });
       } catch (err) {
@@ -344,6 +366,7 @@ function setupSocketIO(io) {
     // student:picked — driver marks student as picked up
     socket.on('student:picked', async ({ busId, studentId, stopId, lat, lng }, ack) => {
       try {
+        if (!(await canDrive(busId))) return ack?.({ error: 'Not your bus' });
         const tId = socket.tripId;
         await db.query(
           `INSERT INTO trip_events (trip_id, bus_id, student_id, stop_id, event_type, lat, lng, description)
@@ -357,10 +380,10 @@ function setupSocketIO(io) {
         );
 
         const payload = { busId, studentId, studentName: student?.name, ts: Date.now() };
-        io.to(`bus:${busId}`).emit('student:picked', payload);
+        io.to(tenantKey(`bus:${busId}`)).emit('student:picked', payload);
 
         if (student?.parent_user_id) {
-          io.to(`parent:${student.parent_user_id}`).emit('notification', {
+          io.to(tenantKey(`parent:${student.parent_user_id}`)).emit('notification', {
             type: 'student_picked',
             message: `${student.name} has boarded the van`,
             studentName: student.name,
@@ -378,6 +401,7 @@ function setupSocketIO(io) {
     // student:dropped — driver marks student as dropped off
     socket.on('student:dropped', async ({ busId, studentId, stopId, lat, lng }, ack) => {
       try {
+        if (!(await canDrive(busId))) return ack?.({ error: 'Not your bus' });
         const tId = socket.tripId;
         await db.query(
           `INSERT INTO trip_events (trip_id, bus_id, student_id, stop_id, event_type, lat, lng, description)
@@ -390,7 +414,7 @@ function setupSocketIO(io) {
         );
 
         if (student?.parent_user_id) {
-          io.to(`parent:${student.parent_user_id}`).emit('notification', {
+          io.to(tenantKey(`parent:${student.parent_user_id}`)).emit('notification', {
             type: 'student_dropped',
             message: `${student.name} has been dropped at their stop`,
             studentName: student.name,
@@ -398,7 +422,7 @@ function setupSocketIO(io) {
           });
         }
 
-        io.to(`bus:${busId}`).emit('student:dropped', {
+        io.to(tenantKey(`bus:${busId}`)).emit('student:dropped', {
           busId, studentId, studentName: student?.name, ts: Date.now(),
         });
 
@@ -412,6 +436,7 @@ function setupSocketIO(io) {
     // trip:end — driver ends the trip
     socket.on('trip:end', async ({ busId, lat, lng }, ack) => {
       try {
+        if (!(await canDrive(busId))) return ack?.({ error: 'Not your bus' });
         const tId = socket.tripId;
 
         // Calculate total km from location log
@@ -449,11 +474,11 @@ function setupSocketIO(io) {
         );
 
         socket.tripId = null;
-        busStateCache.delete(busId);
-        stopsCache.delete(busId);
+        busStateCache.delete(tenantKey(busId));
+        stopsCache.delete(tenantKey(busId));
 
-        io.to(`bus:${busId}`).emit('trip:ended', { busId, ts: Date.now() });
-        io.to('admin:tracking').emit('trip:ended', { busId, ts: Date.now() });
+        io.to(tenantKey(`bus:${busId}`)).emit('trip:ended', { busId, ts: Date.now() });
+        io.to(tenantKey('admin:tracking')).emit('trip:ended', { busId, ts: Date.now() });
 
         ack?.({ ok: true });
       } catch (err) {
@@ -465,6 +490,7 @@ function setupSocketIO(io) {
     // emergency — driver hits panic button
     socket.on('emergency', async ({ busId, lat, lng, message }, ack) => {
       try {
+        if (!(await canDrive(busId))) return ack?.({ error: 'Not your bus' });
         const tId = socket.tripId;
         await db.query(
           `INSERT INTO trip_events (trip_id, bus_id, event_type, lat, lng, description)
@@ -477,8 +503,8 @@ function setupSocketIO(io) {
           driverName: user.name, ts: Date.now(),
         };
 
-        io.to('admin:tracking').emit('alert:emergency', alert);
-        io.to(`bus:${busId}`).emit('alert:emergency', alert);
+        io.to(tenantKey('admin:tracking')).emit('alert:emergency', alert);
+        io.to(tenantKey(`bus:${busId}`)).emit('alert:emergency', alert);
 
         logger.error({ busId, lat, lng }, '[socket] EMERGENCY ALERT');
         ack?.({ ok: true });
@@ -499,13 +525,15 @@ function setupSocketIO(io) {
           const allowed = await parentHasBus(user.id, busId);
           if (!allowed) return ack?.({ error: 'Your child is not assigned to this bus' });
           // Join personal notification room
-          socket.join(`parent:${user.id}`);
+          socket.join(tenantKey(`parent:${user.id}`));
+        } else if (!(await canDrive(busId))) {
+          return ack?.({ error: 'Not allowed to follow this bus' });
         }
 
-        socket.join(`bus:${busId}`);
+        socket.join(tenantKey(`bus:${busId}`));
 
         // Send current bus state immediately
-        const cached = busStateCache.get(busId);
+        const cached = busStateCache.get(tenantKey(busId));
         if (cached) {
           socket.emit('location:update', cached);
         } else {
@@ -532,8 +560,8 @@ function setupSocketIO(io) {
         await db.query(
           `UPDATE buses SET is_online = false, last_seen = NOW() WHERE id = $1`, [busId]
         ).catch(() => {});
-        io.to(`bus:${busId}`).emit('bus:offline', { busId, ts: Date.now() });
-        io.to('admin:tracking').emit('bus:offline', { busId, ts: Date.now() });
+        io.to(tenantKey(`bus:${busId}`)).emit('bus:offline', { busId, ts: Date.now() });
+        io.to(tenantKey('admin:tracking')).emit('bus:offline', { busId, ts: Date.now() });
       }
       logger.info({ userId: user.id, busId }, '[socket] disconnected');
     });

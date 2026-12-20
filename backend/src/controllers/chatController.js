@@ -11,6 +11,7 @@
  */
 
 const db          = require('../db');
+const tenantKey = require('../utils/tenantKey');
 const AppError    = require('../utils/AppError');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../middleware/upload');
 
@@ -277,7 +278,7 @@ async function sendMessage(req, res) {
   // Broadcast via Socket.IO to everyone in the room
   const io = req.app.get('io');
   if (io) {
-    io.to(`chat:${room.id}`).emit('chat:message', payload);
+    io.to(tenantKey(`chat:${room.id}`)).emit('chat:message', payload);
   }
 
   res.status(201).json({ success: true, data: payload });
@@ -358,7 +359,7 @@ async function editMessage(req, res) {
 
   const io = req.app.get('io');
   if (io) {
-    io.to(`chat:${msg.room_id}`).emit('chat:message_edited', {
+    io.to(tenantKey(`chat:${msg.room_id}`)).emit('chat:message_edited', {
       id: updated.id, room_id: updated.room_id,
       content: updated.content, updated_at: updated.updated_at,
     });
@@ -397,7 +398,7 @@ async function deleteMessage(req, res) {
 
   const io = req.app.get('io');
   if (io) {
-    io.to(`chat:${msg.room_id}`).emit('chat:message_deleted', {
+    io.to(tenantKey(`chat:${msg.room_id}`)).emit('chat:message_deleted', {
       id: msg.id, room_id: msg.room_id,
     });
   }
@@ -449,7 +450,7 @@ async function toggleReaction(req, res) {
 
   const io = req.app.get('io');
   if (io) {
-    io.to(`chat:${msg.room_id}`).emit('chat:reaction', {
+    io.to(tenantKey(`chat:${msg.room_id}`)).emit('chat:reaction', {
       message_id: msgId, room_id: msg.room_id, reactions,
     });
   }

@@ -9,6 +9,7 @@
  */
 
 const db = require('../db');
+const tenantKey = require('../utils/tenantKey');
 const AppError = require('../utils/AppError');
 const {
   shouldAcceptLocation,
@@ -81,7 +82,7 @@ async function checkGeofence(busId, lat, lng, io) {
       }
       // Real-time socket push to parent
       if (io && s.parent_user_id) {
-        io.to(`parent:${s.parent_user_id}`).emit('notification', {
+        io.to(tenantKey(`parent:${s.parent_user_id}`)).emit('notification', {
           type: eventType,
           message: `${s.name}: ${msgText}`,
           studentName: s.name,
@@ -93,7 +94,7 @@ async function checkGeofence(busId, lat, lng, io) {
 
     // Alert admins via socket
     if (io) {
-      io.to('admin:tracking').emit(`alert:${eventType}`, {
+      io.to(tenantKey('admin:tracking')).emit(`alert:${eventType}`, {
         busId, lat, lng, dist: Math.round(dist), radius, ts: Date.now(),
       });
     }
@@ -109,7 +110,7 @@ async function getLiveBus(req, res) {
 
   // Try in-memory cache first (fastest path)
   const { busStateCache } = getSocketService();
-  const cached = busStateCache.get(+busId);
+  const cached = busStateCache.get(tenantKey(busId));
 
   const { rows: [bus] } = await db.query(
     `SELECT b.id, b.bus_number, b.vehicle_number, b.make_model, b.status,
@@ -172,7 +173,7 @@ async function getAllBusesLive(req, res) {
   const { busStateCache } = getSocketService();
   const buses = rows.map(b => ({
     ...b,
-    liveLocation: busStateCache.get(b.id) || null,
+    liveLocation: busStateCache.get(tenantKey(b.id)) || null,
   }));
 
   res.json({ success: true, data: buses });
@@ -206,7 +207,7 @@ async function getMyBus(req, res) {
   const { busStateCache } = getSocketService();
   const enriched = rows.map(r => ({
     ...r,
-    liveLocation: busStateCache.get(r.bus_id) || null,
+    liveLocation: busStateCache.get(tenantKey(r.bus_id)) || null,
   }));
 
   res.json({ success: true, data: enriched });
@@ -236,7 +237,7 @@ async function postLocationFallback(req, res) {
   const { busId, tripId, lat, lng, speed, heading, accuracy } = req.body;
   if (!busId || !lat || !lng) throw new AppError('busId, lat, lng required', 400);
 
-  if (!shouldAcceptLocation(busId)) {
+  if (!shouldAcceptLocation(tenantKey(busId))) {
     return res.json({ success: true, throttled: true });
   }
 
@@ -258,13 +259,13 @@ async function postLocationFallback(req, res) {
 
   // Broadcast via Socket.IO if available
   if (req.io) {
-    req.io.to(`bus:${busId}`).emit('location:update', payload);
+    req.io.to(tenantKey(`bus:${busId}`)).emit('location:update', payload);
   }
 
   // Overspeed check
   if (isOverspeed(payload.speed)) {
     if (req.io) {
-      req.io.to('admin:tracking').emit('alert:overspeed', {
+      req.io.to(tenantKey('admin:tracking')).emit('alert:overspeed', {
         busId, speed: payload.speed, lat: payload.lat, lng: payload.lng, ts: payload.ts,
       });
     }
@@ -304,7 +305,7 @@ async function startTrip(req, res) {
   );
 
   if (req.io) {
-    req.io.to(`bus:${busId}`).emit('trip:started', {
+    req.io.to(tenantKey(`bus:${busId}`)).emit('trip:started', {
       tripId: trip.id, busId, tripType, driverName: req.user.name, ts: Date.now(), lat, lng,
     });
   }
@@ -327,7 +328,7 @@ async function endTrip(req, res) {
   );
 
   if (req.io && busId) {
-    req.io.to(`bus:${busId}`).emit('trip:ended', { busId, ts: Date.now() });
+    req.io.to(tenantKey(`bus:${busId}`)).emit('trip:ended', { busId, ts: Date.now() });
   }
 
   res.json({ success: true, message: 'Trip ended' });
@@ -352,7 +353,7 @@ async function logTripEvent(req, res) {
       `SELECT full_name AS name, parent_user_id FROM students WHERE id = $1`, [studentId]
     );
     if (student?.parent_user_id) {
-      req.io.to(`parent:${student.parent_user_id}`).emit('notification', {
+      req.io.to(tenantKey(`parent:${student.parent_user_id}`)).emit('notification', {
         type: eventType,
         message: eventType === 'student_picked'
           ? `${student.name} has boarded the van`
@@ -363,7 +364,7 @@ async function logTripEvent(req, res) {
   }
 
   if (req.io && eventType === 'emergency') {
-    req.io.to('admin:tracking').emit('alert:emergency', {
+    req.io.to(tenantKey('admin:tracking')).emit('alert:emergency', {
       busId, lat, lng, description, ts: Date.now(),
     });
   }
@@ -433,10 +434,10 @@ async function reportEmergency(req, res) {
   );
 
   if (req.io) {
-    req.io.to('admin:tracking').emit('alert:emergency', {
+    req.io.to(tenantKey('admin:tracking')).emit('alert:emergency', {
       busId, lat, lng, message, ts: Date.now(),
     });
-    req.io.to(`bus:${busId}`).emit('alert:emergency', {
+    req.io.to(tenantKey(`bus:${busId}`)).emit('alert:emergency', {
       busId, lat, lng, message, ts: Date.now(),
     });
   }
