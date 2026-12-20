@@ -15,7 +15,7 @@ export const deleteFeeStructure  = (id)    => api.delete(`/fees/structures/${id}
 export const getInvoices              = (p)         => api.get('/fees/invoices', { params: p });
 export const getInvoice               = (id)        => api.get(`/fees/invoices/${id}`);
 export const createInvoice            = (d)         => api.post('/fees/invoices', d);
-export const generateMonthlyFees      = (d)         => api.post('/fees/invoices/generate-monthly', d);
+export const generateMonthlyFees      = (d)         => api.post('/fees/invoices/generate-monthly', d, { timeout: 120000 });
 export const generateAdmissionInvoice = (sid, d)    => api.post(`/fees/invoices/generate-admission/${sid}`, d);
 export const updateInvoice            = (id, d)     => api.put(`/fees/invoices/${id}`, d);
 export const cancelInvoice            = (id)        => api.delete(`/fees/invoices/${id}`);
@@ -39,7 +39,16 @@ export const getExportURL = (params = {}) =>
 export const getInvoicePrint   = (id)        => api.get(`/fees/invoices/${id}/print`);
 export const getChallanPrint   = (id)        => api.get(`/fees/invoices/${id}/challan`);
 export const getReceiptPrint   = (id)        => api.get(`/fees/payments/${id}/receipt`);
-export const getBulkPrintData  = (p = {})    => api.get('/fees/bulk-print', { params: p });
+// The server returns 500 slips per request; fetch every page
+export const getBulkPrintData  = async (p = {}) => {
+  const all = [];
+  for (;;) {
+    const res = await api.get('/fees/bulk-print', { params: { ...p, offset: all.length }, timeout: 60000 });
+    const rows = Array.isArray(res.data) ? res.data : (res.data?.data ?? []);
+    all.push(...rows);
+    if (rows.length === 0 || all.length >= (res.total ?? all.length)) return { data: all };
+  }
+};
 
 // New reports
 export const getByClassReport = (p = {}) => api.get('/fees/reports/by-class', { params: p });

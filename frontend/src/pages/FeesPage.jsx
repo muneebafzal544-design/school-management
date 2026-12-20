@@ -1832,6 +1832,7 @@ function GenerateTab({ classes }) {
             {result.skipped !== undefined && <div className="bg-white dark:bg-slate-800 rounded-xl p-3 text-center"><div className="text-2xl font-bold text-slate-500">{result.skipped}</div><div className="text-slate-400 text-xs">Skipped</div></div>}
             {result.invoice_no && <div className="col-span-2 bg-white dark:bg-slate-800 rounded-xl p-3 text-center"><div className="font-mono font-bold text-indigo-600">{result.invoice_no}</div><div className="text-xs text-slate-400">Total: Rs. {fmt(result.total_amount)}</div></div>}
           </div>
+          {result.message && <p className="mt-3 text-sm text-emerald-800 dark:text-emerald-200">{result.message}</p>}
         </div>
       )}
 

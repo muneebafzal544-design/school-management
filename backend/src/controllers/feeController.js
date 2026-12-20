@@ -345,24 +345,27 @@ const generateMonthlyFees = async (req, res) => {
       byClass[s.class_id].push(s);
     });
 
-    // Pre-fetch every student who already has a monthly invoice for this month in
-    // ONE query instead of one dedup SELECT per student inside the loop below.
+    const studentIds = students.map(s => s.id);
     const { rows: existingRows } = await client.query(
       `SELECT student_id FROM fee_invoices
        WHERE billing_month=$1 AND invoice_type='monthly' AND status!='cancelled'
          AND student_id = ANY($2::int[])`,
-      [billing_month, students.map(s => s.id)]
+      [billing_month, studentIds]
     );
     const existingSet = new Set(existingRows.map(r => r.student_id));
 
-    let created = 0, skipped = 0;
+    // Work out who gets an invoice, then write everything in a few set-based
+    // queries. One query per student took minutes for a whole school.
+    let alreadyDone = 0;
+    const noStructure = new Set();   // class ids with no fee structure for this year
+    let notApplicable = 0;
+    const plan = [];
 
     for (const student of students) {
-      // Skip if invoice already exists
-      if (existingSet.has(student.id)) { skipped++; continue; }
+      if (existingSet.has(student.id)) { alreadyDone++; continue; }
 
       const classStructures = byClass[student.class_id] || [];
-      if (classStructures.length === 0) { skipped++; continue; }
+      if (classStructures.length === 0) { noStructure.add(student.class_id); notApplicable++; continue; }
 
       // Filter out transport/hostel if not applicable
       const applicable = classStructures.filter(s => {
@@ -371,109 +374,126 @@ const generateMonthlyFees = async (req, res) => {
         if (n.includes('hostel')    && !student.hostel_required)    return false;
         return true;
       });
-      if (applicable.length === 0) { skipped++; continue; }
+      if (applicable.length === 0) { notApplicable++; continue; }
 
       const total = applicable.reduce((sum, s) => sum + parseFloat(s.amount), 0);
+      plan.push({ student, applicable, total });
+    }
 
-      // Insert invoice
-      const { rows: inv } = await client.query(
-        `INSERT INTO fee_invoices (student_id, class_id, invoice_type, billing_month, due_date, total_amount, academic_year)
-         VALUES ($1,$2,'monthly',$3,$4,$5,$6) RETURNING id`,
-        [student.id, student.class_id, billing_month, due_date || null, total, year]
-      );
-      const iid = inv[0].id;
-      const ino = invoiceNo(billing_month, iid);
-      await client.query('UPDATE fee_invoices SET invoice_no=$1 WHERE id=$2', [ino, iid]);
+    const created = plan.length;
+    const skipped = alreadyDone + notApplicable;
 
-      // Insert all items for this invoice in a single multi-row statement
-      // instead of one INSERT per fee head.
-      {
-        const values = [];
-        const params = [];
-        applicable.forEach((s, i) => {
-          const base = i * 4;
-          values.push(`($${base + 1},$${base + 2},$${base + 3},$${base + 4})`);
-          params.push(iid, s.fee_head_id, s.head_name, s.amount);
-        });
-        await client.query(
-          `INSERT INTO fee_invoice_items (invoice_id, fee_head_id, description, amount)
-           VALUES ${values.join(',')}`,
-          params
-        );
-      }
+    if (created > 0) {
+      const planIds = plan.map(p => p.student.id);
 
-      // Auto-apply student concessions as discount_amount
       const { rows: concessions } = await client.query(
-        `SELECT * FROM student_concessions WHERE student_id=$1 AND is_active=TRUE`,
-        [student.id]
+        `SELECT * FROM student_concessions WHERE student_id = ANY($1::int[]) AND is_active=TRUE`,
+        [planIds]
       );
-      if (concessions.length > 0) {
-        let totalDiscount = 0;
-        for (const conc of concessions) {
-          if (conc.discount_type === 'fixed') {
-            totalDiscount += parseFloat(conc.discount_value);
-          } else {
-            // percent: apply to specific fee head item or to total
-            if (conc.fee_head_id) {
-              const item = applicable.find(s => s.fee_head_id === conc.fee_head_id);
-              if (item) totalDiscount += parseFloat(item.amount) * parseFloat(conc.discount_value) / 100;
-            } else {
-              totalDiscount += total * parseFloat(conc.discount_value) / 100;
-            }
-          }
-        }
-        totalDiscount = Math.min(parseFloat(totalDiscount.toFixed(2)), total);
-        if (totalDiscount > 0) {
-          await client.query(
-            `UPDATE fee_invoices SET discount_amount=$1 WHERE id=$2`,
-            [totalDiscount, iid]
-          );
-        }
-      }
+      const concessionsOf = {};
+      concessions.forEach(c => (concessionsOf[c.student_id] ||= []).push(c));
 
-      // ── Carry-forward arrears ───────────────────────────────────────────
-      // If fee_policy.carry_forward=true, add any unpaid balance from previous
-      // months as an "Arrears" line item in this invoice.
+      // Carry-forward arrears: unpaid balance of earlier months, read before
+      // this month's invoices are inserted.
       const { rows: policyRows } = await client.query(
         `SELECT carry_forward, carry_forward_label
          FROM fee_policy WHERE academic_year = $1 LIMIT 1`,
         [year]
       );
       const policy = policyRows[0];
+      const arrearsOf = {};
       if (policy?.carry_forward) {
-        const { rows: arrearsRows } = await client.query(
-          `SELECT COALESCE(
-             SUM(fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount), 0
-           ) AS arrears
-           FROM fee_invoices fi
-           WHERE fi.student_id = $1
-             AND fi.status IN ('unpaid','partial','overdue')
-             AND (fi.billing_month IS NULL OR fi.billing_month < $2)
-             AND fi.id != $3`,
-          [student.id, billing_month, iid]
+        const { rows } = await client.query(
+          `SELECT student_id,
+                  SUM(total_amount + fine_amount - discount_amount - paid_amount) AS arrears
+           FROM fee_invoices
+           WHERE student_id = ANY($1::int[])
+             AND status IN ('unpaid','partial','overdue')
+             AND (billing_month IS NULL OR billing_month < $2)
+           GROUP BY student_id`,
+          [planIds, billing_month]
         );
-        const arrears = parseFloat(arrearsRows[0]?.arrears || 0);
-        if (arrears > 0.01) {
-          const label = policy.carry_forward_label || 'Arrears';
-          await client.query(
-            `INSERT INTO fee_invoice_items (invoice_id, fee_head_id, description, amount)
-             VALUES ($1, NULL, $2, $3)`,
-            [iid, `${label} (previous months)`, arrears]
-          );
-          await client.query(
-            `UPDATE fee_invoices
-             SET total_amount = total_amount + $1, updated_at = NOW()
-             WHERE id = $2`,
-            [arrears, iid]
-          );
-        }
+        rows.forEach(r => { arrearsOf[r.student_id] = parseFloat(r.arrears) || 0; });
       }
 
-      created++;
+      for (const p of plan) {
+        let discount = 0;
+        for (const conc of concessionsOf[p.student.id] || []) {
+          if (conc.discount_type === 'fixed') {
+            discount += parseFloat(conc.discount_value);
+          } else if (conc.fee_head_id) {
+            const item = p.applicable.find(s => s.fee_head_id === conc.fee_head_id);
+            if (item) discount += parseFloat(item.amount) * parseFloat(conc.discount_value) / 100;
+          } else {
+            discount += p.total * parseFloat(conc.discount_value) / 100;
+          }
+        }
+        p.discount = Math.max(0, Math.min(parseFloat(discount.toFixed(2)), p.total));
+        p.arrears = arrearsOf[p.student.id] > 0.01 ? arrearsOf[p.student.id] : 0;
+      }
+
+      const { rows: inserted } = await client.query(
+        `INSERT INTO fee_invoices
+           (student_id, class_id, invoice_type, billing_month, due_date, total_amount, discount_amount, academic_year)
+         SELECT t.student_id, t.class_id, 'monthly', $5, $6::date, t.total, t.discount, $7
+         FROM unnest($1::int[], $2::int[], $3::numeric[], $4::numeric[])
+              AS t(student_id, class_id, total, discount)
+         RETURNING id, student_id`,
+        [
+          planIds,
+          plan.map(p => p.student.class_id),
+          plan.map(p => (p.total + p.arrears).toFixed(2)),
+          plan.map(p => p.discount.toFixed(2)),
+          billing_month, due_date || null, year,
+        ]
+      );
+      const invoiceOf = {};
+      inserted.forEach(r => { invoiceOf[r.student_id] = r.id; });
+
+      await client.query(
+        `UPDATE fee_invoices f SET invoice_no = t.no
+         FROM unnest($1::int[], $2::text[]) AS t(id, no) WHERE f.id = t.id`,
+        [inserted.map(r => r.id), inserted.map(r => invoiceNo(billing_month, r.id))]
+      );
+
+      const items = { invoice: [], head: [], description: [], amount: [] };
+      const addItem = (invoice, head, description, amount) => {
+        items.invoice.push(invoice); items.head.push(head);
+        items.description.push(description); items.amount.push(amount);
+      };
+      const arrearsLabel = `${policy?.carry_forward_label || 'Arrears'} (previous months)`;
+      for (const p of plan) {
+        const iid = invoiceOf[p.student.id];
+        p.applicable.forEach(s => addItem(iid, s.fee_head_id, s.head_name, s.amount));
+        if (p.arrears) addItem(iid, null, arrearsLabel, p.arrears.toFixed(2));
+      }
+      await client.query(
+        `INSERT INTO fee_invoice_items (invoice_id, fee_head_id, description, amount)
+         SELECT * FROM unnest($1::int[], $2::int[], $3::text[], $4::numeric[])`,
+        [items.invoice, items.head, items.description, items.amount]
+      );
+    }
+
+    // Say why students were left out, so "0 created" is never a mystery
+    const notes = [`${created} invoices generated`];
+    if (alreadyDone) notes.push(`${alreadyDone} already had one for this month`);
+    if (noStructure.size) {
+      const { rows: names } = await client.query(
+        `SELECT name FROM classes WHERE id = ANY($1::int[]) ORDER BY name`, [[...noStructure]]
+      );
+      const { rows: years } = await client.query(
+        `SELECT DISTINCT academic_year FROM fee_structures
+         WHERE is_active = TRUE AND class_id = ANY($1::int[]) ORDER BY 1`, [[...noStructure]]
+      );
+      const list = names.slice(0, 5).map(n => n.name).join(', ') + (names.length > 5 ? '…' : '');
+      notes.push(`no monthly fee structure for ${year} in: ${list}` +
+        (years.length ? ` (set for ${years.map(y => y.academic_year).join(', ')})` : ''));
+    } else if (notApplicable) {
+      notes.push(`${notApplicable} had no applicable fee`);
     }
 
     await client.query('COMMIT');
-    res.json({ success: true, created, skipped, message: `${created} invoices generated, ${skipped} skipped (already exist or no structure)` });
+    res.json({ success: true, created, skipped, message: notes.join('. ') });
   } catch (err) {
     await client.query('ROLLBACK');
     serverErr(res, err);
@@ -1003,6 +1023,7 @@ const getDashboardStats = async (req, res) => {
 const getBulkPrintData = async (req, res) => {
   try {
     const { billing_month, class_id, status, invoice_type, ids } = req.query;
+    const offset = Math.max(0, parseInt(req.query.offset, 10) || 0);
 
     const conditions = [`fi.status != 'cancelled'`];
     const values = [];
@@ -1021,6 +1042,7 @@ const getBulkPrintData = async (req, res) => {
 
     const { rows: invoices } = await pool.query(
       `SELECT fi.*,
+         COUNT(*) OVER()::int AS total_rows,
          (fi.total_amount + fi.fine_amount - fi.discount_amount)                  AS net_amount,
          (fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount) AS balance,
          s.full_name     AS student_name,
@@ -1036,8 +1058,8 @@ const getBulkPrintData = async (req, res) => {
        JOIN students  s ON s.id = fi.student_id
        LEFT JOIN classes c ON c.id = fi.class_id
        WHERE ${conditions.join(' AND ')}
-       ORDER BY c.grade, c.section, s.full_name
-       LIMIT 500`,
+       ORDER BY c.grade, c.section, s.full_name, fi.id
+       LIMIT 500 OFFSET ${offset}`,
       values
     );
 
@@ -1060,7 +1082,7 @@ const getBulkPrintData = async (req, res) => {
     });
 
     const data = invoices.map(inv => ({ ...inv, items: itemMap[inv.id] || [] }));
-    res.json({ success: true, data, total: data.length });
+    res.json({ success: true, data, total: invoices[0].total_rows });
   } catch (err) { serverErr(res, err); }
 };
 
