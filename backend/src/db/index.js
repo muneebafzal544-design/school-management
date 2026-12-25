@@ -22,6 +22,12 @@ const rawPool = new Pool({
 rawPool.on('connect', (client) => {
   // A dropped connection must not take the process down while a query holds it
   client.on('error', (err) => console.warn('[db] connection error:', err.message));
+  // Controllers that error inside BEGIN..COMMIT and release without ROLLBACK would
+  // hand the next request a connection stuck in an aborted transaction ("current
+  // transaction is aborted..."). Track the server's transaction status and throw
+  // such a connection away instead of returning it to the pool.
+  client.__txStatus = 'I';
+  client.connection.on('readyForQuery', (msg) => { client.__txStatus = msg.status; });
   try { require('../utils/logger').info('Connected to PostgreSQL database'); }
   catch { console.log('Connected to PostgreSQL database'); }
 });
@@ -84,7 +90,16 @@ async function setSearchPath(client, schema) {
 // Returns a pg Client with search_path already set to the current tenant schema.
 // Controllers using pool.connect() for transactions get isolation for free.
 //
-const _rawPoolConnect = rawPool.connect.bind(rawPool);
+const _poolConnect = rawPool.connect.bind(rawPool);
+async function _rawPoolConnect() {
+  const client = await _poolConnect();
+  // pg-pool re-assigns client.release on every checkout, so wrap it here.
+  const release = client.release;
+  client.release = function guardedRelease(err) {
+    return release.call(this, err || (client.__txStatus && client.__txStatus !== 'I' ? new Error('released inside a transaction') : undefined));
+  };
+  return client;
+}
 
 // A pooled connection keeps the search_path of whoever used it last. Anything
 // that is not school-scoped must put it back to public before running.

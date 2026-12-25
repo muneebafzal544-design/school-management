@@ -9,6 +9,7 @@ const validateEnv = require('./utils/validateEnv');
 validateEnv();
 
 const http       = require('http');
+require('./utils/asyncErrors');
 const express    = require('express');
 const cors       = require('cors');
 const helmet     = require('helmet');

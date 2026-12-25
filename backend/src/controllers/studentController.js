@@ -39,6 +39,8 @@ function pickFields(body, forUpdate = false) {
   const result = {};
   for (const f of ALL_FIELDS) {
     if (forUpdate && IMMUTABLE_FIELDS.includes(f)) continue;
+    // A partial update must not blank the fields it did not send
+    if (forUpdate && body[f] === undefined) continue;
     let val = body[f] !== undefined ? body[f] : null;
     if (val === '') val = null;
     if (DATE_FIELDS.includes(f) && !val) val = null;
@@ -193,11 +195,23 @@ const createStudent = async (req, res, next) => {
   try {
     await client.query('BEGIN');
     const fields = pickFields(req.body);
+    if (!fields.status) fields.status = 'active';
 
     // ── Auto-generate admission number ────────────────────────
     const year = new Date().getFullYear();
     const { rows: seqRows } = await client.query(`SELECT nextval('admission_number_seq') AS seq`);
     fields.admission_number = `ADM-${year}-${String(seqRows[0].seq).padStart(4, '0')}`;
+    // Students imported/seeded with explicit numbers don't advance the sequence,
+    // so the generated number may already exist: resync the sequence past them.
+    const { rows: taken } = await client.query('SELECT 1 FROM students WHERE admission_number=$1', [fields.admission_number]);
+    if (taken.length) {
+      const { rows: [mx] } = await client.query(
+        `SELECT COALESCE(MAX(NULLIF(regexp_replace(admission_number, '^.*-', ''), '')::int), 0) AS m
+           FROM students WHERE admission_number ~ '^ADM-\\d{4}-\\d+$'`);
+      await client.query(`SELECT setval('admission_number_seq', GREATEST($1::bigint, (SELECT last_value FROM admission_number_seq)))`, [mx.m]);
+      const { rows: [nx] } = await client.query(`SELECT nextval('admission_number_seq') AS seq`);
+      fields.admission_number = `ADM-${year}-${String(nx.seq).padStart(4, '0')}`;
+    }
 
     // ── Auto-generate roll number ─────────────────────────────
     // Advisory lock per class prevents duplicate roll numbers under concurrent inserts
@@ -359,6 +373,8 @@ const updateStudent = async (req, res, next) => {
   try {
     const fields    = pickFields(req.body, true); // forUpdate=true → skips immutable fields
     const keys      = Object.keys(fields);
+    if (!keys.length) throw new AppError('Nothing to update.', 400);
+    if ('status' in fields && !fields.status) throw new AppError('Status cannot be empty.', 400);
     const values    = Object.values(fields);
     const setClause = keys.map((k, i) => `${k} = $${i + 1}`).join(', ');
     const { rows } = await pool.query(

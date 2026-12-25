@@ -148,7 +148,6 @@ const createTeacher = async (req, res) => {
     } = req.body;
 
     if (!full_name?.trim()) {
-      client.release();
       return res.status(400).json({ success: false, message: 'Full name is required' });
     }
 

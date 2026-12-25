@@ -50,6 +50,7 @@ const createFeeHead = async (req, res) => {
   try {
     const { name, category, description, sort_order } = req.body;
     if (!name || !category) return res.status(400).json({ success: false, message: 'name and category required' });
+    if (!['admission', 'monthly', 'one_time'].includes(category)) return res.status(400).json({ success: false, message: 'category must be admission, monthly or one_time' });
     const { rows } = await pool.query(
       `INSERT INTO fee_heads (name, category, description, sort_order)
        VALUES ($1,$2,$3,$4) RETURNING *`,
@@ -62,6 +63,7 @@ const createFeeHead = async (req, res) => {
 const updateFeeHead = async (req, res) => {
   try {
     const { name, category, description, is_active, sort_order } = req.body;
+    if (!name || !['admission', 'monthly', 'one_time'].includes(category)) return res.status(400).json({ success: false, message: 'name and a valid category are required' });
     const { rows } = await pool.query(
       `UPDATE fee_heads SET name=$1, category=$2, description=$3, is_active=$4, sort_order=$5
        WHERE id=$6 RETURNING *`,
@@ -708,7 +710,7 @@ const recordPayment = async (req, res) => {
       performedBy: req.user?.id ?? null,
     }).catch(() => {});
 
-    logAction({ userId: req.user?.id, username: req.user?.username, action: 'FEE_PAYMENT_RECORD', resource: 'fees', resourceId: final[0]?.id, details: { receipt_no: rno, amount: pay, invoice_id: iid }, req }).catch(() => {});
+    logAction({ userId: req.user?.id, username: req.user?.username, action: 'FEE_PAYMENT_RECORD', resource: 'fees', resourceId: final[0]?.id, details: { receipt_no: rno, amount: pay, invoice_id }, req }).catch(() => {});
     res.status(201).json({ success: true, data: final[0], message: `Payment recorded. Receipt: ${rno}` });
   } catch (err) {
     await client.query('ROLLBACK');

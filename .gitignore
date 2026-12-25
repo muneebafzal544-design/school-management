@@ -19,3 +19,4 @@ Thumbs.db
 
 # Node
 node_modules/
+backend/tests/e2e/fuzz.json

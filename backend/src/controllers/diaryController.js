@@ -273,6 +273,10 @@ const publishDiary = async (req, res) => {
   try {
     await client.query('BEGIN');
     const { classId, date } = req.params;
+    if (!/^\d+$/.test(String(classId)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || isNaN(Date.parse(date))) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ success: false, message: 'Valid class id and date (YYYY-MM-DD) required' });
+    }
     const { general_remarks, teacher_id } = req.body;
 
     // Get class info
@@ -331,6 +335,10 @@ const unpublishDiary = async (req, res) => {
   try {
     await client.query('BEGIN');
     const { classId, date } = req.params;
+    if (!/^\d+$/.test(String(classId)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || isNaN(Date.parse(date))) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ success: false, message: 'Valid class id and date (YYYY-MM-DD) required' });
+    }
 
     await client.query(
       `UPDATE diary_entries SET status='pending', updated_at=NOW()
