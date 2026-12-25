@@ -13,6 +13,7 @@
  *  - getTransferHistory — audit log per student
  */
 
+const { softFail } = require('../utils/softFail');
 const { defaultAcademicYear } = require('../utils/academicYear');
 const db      = require('../db');
 const PDFKit  = require('pdfkit');
@@ -727,7 +728,7 @@ const generatePdf = async (req, res) => {
             MAX(value) FILTER (WHERE key='school_email')   AS email,
             MAX(value) FILTER (WHERE key='school_logo')    AS logo_url
      FROM settings`
-  ).catch(() => ({ rows: [{}] }));
+  ).catch(softFail('transport: settings', { rows: [{}] }));
 
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader(

@@ -1,3 +1,4 @@
+const { softFail } = require('../utils/softFail');
 const db = require('../db');
 const AppError = require('../utils/AppError');
 
@@ -44,7 +45,7 @@ async function getProgress(req, res) {
   // WhatsApp — check settings table
   const { rows: [wa] } = await db.query(
     `SELECT value FROM settings WHERE key = 'wa_enabled'`
-  ).catch(() => ({ rows: [] }));
+  ).catch(softFail('onboarding: optional lookup', { rows: [] }));
   if (wa?.value === 'true') completed.push('whatsapp');
 
   const steps = STEPS.map(s => ({ ...s, completed: completed.includes(s.key) }));

@@ -1,3 +1,4 @@
+const { softFail } = require('../utils/softFail');
 const { todayPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { buildWorkbook, sendWorkbook } = require('../utils/excelExport');
@@ -815,7 +816,7 @@ const getTeacherQuickList = async (req, res) => {
         pool.query(
           `SELECT student_id FROM late_arrivals WHERE class_id = $1 AND date = $2`,
           [entry.class_id, targetDate]
-        ).catch(() => ({ rows: [] })),
+        ).catch(softFail('attendance: optional lookup', { rows: [] })),
       ]);
 
       const existingMap = {};

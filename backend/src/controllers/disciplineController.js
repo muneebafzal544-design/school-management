@@ -95,7 +95,7 @@ async function createIncident(req, res) {
         ]
       );
     }
-  } catch (_) {}
+  } catch (e) { require('../utils/logger').error({ err: e.message }, 'discipline escalation notice failed'); }
 
   res.status(201).json({ success: true, data: row });
 }

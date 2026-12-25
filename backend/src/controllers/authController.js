@@ -1,3 +1,4 @@
+const { softFail } = require('../utils/softFail');
 const bcrypt  = require('bcryptjs');
 const jwt     = require('jsonwebtoken');
 const crypto  = require('crypto');
@@ -134,7 +135,7 @@ async function login(req, res, next) {
         `SELECT COUNT(*) AS cnt FROM public.super_admin_login_attempts
          WHERE username = $1 AND success = FALSE AND created_at > $2`,
         [username.trim().toLowerCase(), since]
-      ).catch(() => ({ rows: [{ cnt: 0 }] })); // table may not exist yet — fail open
+      ).catch(softFail('auth: super admin lockout check', { rows: [{ cnt: 0 }] })); // fail open, but logged
       if (parseInt(saLockRows[0].cnt, 10) >= MAX_FAIL_ATTEMPTS) {
         throw new AppError(
           'Too many failed login attempts. Account locked for 15 minutes.',
@@ -259,7 +260,7 @@ async function login(req, res, next) {
         [result.role]
       );
       return rows.map(r => r.key);
-    }).catch(() => []);
+    }).catch(softFail('auth: permissions', []));
 
     const payload = {
       id:                 result.id,
@@ -355,7 +356,7 @@ async function refresh(req, res, next) {
     }
 
     // Re-fetch permissions on refresh so tokens always carry fresh permissions
-    const freshPermissions = await fetchPermissionsForRole(user.role, user.id).catch(() => []);
+    const freshPermissions = await fetchPermissionsForRole(user.role, user.id).catch(softFail('auth: permissions refresh', []));
 
     const newAccessToken = signAccess({
       id:                 user.id,
@@ -703,7 +704,7 @@ async function verify2faLogin(req, res, next) {
         [result.role]
       );
       return rows.map(r => r.key);
-    }).catch(() => []);
+    }).catch(softFail('auth: permissions', []));
 
     const payload = {
       id: result.id, username: result.username, name: result.name,

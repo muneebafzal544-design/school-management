@@ -1,3 +1,4 @@
+const { softFail } = require('../utils/softFail');
 const { nowPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
@@ -527,7 +528,7 @@ const getAnnualReport = async (req, res) => {
     const settings = await pool.query(`SELECT MAX(value) FILTER (WHERE key='school_name')    AS school_name,
               MAX(value) FILTER (WHERE key='school_address') AS school_address,
               MAX(value) FILTER (WHERE key='school_phone')   AS school_phone
-         FROM settings`).catch(() => ({ rows: [{}] }));
+         FROM settings`).catch(softFail('analytics: settings', { rows: [{}] }));
 
     res.json({
       success: true,

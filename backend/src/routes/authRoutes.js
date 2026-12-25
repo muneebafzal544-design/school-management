@@ -9,11 +9,14 @@ const { verifyToken }                              = require('../middleware/auth
 const { loginValidator, setupValidator, changePasswordValidator } = require('../middleware/validate');
 const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
+const { sharedStore } = require('../utils/pgRateLimitStore');
 
 const router = express.Router();
 
 // Tight rate limit for password reset — 3 requests/hour per IP
 const forgotPasswordLimiter = rateLimit({
+  store: sharedStore('forgot:'),
+  passOnStoreError: true,
   windowMs: 60 * 60 * 1000,
   max: 3,
   message: { success: false, message: 'Too many password reset requests. Try again in 1 hour.' },
@@ -24,6 +27,8 @@ const forgotPasswordLimiter = rateLimit({
 
 // Reset-password token submission — 10 attempts/hour per IP (prevents token brute-force)
 const resetPasswordLimiter = rateLimit({
+  store: sharedStore('reset:'),
+  passOnStoreError: true,
   windowMs: 60 * 60 * 1000,
   max: 10,
   message: { success: false, message: 'Too many reset attempts. Try again in 1 hour.' },

@@ -25,3 +25,7 @@ node tests/e2e/fuzz.js                  # every write route with an empty body: 
 
 `fuzz.js` changes the admin credentials on purpose (reset-credentials routes), so reset between runs.
 `routes.json` is the list of routes used by the fuzzer; regenerate it when routes are added.
+
+## More checks
+- `node tests/e2e/backup.js` — export, change data, restore, verify every table equals the backup; passwords kept; sequences ok.
+- `node tests/e2e/ratelimit.js` — login/reset/export limits are shared between two server instances (Postgres store).

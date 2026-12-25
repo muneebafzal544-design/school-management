@@ -14,6 +14,7 @@ const express    = require('express');
 const cors       = require('cors');
 const helmet     = require('helmet');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
+const { sharedStore } = require('./utils/pgRateLimitStore');
 const compression = require('compression');
 const { Server: SocketServer } = require('socket.io');
 const { setupSocketIO, shutdownSocket } = require('./services/socketService');
@@ -238,6 +239,8 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // ── 7. Rate limiters ──────────────────────────────────────────────────────────
 const loginLimiter = rateLimit({
+  store: sharedStore('login:'),
+  passOnStoreError: true,
   windowMs: 15 * 60 * 1000,
   max: 20,
   message: { success: false, message: 'Too many login attempts. Try again in 15 minutes.' },
@@ -284,6 +287,8 @@ const apiLimiter = rateLimit({
 
 // Export rate limiter — 3 CSV/Excel exports per hour per authenticated user
 const exportLimiter = rateLimit({
+  store: sharedStore('export:'),
+  passOnStoreError: true,
   windowMs: 60 * 60 * 1000,
   max: 3,
   message: { success: false, message: 'Export limit reached. You can export up to 3 times per hour.' },

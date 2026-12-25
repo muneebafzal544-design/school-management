@@ -1,3 +1,4 @@
+const { softFail } = require('../utils/softFail');
 const pool = require('../db');
 
 /**
@@ -144,12 +145,12 @@ const getParentFeed = async (req, res) => {
     );
 
     const [attR, hwR, invR, payR, resR, annR] = await Promise.all([
-      attP.catch(() => ({ rows: [] })),
-      hwP.catch(() => ({ rows: [] })),
-      invP.catch(() => ({ rows: [] })),
-      payP.catch(() => ({ rows: [] })),
-      resP.catch(() => ({ rows: [] })),
-      annP.catch(() => ({ rows: [] })),
+      attP.catch(softFail('parent feed: attendance', { rows: [] })),
+      hwP.catch(softFail('parent feed: homework', { rows: [] })),
+      invP.catch(softFail('parent feed: invoices', { rows: [] })),
+      payP.catch(softFail('parent feed: payments', { rows: [] })),
+      resP.catch(softFail('parent feed: results', { rows: [] })),
+      annP.catch(softFail('parent feed: announcements', { rows: [] })),
     ]);
 
     const feed = [];
