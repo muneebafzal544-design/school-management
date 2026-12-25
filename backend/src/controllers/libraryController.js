@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -18,7 +19,7 @@ const getSummary = async (_req, res) => {
         (SELECT COUNT(*)::int       FROM book_copies   WHERE status = 'issued')                                 AS issued_copies,
         (SELECT COUNT(*)::int       FROM book_issues   WHERE status IN ('issued','overdue'))                    AS active_issues,
         (SELECT COUNT(*)::int       FROM book_issues
-         WHERE return_date IS NULL AND due_date < CURRENT_DATE
+         WHERE return_date IS NULL AND due_date < (NOW() AT TIME ZONE 'Asia/Karachi')::date
            AND status IN ('issued','overdue'))                                                                   AS overdue_count,
         (SELECT COALESCE(SUM(fine_amount),0) FROM library_fines WHERE paid_status = TRUE)                       AS fines_collected,
         (SELECT COALESCE(SUM(fine_amount),0) FROM library_fines WHERE paid_status = FALSE)                      AS fines_pending,
@@ -294,7 +295,7 @@ const issueBook = async (req, res) => {
       return res.status(404).json({ success: false, message: `${borrower_type} not found` });
     }
 
-    const issueDt = issue_date || new Date().toISOString().slice(0, 10);
+    const issueDt = issue_date || todayPK();
     const dueDt   = due_date  || (() => {
       const d = new Date(); d.setDate(d.getDate() + DEFAULT_LOAN_DAYS);
       return d.toISOString().slice(0, 10);
@@ -394,7 +395,7 @@ const getIssues = async (req, res) => {
     const push = (v) => { p.push(v); return `$${p.length}`; };
 
     if (status === 'overdue') {
-      conditions.push(`bi.return_date IS NULL AND bi.due_date < CURRENT_DATE`);
+      conditions.push(`bi.return_date IS NULL AND bi.due_date < (NOW() AT TIME ZONE 'Asia/Karachi')::date`);
     } else if (status === 'active') {
       conditions.push(`bi.status IN ('issued','overdue')`);
     } else if (status && status !== 'all') {
@@ -424,9 +425,9 @@ const getIssues = async (req, res) => {
           ELSE t.subject
         END AS borrower_class_dept,
         -- Real-time overdue calculation
-        GREATEST(0, (CURRENT_DATE - bi.due_date))::int  AS days_overdue,
+        GREATEST(0, ((NOW() AT TIME ZONE 'Asia/Karachi')::date - bi.due_date))::int  AS days_overdue,
         CASE
-          WHEN bi.return_date IS NULL AND bi.due_date < CURRENT_DATE THEN 'overdue'
+          WHEN bi.return_date IS NULL AND bi.due_date < (NOW() AT TIME ZONE 'Asia/Karachi')::date THEN 'overdue'
           ELSE bi.status
         END AS computed_status,
         lf.id           AS fine_id,
@@ -547,7 +548,7 @@ const getBorrowingHistory = async (req, res) => {
         COALESCE(s.full_name, t.full_name)            AS borrower_name,
         COALESCE(s.roll_number::text, t.phone)       AS borrower_code,
         CASE bi.borrower_type WHEN 'student' THEN cl.name ELSE t.subject END AS borrower_class_dept,
-        GREATEST(0,(COALESCE(bi.return_date, CURRENT_DATE) - bi.due_date))::int AS late_days,
+        GREATEST(0,(COALESCE(bi.return_date, (NOW() AT TIME ZONE 'Asia/Karachi')::date) - bi.due_date))::int AS late_days,
         lf.fine_amount, lf.paid_status AS fine_paid
       FROM book_issues bi
       JOIN book_copies  cop ON cop.id  = bi.book_copy_id

@@ -52,7 +52,7 @@ async function getTodaySubstitutions(req, res) {
      JOIN users ot   ON ot.id = s.original_teacher_id
      JOIN users st   ON st.id = s.substitute_teacher_id
      JOIN classes c  ON c.id  = s.class_id
-     WHERE s.date = CURRENT_DATE
+     WHERE s.date = (NOW() AT TIME ZONE 'Asia/Karachi')::date
      ORDER BY s.period ASC NULLS LAST, s.created_at DESC`
   );
   res.json({ success: true, data: rows });
@@ -150,18 +150,18 @@ async function deleteSubstitution(req, res) {
 async function getSummary(req, res) {
   const { rows: thisWeek } = await db.query(
     `SELECT COUNT(*) AS count FROM substitutions
-     WHERE date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '7 days'`
+     WHERE date BETWEEN (NOW() AT TIME ZONE 'Asia/Karachi')::date AND (NOW() AT TIME ZONE 'Asia/Karachi')::date + INTERVAL '7 days'`
   );
   const { rows: byStatus } = await db.query(
     `SELECT status, COUNT(*) AS count FROM substitutions
-     WHERE date >= CURRENT_DATE - INTERVAL '30 days'
+     WHERE date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '30 days'
      GROUP BY status`
   );
   const { rows: topOriginal } = await db.query(
     `SELECT u.id, u.name, COUNT(*) AS absences
      FROM substitutions s
      JOIN users u ON u.id = s.original_teacher_id
-     WHERE s.date >= CURRENT_DATE - INTERVAL '90 days'
+     WHERE s.date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '90 days'
      GROUP BY u.id, u.name ORDER BY absences DESC LIMIT 5`
   );
   res.json({
@@ -193,7 +193,7 @@ async function getSuggestedSubstitutes(req, res) {
      FROM users u
      LEFT JOIN teachers t ON t.id = u.entity_id
      LEFT JOIN substitutions s ON s.substitute_teacher_id = u.id
-         AND s.date >= CURRENT_DATE - INTERVAL '30 days'
+         AND s.date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '30 days'
          AND s.status != 'declined'
     WHERE u.role = 'teacher'
       AND u.is_active = TRUE

@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { isPortalUser } = require('../middleware/ownership');
 const { serverErr } = require('../utils/serverErr');
@@ -100,7 +101,7 @@ const getExamById = async (req, res) => {
 // POST /api/exams
 const createExam = async (req, res) => {
   try {
-    const { exam_name, exam_type = 'other', academic_year = '2024-25', start_date, end_date, status = 'scheduled' } = req.body;
+    const { exam_name, exam_type = 'other', academic_year = await defaultAcademicYear(), start_date, end_date, status = 'scheduled' } = req.body;
     if (!exam_name || !start_date || !end_date)
       return res.status(400).json({ success: false, message: 'exam_name, start_date, and end_date are required' });
 

@@ -10,7 +10,8 @@ import { getClassStudentsAttendance } from '../api/attendance';
 import { qrScanAttendance } from '../api/attendance';
 import { useClasses } from '../hooks/useReferenceData';
 
-const today = () => new Date().toISOString().slice(0, 10);
+import { todayISO } from '../utils/dates';
+const today = () => todayISO();
 const SCAN_STATUS = {
   marked:    { icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800', label: 'Marked Present' },
   duplicate: { icon: AlertTriangle, color: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800', label: 'Already Present' },

@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool  = require('../db');
 const cache = require('../utils/cache');
 const { serverErr } = require('../utils/serverErr');
@@ -92,7 +93,7 @@ const createClass = async (req, res) => {
     const { rows } = await pool.query(
       `INSERT INTO classes (name, grade, section, academic_year, room_number, capacity, teacher_id, description, status)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
-      [name, grade, section, academic_year || '2024-25', room_number || null, capacity || 40, teacher_id || null, description || null, status || 'active']
+      [name, grade, section, academic_year || await defaultAcademicYear(), room_number || null, capacity || 40, teacher_id || null, description || null, status || 'active']
     );
 
     // Keep teacher_classes in sync: add class_teacher role row

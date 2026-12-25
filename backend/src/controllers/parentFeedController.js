@@ -56,7 +56,7 @@ const getParentFeed = async (req, res) => {
        FROM attendance a
        JOIN students s ON s.id = a.entity_id
        WHERE a.entity_type = 'student' AND a.entity_id = $1 AND a.period_id IS NULL
-         AND a.date >= CURRENT_DATE - INTERVAL '14 days'
+         AND a.date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '14 days'
        ORDER BY a.date DESC
        LIMIT 30`,
       [studentId],

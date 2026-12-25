@@ -36,6 +36,7 @@ import { getClassSubjects } from '../api/subjects';
 import { useAuth }     from '../context/AuthContext';
 import { useClasses, useSubjects } from '../hooks/useReferenceData';
 
+import { todayISO, currentAcademicYear } from '../utils/dates';
 // ─────────────────────────────────────────────────────────────
 //  Constants & helpers
 // ─────────────────────────────────────────────────────────────
@@ -337,9 +338,9 @@ function ExamCard({ exam, onEdit, onDelete, onStatusChange }) {
 }
 
 function ExamFormModal({ initial, onClose, onSaved }) {
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayISO();
   const [form, setForm] = useState({
-    exam_name: '', exam_type: 'midterm', academic_year: '2024-25',
+    exam_name: '', exam_type: 'midterm', academic_year: currentAcademicYear(),
     start_date: today, end_date: today, status: 'scheduled',
     ...initial,
   });
@@ -1382,7 +1383,7 @@ const SECTION_META = {
   long:  { label: 'Section C — Long Questions',   color: '#10b981', bg: '#f0fdf4' },
 };
 
-const BLANK_PAPER = { title: '', subject: '', class_name: '', exam_id: '', academic_year: '2025-26', total_marks: 100, duration_mins: 180, paper_date: '', instructions: '', note: '', teacher_id: '' };
+const BLANK_PAPER = { title: '', subject: '', class_name: '', exam_id: '', academic_year: currentAcademicYear(), total_marks: 100, duration_mins: 180, paper_date: '', instructions: '', note: '', teacher_id: '' };
 
 // Shared input/select className used throughout the tab
 const INPUT_CLS = 'w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-400/30';

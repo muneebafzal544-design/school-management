@@ -21,12 +21,13 @@ import {
 } from '../api/library';
 import { useStudentsPicker } from '../hooks/useReferenceData';
 
+import { todayISO } from '../utils/dates';
 /* ─── helpers ─────────────────────────────────────────────────── */
 const fmtDate = (d) => {
   if (!d) return '—';
   return new Date(d).toLocaleDateString('en-PK', { day: '2-digit', month: 'short', year: 'numeric' });
 };
-const today  = () => new Date().toISOString().slice(0, 10);
+const today  = () => todayISO();
 const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
 const ISSUE_STATUS = {

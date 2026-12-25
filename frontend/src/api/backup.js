@@ -1,5 +1,6 @@
 import api from './axios';
 
+import { todayISO } from '../utils/dates';
 /**
  * Download a full JSON backup of all school data.
  * Triggers a file download in the browser.
@@ -9,7 +10,7 @@ export async function downloadBackup() {
 
   // Build a filename from the Content-Disposition header if present,
   // otherwise use today's date.
-  let filename = `schoolms-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  let filename = `schoolms-backup-${todayISO()}.json`;
   const cd = res.headers['content-disposition'];
   if (cd) {
     const match = cd.match(/filename="?([^"]+)"?/);

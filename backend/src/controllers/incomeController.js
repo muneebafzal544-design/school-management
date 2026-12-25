@@ -1,3 +1,4 @@
+const { nowPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -249,7 +250,7 @@ const getSummary = async (req, res) => {
 // Returns monthly income + expenses for the year (for the comparison chart)
 const getMonthlyReport = async (req, res) => {
   try {
-    const { year = new Date().getFullYear() } = req.query;
+    const { year = nowPK().year } = req.query;
 
     const [incRows, expRows] = await Promise.all([
       pool.query(

@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 const { logAction } = require('../middleware/auditLog');
@@ -109,7 +110,7 @@ const exportBackup = async (req, res) => {
       req,
     }).catch(() => {});
 
-    const date = new Date().toISOString().slice(0, 10);
+    const date = todayPK();
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Content-Disposition', `attachment; filename="schoolms-backup-${date}.json"`);
     return res.json(backup);

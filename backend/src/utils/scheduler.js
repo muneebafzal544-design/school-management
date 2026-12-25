@@ -7,6 +7,7 @@
  *   2. Purge login_attempts older than 30 days (every 24 hours)
  */
 
+const { nowPK } = require('./pkTime');
 const pool = require('../db');
 const {
   runAttendanceInsights,
@@ -59,7 +60,7 @@ async function dailyAttendanceCheck() {
 /** Monthly fee generation — runs every hour; only creates invoices on 1st of month */
 async function monthlyFeeCheck() {
   try {
-    if (new Date().getDate() !== 1) return;
+    if (nowPK().day !== 1) return;
     const { created } = await runMonthlyFeeGeneration();
     if (created > 0) console.log(`[scheduler] Monthly fees: ${created} invoice(s) generated.`);
   } catch (err) { console.error('[scheduler] monthlyFeeCheck error:', err.message); }
@@ -76,7 +77,7 @@ async function dailyFeeReminders() {
 /** Weekly defaulter report — runs every 24h; only emails on Monday */
 async function weeklyDefaulterReport() {
   try {
-    if (new Date().getDay() !== 1) return; // 1 = Monday
+    if (nowPK().dow !== 1) return; // 1 = Monday
     const { sent, count } = await runFeeDefaulterReport();
     if (sent) console.log(`[scheduler] Defaulter report: sent for ${count} student(s).`);
   } catch (err) { console.error('[scheduler] defaulterReport error:', err.message); }
@@ -85,7 +86,7 @@ async function weeklyDefaulterReport() {
 /** Weekly risk score recalculation — runs every 24h; only calculates on Sunday */
 async function weeklyRiskRecalculation() {
   try {
-    if (new Date().getDay() !== 0) return; // 0 = Sunday
+    if (nowPK().dow !== 0) return; // 0 = Sunday
     const result = await recalculateRiskScores();
     console.log(`[scheduler] Risk scores recalculated: ${result?.updated ?? 0} student(s) updated.`);
   } catch (err) { console.error('[scheduler] riskRecalculation error:', err.message); }

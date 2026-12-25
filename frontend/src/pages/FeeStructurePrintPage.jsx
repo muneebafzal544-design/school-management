@@ -4,6 +4,7 @@ import { Printer, GraduationCap } from 'lucide-react';
 import { getFeeStructures } from '../api/fees';
 import { useClasses, useSettings } from '../hooks/useReferenceData';
 
+import { currentAcademicYear } from '../utils/dates';
 const PKR = (n) => Number(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
 const CAT_LABEL = { admission: 'Admission', monthly: 'Monthly', one_time: 'One-Time' };
@@ -11,7 +12,7 @@ const CAT_ORDER = ['monthly', 'admission', 'one_time'];
 
 export default function FeeStructurePrintPage() {
   const [params]   = useSearchParams();
-  const year       = params.get('year') || '2024-25';
+  const year       = params.get('year') || currentAcademicYear();
   const classParam = params.get('class_id') || '';
 
   const [structures, setStructures] = useState([]);

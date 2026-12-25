@@ -1,3 +1,5 @@
+const { todayPK } = require('../utils/pkTime');
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -109,7 +111,7 @@ const createSale = async (req, res) => {
       `INSERT INTO canteen_sales (item_id, item_name, quantity, unit_price, total_amount, sale_date, academic_year, notes)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
       [item_id || null, item_name, quantity || 1, unit_price, total_amount,
-       sale_date || null, academic_year || '2024-25', notes || null],
+       sale_date || null, academic_year || await defaultAcademicYear(), notes || null],
     );
     const sale = saleRows[0];
 
@@ -123,8 +125,8 @@ const createSale = async (req, res) => {
     const { rows: incomeRows } = await client.query(
       `INSERT INTO income_entries (category_id, title, amount, income_date, description, academic_year)
        VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-      [categoryId, `Canteen sale: ${item_name}`, total_amount, sale.sale_date || new Date().toISOString().slice(0, 10),
-       `Canteen sale: ${item_name}`, academic_year || '2024-25'],
+      [categoryId, `Canteen sale: ${item_name}`, total_amount, sale.sale_date || todayPK(),
+       `Canteen sale: ${item_name}`, academic_year || await defaultAcademicYear()],
     );
     const incomeEntryId = incomeRows[0]?.id || null;
 

@@ -5,6 +5,8 @@
  * collection targets, per-collector report, QR receipt data.
  */
 
+const { todayPK } = require('../utils/pkTime');
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool      = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -203,7 +205,7 @@ const runLateFeeEngine = async (req, res) => {
 // GET /fees/policy/:year
 const getFeePolicy = async (req, res) => {
   try {
-    const year = req.params.year || '2024-25';
+    const year = req.params.year || await defaultAcademicYear();
     const { rows } = await pool.query(
       'SELECT * FROM fee_policy WHERE academic_year=$1', [year]
     );
@@ -420,8 +422,8 @@ const getRevenueTrend = async (req, res) => {
 // GET /fees/analytics/class-comparison?billing_month=YYYY-MM
 const getClassComparison = async (req, res) => {
   try {
-    const { billing_month, academic_year = '2024-25' } = req.query;
-    const month = billing_month || new Date().toISOString().slice(0, 7);
+    const { billing_month, academic_year = await defaultAcademicYear() } = req.query;
+    const month = billing_month || todayPK().slice(0, 7);
 
     const { rows } = await pool.query(
       `SELECT
@@ -565,7 +567,7 @@ const getForecast = async (req, res) => {
 const getDefaulterHeatmap = async (req, res) => {
   try {
     const { billing_month } = req.query;
-    const month = billing_month || new Date().toISOString().slice(0, 7);
+    const month = billing_month || todayPK().slice(0, 7);
 
     const { rows } = await pool.query(
       `SELECT
@@ -803,7 +805,7 @@ const getDefaultersList = async (req, res) => {
          COUNT(fi.id)::INT                                                                AS invoice_count,
          COALESCE(SUM(fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount), 0) AS total_owed,
          MIN(fi.due_date)                                                                  AS oldest_due_date,
-         CURRENT_DATE - MIN(fi.due_date)                                                  AS days_overdue,
+         (NOW() AT TIME ZONE 'Asia/Karachi')::date - MIN(fi.due_date)                                                  AS days_overdue,
          (SELECT action_type FROM fee_defaulter_actions da2
           WHERE da2.student_id = s.id ORDER BY da2.taken_at DESC LIMIT 1)                AS last_action,
          (SELECT taken_at FROM fee_defaulter_actions da3
@@ -815,7 +817,7 @@ const getDefaultersList = async (req, res) => {
          ${filters}
        GROUP BY s.id, s.full_name, s.roll_number, s.father_phone, s.guardian_phone, c.name, c.grade, c.section
        HAVING COALESCE(SUM(fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount), 0) > 0
-         ${days_overdue ? `AND (CURRENT_DATE - MIN(fi.due_date)) >= ${parseInt(days_overdue)}` : ''}
+         ${days_overdue ? `AND ((NOW() AT TIME ZONE 'Asia/Karachi')::date - MIN(fi.due_date)) >= ${parseInt(days_overdue)}` : ''}
        ORDER BY total_owed DESC, days_overdue DESC NULLS LAST`,
       p
     );
@@ -896,7 +898,7 @@ const rolloverFeeStructures = async (req, res) => {
 // GET /fees/targets?month=YYYY-MM
 const getCollectionTargets = async (req, res) => {
   try {
-    const { month = new Date().toISOString().slice(0, 7) } = req.query;
+    const { month = todayPK().slice(0, 7) } = req.query;
     const { rows } = await pool.query(
       `SELECT fct.*, c.name AS class_name, c.grade, c.section
        FROM fee_collection_targets fct
@@ -912,7 +914,7 @@ const getCollectionTargets = async (req, res) => {
 // POST /fees/targets  { class_id, month, target_amount, academic_year }
 const setCollectionTarget = async (req, res) => {
   try {
-    const { class_id, month, target_amount, academic_year = '2024-25' } = req.body;
+    const { class_id, month, target_amount, academic_year = await defaultAcademicYear() } = req.body;
     if (!class_id || !month || !target_amount)
       return res.status(400).json({ success: false, message: 'class_id, month, target_amount required' });
 
@@ -946,7 +948,7 @@ const deleteCollectionTarget = async (req, res) => {
 // GET /fees/reports/collector?date=YYYY-MM-DD
 const getCollectorReport = async (req, res) => {
   try {
-    const { date = new Date().toISOString().slice(0, 10) } = req.query;
+    const { date = todayPK() } = req.query;
     const { rows } = await pool.query(
       `SELECT
          COALESCE(t.full_name, 'Self / Walk-in') AS collector_name,

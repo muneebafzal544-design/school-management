@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { isPortalUser, ownClassFilter } = require('../middleware/ownership');
 const { serverErr } = require('../utils/serverErr');
@@ -57,7 +58,7 @@ const createHomework = async (req, res) => {
       INSERT INTO homework (class_id, subject_id, teacher_id, title, description, due_date, academic_year)
       VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *
     `, [class_id||null, subject_id||null, teacher_id||null, title.trim(),
-        description||null, due_date, academic_year||'2024-25']);
+        description||null, due_date, academic_year||await defaultAcademicYear()]);
     res.status(201).json({ success: true, data: rows[0], message: 'Homework assigned' });
   } catch (err) { serverErr(res, err); }
 };

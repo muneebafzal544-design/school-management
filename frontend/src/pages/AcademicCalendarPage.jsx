@@ -9,6 +9,7 @@ import Layout   from '../components/layout/Layout';
 import { useAuth } from '../context/AuthContext';
 import { getEvents, seedNationalHolidays, seedIslamicHolidays } from '../api/events';
 
+import { currentAcademicYear } from '../utils/dates';
 /* ── Event type config ─────────────────────────────────────────────────── */
 const EVENT_TYPES = [
   { value: 'general',  label: 'General',   color: '#2563eb', Icon: Star        },
@@ -78,7 +79,7 @@ export default function AcademicCalendarPage() {
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     try {
-      const params = { academic_year: '2024-25' };
+      const params = { academic_year: currentAcademicYear() };
       if (typeFilt) params.type = typeFilt;
       const r = await getEvents(params);
       setEvents(Array.isArray(r.data) ? r.data : []);

@@ -1,5 +1,6 @@
 'use strict';
 
+const { todayPK } = require('../utils/pkTime');
 const pool       = require('../db');
 const AppError   = require('../utils/AppError');
 const { serverErr } = require('../utils/serverErr');
@@ -229,13 +230,13 @@ const list = async (req, res) => {
 
 // ── Internal: record payment in fee_payments after successful gateway callback ─
 async function _recordPaymentFromGateway(client, op, gateway, gatewayTxnId) {
-  const ym = new Date().toISOString().slice(0, 7).replace('-', '');
+  const ym = todayPK().slice(0, 7).replace('-', '');
   const receiptNo = `${gateway === 'jazzcash' ? 'JC' : 'EP'}-${ym}-${String(op.id).padStart(5, '0')}`;
 
   await client.query(
     `INSERT INTO fee_payments
        (invoice_id, student_id, amount, payment_date, payment_method, transaction_ref, receipt_no)
-     VALUES ($1,$2,$3,CURRENT_DATE,'online',$4,$5)
+     VALUES ($1,$2,$3,(NOW() AT TIME ZONE 'Asia/Karachi')::date,'online',$4,$5)
      ON CONFLICT DO NOTHING`,
     [op.invoice_id, op.student_id, op.amount, gatewayTxnId, receiptNo]
   );

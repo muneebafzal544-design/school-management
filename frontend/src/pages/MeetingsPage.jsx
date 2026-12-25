@@ -15,12 +15,13 @@ const MEETING_TABS = [
 ];
 import { getTeachers } from '../api/teachers';
 import { getStudents } from '../api/students';
+import { todayISO } from '../utils/dates';
 import {
   createSlots, getSlots, deleteSlot,
   bookSlot, getBookings, cancelBooking,
 } from '../api/meetings';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayISO();
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const inp    = INPUT_CLS;
 const selCls = SELECT_CLS;

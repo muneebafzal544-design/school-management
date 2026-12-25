@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -23,7 +24,7 @@ const createSlots = async (req, res) => {
         `INSERT INTO meeting_slots (teacher_id, slot_date, start_time, end_time, duration_min, location, academic_year)
          VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
         [teacher_id, slot_date, start_time, end_time, duration_min || 15,
-         location || null, academic_year || '2024-25'],
+         location || null, academic_year || await defaultAcademicYear()],
       );
       inserted.push(rows[0]);
     }

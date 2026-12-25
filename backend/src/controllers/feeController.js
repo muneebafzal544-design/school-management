@@ -1,3 +1,5 @@
+const { todayPK } = require('../utils/pkTime');
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool     = require('../db');
 const AppError = require('../utils/AppError');
 const { invalidateDashboard, remember, del: cacheDelete } = require('../utils/cache');
@@ -21,11 +23,11 @@ function calcStatus(totalAmount, discountAmount, fineAmount, paidAmount, dueDate
 }
 
 function invoiceNo(month, id) {
-  const ym = month ? month.replace('-', '') : new Date().toISOString().slice(0, 7).replace('-', '');
+  const ym = month ? month.replace('-', '') : todayPK().slice(0, 7).replace('-', '');
   return `INV-${ym}-${String(id).padStart(5, '0')}`;
 }
 function receiptNo(id) {
-  const ym = new Date().toISOString().slice(0, 7).replace('-', '');
+  const ym = todayPK().slice(0, 7).replace('-', '');
   return `REC-${ym}-${String(id).padStart(5, '0')}`;
 }
 
@@ -93,7 +95,7 @@ const deleteFeeHead = async (req, res) => {
 const getFeeStructures = async (req, res) => {
   try {
     const { class_id, academic_year, category } = req.query;
-    const year = academic_year || '2024-25';
+    const year = academic_year || await defaultAcademicYear();
     const cacheKey = `fee:structures:${class_id || 'all'}:${year}:${category || 'all'}`;
 
     const rows = await remember(cacheKey, 300, async () => {
@@ -123,7 +125,7 @@ const upsertFeeStructure = async (req, res) => {
     if (!fee_head_id || amount === undefined) {
       return res.status(400).json({ success: false, message: 'fee_head_id and amount required' });
     }
-    const year = academic_year || '2024-25';
+    const year = academic_year || await defaultAcademicYear();
     const { rows } = await pool.query(
       `INSERT INTO fee_structures (fee_head_id, class_id, grade, amount, academic_year)
        VALUES ($1,$2,$3,$4,$5)
@@ -275,7 +277,7 @@ const createInvoice = async (req, res) => {
     }
 
     const total = validItems.reduce((s, it) => s + parseFloat(it.amount), 0);
-    const year  = academic_year || '2024-25';
+    const year  = academic_year || await defaultAcademicYear();
 
     const { rows: inv } = await client.query(
       `INSERT INTO fee_invoices
@@ -310,7 +312,7 @@ const generateMonthlyFees = async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const year = academic_year || '2024-25';
+    const year = academic_year || await defaultAcademicYear();
 
     const { rows: students } = await client.query(
       student_id
@@ -509,7 +511,7 @@ const generateAdmissionInvoice = async (req, res) => {
     await client.query('BEGIN');
     const studentId = req.params.studentId;
     const { academic_year, due_date, notes } = req.body;
-    const year = academic_year || '2024-25';
+    const year = academic_year || await defaultAcademicYear();
 
     // Check student
     const { rows: stuRows } = await client.query(
@@ -653,7 +655,7 @@ const recordPayment = async (req, res) => {
          bank_name, transaction_ref, collected_by, remarks)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
       [invoice_id, inv.student_id, pay,
-       payment_date || new Date().toISOString().slice(0, 10),
+       payment_date || todayPK(),
        payment_method || 'cash', bank_name || null,
        transaction_ref || null, collected_by || null, remarks || null]
     );
@@ -691,7 +693,7 @@ const recordPayment = async (req, res) => {
       total_paid:     newPaid,
       status:         newStatus,
       payment_method: payment_method || 'cash',
-      payment_date:   payment_date || new Date().toISOString().slice(0, 10),
+      payment_date:   payment_date || todayPK(),
       receipt_no:     rno,
     }).catch(() => {});
 
@@ -792,7 +794,7 @@ const voidPayment = async (req, res) => {
 const getMonthlySummary = async (req, res) => {
   try {
     const { month_from, month_to, class_id } = req.query;
-    const mFrom = month_from || new Date().toISOString().slice(0, 7);
+    const mFrom = month_from || todayPK().slice(0, 7);
     const mTo   = month_to   || mFrom;
     const p = [mFrom, mTo];
     let classFilter = '';
@@ -992,7 +994,7 @@ const exportCSV = async (req, res) => {
 // GET /api/fees/dashboard-stats
 const getDashboardStats = async (req, res) => {
   try {
-    const currentMonth = new Date().toISOString().slice(0, 7);
+    const currentMonth = todayPK().slice(0, 7);
     // 12-month window: current month back 11 months (uses billing_month index)
     const windowStart = new Date();
     windowStart.setMonth(windowStart.getMonth() - 11);
@@ -1228,7 +1230,7 @@ const getReceiptPrint = async (req, res) => {
 // ═══════════════════════════════════════════════════════════════
 const getByClassReport = async (req, res) => {
   try {
-    const { billing_month, academic_year = '2024-25', invoice_type } = req.query;
+    const { billing_month, academic_year = await defaultAcademicYear(), invoice_type } = req.query;
     const conditions = [`fi.status != 'cancelled'`, `fi.academic_year = $1`];
     const values = [academic_year];
     const push = (v) => { values.push(v); return `$${values.length}`; };
@@ -1289,7 +1291,7 @@ const getByClassReport = async (req, res) => {
 // ═══════════════════════════════════════════════════════════════
 const getDailyReport = async (req, res) => {
   try {
-    const { month = new Date().toISOString().slice(0, 7), class_id } = req.query;
+    const { month = todayPK().slice(0, 7), class_id } = req.query;
     const [yr, mo] = month.split('-');
     const dateFrom = `${yr}-${mo}-01`;
     const dateTo   = new Date(Number(yr), Number(mo), 0).toISOString().slice(0, 10);
@@ -1411,7 +1413,7 @@ const applyLateFees = async (req, res) => {
       return res.status(400).json({ success: false, message: 'late_fee_value must be > 0' });
     }
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayPK();
     const p = [today];
     let q = `
       SELECT fi.id, fi.total_amount, fi.fine_amount, fi.discount_amount, fi.paid_amount
@@ -1464,7 +1466,7 @@ const bulkRecordPayments = async (req, res) => {
     if (!Array.isArray(invoice_ids) || invoice_ids.length === 0)
       return res.status(400).json({ success: false, message: 'invoice_ids required' });
 
-    const date = payment_date || new Date().toISOString().slice(0, 10);
+    const date = payment_date || todayPK();
 
     // Fetch payable invoices
     const { rows: invoices } = await client.query(
@@ -1799,7 +1801,7 @@ const exportFeesExcel = async (req, res, next) => {
       ],
       rows,
     });
-    return sendWorkbook(res, wb, `fees_${billing_month || 'all'}_${new Date().toISOString().slice(0,10)}.xlsx`);
+    return sendWorkbook(res, wb, `fees_${billing_month || 'all'}_${todayPK()}.xlsx`);
   } catch (err) {
     next(err);
   }
@@ -1819,7 +1821,7 @@ const sendFeeReminders = async (req, res) => {
   const { channel = 'both', status = 'both' } = req.body;
   const client = await pool.connect();
   try {
-    const today   = new Date().toISOString().slice(0, 10);
+    const today   = todayPK();
     const in3days = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
 
     const statusFilter =
@@ -1847,7 +1849,7 @@ const sendFeeReminders = async (req, res) => {
       // ── Email ────────────────────────────────────────────────
       if (['email', 'both'].includes(channel) && inv.parent_email) {
         const { rows: logRows } = await client.query(
-          `SELECT id FROM fee_reminder_log WHERE invoice_id = $1 AND channel = 'email' AND sent_date = CURRENT_DATE`,
+          `SELECT id FROM fee_reminder_log WHERE invoice_id = $1 AND channel = 'email' AND sent_date = (NOW() AT TIME ZONE 'Asia/Karachi')::date`,
           [inv.id]
         );
         if (logRows.length === 0) {
@@ -1872,7 +1874,7 @@ const sendFeeReminders = async (req, res) => {
       // ── SMS ──────────────────────────────────────────────────
       if (['sms', 'both'].includes(channel) && inv.parent_phone) {
         const { rows: logRows } = await client.query(
-          `SELECT id FROM fee_reminder_log WHERE invoice_id = $1 AND channel = 'sms' AND sent_date = CURRENT_DATE`,
+          `SELECT id FROM fee_reminder_log WHERE invoice_id = $1 AND channel = 'sms' AND sent_date = (NOW() AT TIME ZONE 'Asia/Karachi')::date`,
           [inv.id]
         );
         if (logRows.length === 0) {

@@ -162,7 +162,7 @@ async function getUpcomingInstallments(req, res) {
      JOIN students s       ON s.id   = inv.student_id
      LEFT JOIN classes c   ON c.id   = s.class_id
      WHERE fi.status IN ('unpaid','partial')
-       AND fi.due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + $1::int
+       AND fi.due_date BETWEEN (NOW() AT TIME ZONE 'Asia/Karachi')::date AND (NOW() AT TIME ZONE 'Asia/Karachi')::date + $1::int
      ORDER BY fi.due_date, s.full_name`,
     [+days]
   );
@@ -174,7 +174,7 @@ async function getOverdueInstallments(req, res) {
   const { rows } = await db.query(
     `UPDATE fee_installments
      SET status = 'overdue'
-     WHERE status = 'unpaid' AND due_date < CURRENT_DATE
+     WHERE status = 'unpaid' AND due_date < (NOW() AT TIME ZONE 'Asia/Karachi')::date
      RETURNING *`
   );
   // Now fetch all overdue

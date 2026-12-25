@@ -7,14 +7,16 @@
  *   4. Weekly fee defaulter report email to admin
  */
 
+const { todayPK } = require('../utils/pkTime');
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { sendMail } = require('../utils/mailer');
 const { sendTemplate } = require('./whatsappService');
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
-function today()     { return new Date().toISOString().slice(0, 10); }
-function thisMonth() { return new Date().toISOString().slice(0, 7); }
+function today()     { return todayPK(); }
+function thisMonth() { return todayPK().slice(0, 7); }
 
 /** Insert a notification row (fire-and-forget safe) */
 async function notify(client, { userId, title, message, type = 'info', link = null }) {
@@ -58,7 +60,7 @@ async function getAttendanceInsights({ threshold = 75 } = {}) {
         AND a.status = 'absent'
         AND a.period_id IS NULL
         AND a.date >= (
-          SELECT COALESCE(MAX(a2.date), CURRENT_DATE - INTERVAL '30 days')
+          SELECT COALESCE(MAX(a2.date), (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '30 days')
           FROM attendance a2
           WHERE a2.entity_id = a.entity_id
             AND a2.entity_type = 'student'
@@ -142,7 +144,7 @@ async function runAttendanceInsights() {
  */
 async function runMonthlyFeeGeneration({ billing_month, academic_year } = {}) {
   const month = billing_month || thisMonth();
-  const year  = academic_year || '2024-25';
+  const year  = academic_year || await defaultAcademicYear();
 
   // Get all active students with a class
   const { rows: students } = await pool.query(
@@ -253,14 +255,14 @@ async function runFeeReminders() {
     SELECT
       fi.id, fi.student_id, fi.billing_month, fi.total_amount, fi.due_date,
       fi.status,
-      CURRENT_DATE - fi.due_date AS days_overdue,
+      (NOW() AT TIME ZONE 'Asia/Karachi')::date - fi.due_date AS days_overdue,
       s.full_name, s.father_name, s.father_phone,
       c.name AS class_name, c.section AS class_section
     FROM fee_invoices fi
     JOIN students s ON s.id = fi.student_id
     LEFT JOIN classes c ON c.id = fi.class_id
     WHERE fi.status IN ('unpaid','partial')
-      AND fi.due_date < CURRENT_DATE
+      AND fi.due_date < (NOW() AT TIME ZONE 'Asia/Karachi')::date
       AND fi.invoice_type = 'monthly'
     ORDER BY days_overdue DESC
   `);

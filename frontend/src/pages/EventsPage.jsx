@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../components/ui/Modal';
 import { INPUT_CLS, SELECT_CLS } from '../components/ui/Input';
 import { getEvents, createEvent, updateEvent, deleteEvent } from '../api/events';
 
+import { currentAcademicYear } from '../utils/dates';
 const EVENT_TYPES = [
   { value: 'general',   label: 'General',    color: '#2563eb' },
   { value: 'exam',      label: 'Exam',       color: '#dc2626' },
@@ -132,7 +133,7 @@ export default function EventsPage() {
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     try {
-      const params = { academic_year: '2024-25' };
+      const params = { academic_year: currentAcademicYear() };
       if (typeFilt) params.type = typeFilt;
       const r = await getEvents(params);
       setEvents(Array.isArray(r.data) ? r.data : []);

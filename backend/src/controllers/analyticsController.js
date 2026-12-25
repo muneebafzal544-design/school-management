@@ -1,3 +1,4 @@
+const { nowPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -252,7 +253,7 @@ const getTeacherMetrics = async (req, res) => {
 // ══════════════════════════════════════════════════════════════
 const getFinancialAnalytics = async (req, res) => {
   try {
-    const year = parseInt(req.query.year) || new Date().getFullYear();
+    const year = parseInt(req.query.year) || nowPK().year;
     const start = `${year}-01-01`;
     const end   = `${year}-12-31`;
     const prevStart = `${year - 1}-01-01`;
@@ -409,7 +410,7 @@ const getFinancialAnalytics = async (req, res) => {
 // ══════════════════════════════════════════════════════════════
 const getAnnualReport = async (req, res) => {
   try {
-    const year = parseInt(req.query.year) || new Date().getFullYear();
+    const year = parseInt(req.query.year) || nowPK().year;
     const start = `${year}-01-01`;
     const end   = `${year}-12-31`;
 

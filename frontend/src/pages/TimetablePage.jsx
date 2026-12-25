@@ -6,6 +6,7 @@ import { getPeriods, createPeriod, updatePeriod, deletePeriod, getTimetable, ups
 import { getTeachers } from '../api/teachers';
 import { useClasses } from '../hooks/useReferenceData';
 
+import { yearShift, currentAcademicYear } from '../utils/dates';
 const DAYS = [
   { num: 1, label: 'Monday',    short: 'Mon' },
   { num: 2, label: 'Tuesday',   short: 'Tue' },
@@ -15,7 +16,7 @@ const DAYS = [
   { num: 6, label: 'Saturday',  short: 'Sat' },
 ];
 
-const ACADEMIC_YEARS = ['2024-25', '2025-26', '2026-27'];
+const ACADEMIC_YEARS = [-1, 0, 1].map(yearShift);
 
 const SUBJECT_COLORS = [
   { bg: '#eff6ff', text: '#1d4ed8', border: '#bfdbfe' },
@@ -299,7 +300,7 @@ export default function TimetablePage() {
   const [conflicts,     setConflicts]     = useState([]);   // double-booked slots
 
   const [selectedClass, setSelectedClass] = useState('');
-  const [academicYear,  setAcademicYear]  = useState('2024-25');
+  const [academicYear,  setAcademicYear]  = useState(currentAcademicYear);
 
   const [loading,       setLoading]       = useState(false);
   const [tab,           setTab]           = useState('grid'); // 'grid' | 'periods'

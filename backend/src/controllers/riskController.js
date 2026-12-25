@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const { calculateRisk, recalculateAll } = require('../services/riskEngine');
 const db = require('../db');
 const AppError = require('../utils/AppError');
@@ -74,7 +75,7 @@ async function addIntervention(req, res) {
      RETURNING *`,
     [
       student_id,
-      contact_date || new Date().toISOString().slice(0, 10),
+      contact_date || todayPK(),
       method || 'call',
       contacted_by?.trim() || null,
       notes.trim(),

@@ -56,6 +56,21 @@ async function api(method, path, body, token = T) {
   r = await api('DELETE', '/expenses/' + eid); ok(r.s === 200, 'expense delete', r.j);
   r = await api('GET', '/expenses/' + eid); ok(r.s === 404 || (r.d && !r.d.id), 'expense gone', r.s);
 
+
+  // default academic year / Pakistan date
+  const expYear = (() => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit' }).format(new Date()).split('-').map(Number); const st = p[1] >= 4 ? p[0] : p[0] - 1; return `${st}-${String((st + 1) % 100).padStart(2, '0')}`; })();
+  r = await api('GET', '/settings/academic-years'); const active = (r.d || []).find((y) => y.is_active);
+  r = await api('POST', '/classes', { name: 'Default Year Class', grade: '8', section: 'Y' });
+  ok(r.s === 201 && r.d.academic_year === (active ? active.label : expYear), 'class defaults to the active academic year', { got: r.d && r.d.academic_year, active });
+  r = await api('POST', '/settings/academic-years', { label: expYear + 'x'.slice(1), start_date: '2026-04-01', end_date: '2027-03-31' });
+  const ny = r.d && r.d.id; ok(r.s === 201 && ny, 'create academic year', r.j);
+  r = await api('PATCH', '/settings/academic-years/' + ny + '/activate'); ok(r.s === 200, 'activate academic year', r.j);
+  r = await api('POST', '/classes', { name: 'Default Year Class 2', grade: '8', section: 'W' });
+  ok(r.s === 201 && r.d.academic_year === expYear, 'class follows newly activated year ' + expYear, r.d);
+  const pkToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+  r = await api('POST', '/expenses', { amount: 10, title: 'today', description: 'today check', expense_date: pkToday, category_id: ((await api('GET', '/expenses/categories')).d[0] || {}).id });
+  ok(r.s === 201, 'expense with PK today', r.j);
+
   // teacher
   r = await api('POST', '/teachers', { full_name: 'Wf Teacher', email: 'wf@example.com', subject: 'Math', gender: 'Female' }); ok(r.s === 201, 'teacher create', r.j); const tid = r.d && (r.d.id || (r.d.teacher && r.d.teacher.id));
   r = await api('POST', '/teachers', {}); ok(r.s === 400, 'teacher empty -> 400', r.j);

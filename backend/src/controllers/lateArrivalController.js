@@ -1,3 +1,5 @@
+const { todayPK } = require('../utils/pkTime');
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -14,7 +16,7 @@ const recordLate = async (req, res) => {
       return res.status(400).json({ success: false, message: 'student_id and arrival_time are required' });
     }
 
-    const useDate = date || new Date().toISOString().slice(0, 10);
+    const useDate = date || todayPK();
 
     const { rows } = await pool.query(
       `INSERT INTO late_arrivals (student_id, class_id, date, arrival_time, reason, recorded_by, academic_year)
@@ -27,7 +29,7 @@ const recordLate = async (req, res) => {
          academic_year = EXCLUDED.academic_year
        RETURNING *`,
       [student_id, class_id || null, useDate, arrival_time, reason || null,
-       recorded_by || null, academic_year || '2024-25'],
+       recorded_by || null, academic_year || await defaultAcademicYear()],
     );
 
     // Upsert attendance as 'late' for the same student/date

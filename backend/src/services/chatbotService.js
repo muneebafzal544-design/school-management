@@ -9,11 +9,12 @@
  *  - Responses are human-readable, not raw JSON dumps
  */
 
+const { nowPK } = require('../utils/pkTime');
 const db = require('../db');
 
 // ── Calendar helper ───────────────────────────────────────────────────────────
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-function todayDayName() { return DAY_NAMES[new Date().getDay()]; }
+function todayDayName() { return DAY_NAMES[nowPK().dow]; }
 
 // Maps user.role → announcements.target_audience value
 const ROLE_TO_AUDIENCE = {
@@ -94,7 +95,7 @@ async function queryAttendance(user) {
            100.0 * COUNT(*) FILTER (WHERE status IN ('present','late')) / NULLIF(COUNT(*), 0), 1
          ) AS percentage,
          COUNT(*) FILTER (WHERE status = 'absent'
-                          AND date >= CURRENT_DATE - INTERVAL '7 days') AS absent_this_week
+                          AND date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '7 days') AS absent_this_week
        FROM attendance
        WHERE entity_type = 'student' AND entity_id = $1 AND period_id IS NULL`,
       [studentId]
@@ -219,7 +220,7 @@ async function queryHomework(user) {
      FROM homework h
      LEFT JOIN subjects sub ON sub.id = h.subject_id
      LEFT JOIN teachers t ON t.id = h.teacher_id
-     WHERE h.class_id = $1 AND h.due_date >= CURRENT_DATE
+     WHERE h.class_id = $1 AND h.due_date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date
        AND h.status NOT IN ('cancelled')
      ORDER BY h.due_date LIMIT 5`,
     [classId]
@@ -241,7 +242,7 @@ async function queryExams(user) {
      FROM exams e
      JOIN exam_subjects es ON es.exam_id = e.id AND es.class_id = $1
      JOIN subjects s ON s.id = es.subject_id
-     WHERE e.status NOT IN ('cancelled') AND es.exam_date >= CURRENT_DATE
+     WHERE e.status NOT IN ('cancelled') AND es.exam_date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date
      ORDER BY es.exam_date, es.start_time LIMIT 5`,
     [classId]
   );
@@ -268,7 +269,7 @@ async function queryAbsentStudents(user) {
      JOIN classes c ON c.id = s.class_id
      WHERE a.entity_type = 'student'
        AND a.status = 'absent'
-       AND a.date = CURRENT_DATE
+       AND a.date = (NOW() AT TIME ZONE 'Asia/Karachi')::date
        AND a.period_id IS NULL
        ${classFilter}
      ORDER BY c.grade, c.section, s.roll_number
@@ -491,7 +492,7 @@ function fmtExams(rows) {
 }
 
 function fmtAbsentStudents(rows) {
-  const today = new Date().toLocaleDateString('en-PK', { weekday: 'long', month: 'long', day: 'numeric' });
+  const today = new Date().toLocaleDateString('en-PK', { timeZone: 'Asia/Karachi', weekday: 'long', month: 'long', day: 'numeric' });
 
   if (!rows?.length) return `🎉 Great news! No students are absent today (${today}). Full attendance!`;
 

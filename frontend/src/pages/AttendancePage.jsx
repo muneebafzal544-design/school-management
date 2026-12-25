@@ -12,6 +12,7 @@ import { downloadBlob, classifyApiError } from '../utils';
 import Layout from '../components/layout/Layout';
 import { getPeriods } from '../api/timetable';
 import { useClasses } from '../hooks/useReferenceData';
+import { todayISO } from '../utils/dates';
 import {
   getClassStudentsAttendance, getTeachersAttendance,
   bulkMark, getDailySummary, getMonthlySummary, getExportURL,
@@ -47,7 +48,7 @@ const STATUS = {
 };
 const STATUS_KEYS = Object.keys(STATUS);
 
-const today       = () => new Date().toISOString().slice(0, 10);
+const today       = () => todayISO();
 const currentMonth = () => new Date().toISOString().slice(0, 7);
 
 function getInitials(name = '') {

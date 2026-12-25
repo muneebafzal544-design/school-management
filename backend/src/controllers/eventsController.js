@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -51,7 +52,7 @@ const createEvent = async (req, res) => {
       INSERT INTO events (title, description, start_date, end_date, type, color, is_holiday, academic_year)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *
     `, [title.trim(), description||null, start_date, end_date||null,
-        type||'general', color||'#6366f1', is_holiday||false, academic_year||'2024-25']);
+        type||'general', color||'#6366f1', is_holiday||false, academic_year||await defaultAcademicYear()]);
     res.status(201).json({ success: true, data: rows[0], message: 'Event created' });
   } catch (err) { serverErr(res, err); }
 };

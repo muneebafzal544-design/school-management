@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const pool     = require('../db');
 const AppError = require('../utils/AppError');
 const { parseCSV, validateRows, buildTemplate } = require('../utils/csvImport');
@@ -191,7 +192,7 @@ const exportInventory = async (req, res, next) => {
         ],
         rows,
       });
-      return sendWorkbook(res, wb, `inventory_${new Date().toISOString().slice(0,10)}.xlsx`);
+      return sendWorkbook(res, wb, `inventory_${todayPK()}.xlsx`);
     }
 
     const q   = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -202,7 +203,7 @@ const exportInventory = async (req, res, next) => {
     ].map(q))].map(row => row.join(',')).join('\n');
 
     res.setHeader('Content-Type', 'text/csv');
-    res.setHeader('Content-Disposition', `attachment; filename="inventory_${new Date().toISOString().slice(0,10)}.csv"`);
+    res.setHeader('Content-Disposition', `attachment; filename="inventory_${todayPK()}.csv"`);
     res.send(csv);
   } catch (err) {
     next(err);

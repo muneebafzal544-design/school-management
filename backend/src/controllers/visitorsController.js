@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const pool      = require('../db');
 const AppError  = require('../utils/AppError');
 const { serverErr } = require('../utils/serverErr');
@@ -52,7 +53,7 @@ const getVisitors = async (req, res) => {
 // GET /api/visitors/stats
 const getStats = async (req, res) => {
   try {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayPK();
     const { rows } = await pool.query(
       `SELECT
          COUNT(*) FILTER (WHERE entry_time::date = $1)                           AS today_total,

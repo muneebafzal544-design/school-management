@@ -4,8 +4,9 @@ import Button from './ui/Button';
 import { GRADES, SECTIONS } from '../constants';
 import { getTeachers } from '../api/teachers';
 
+import { currentAcademicYear } from '../utils/dates';
 const BLANK = {
-  name: '', grade: '', section: '', academic_year: '2024-25',
+  name: '', grade: '', section: '', academic_year: currentAcademicYear(),
   room_number: '', capacity: 40, teacher_id: '', description: '', status: 'active',
 };
 
@@ -33,7 +34,7 @@ export default function ClassFormModal({ isOpen, onClose, onSubmit, classData })
       name:          classData.name          || '',
       grade:         classData.grade         || '',
       section:       classData.section       || '',
-      academic_year: classData.academic_year || '2024-25',
+      academic_year: classData.academic_year || currentAcademicYear(),
       room_number:   classData.room_number   || '',
       capacity:      classData.capacity      || 40,
       teacher_id:    classData.teacher_id    ? String(classData.teacher_id) : '',

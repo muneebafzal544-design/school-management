@@ -11,7 +11,8 @@ import { useAuth } from '../context/AuthContext';
 import { getTopics, getStats, createTopic, updateTopic, markComplete, deleteTopic } from '../api/syllabus';
 import { useClasses, useSubjects } from '../hooks/useReferenceData';
 
-const YEARS = ['2023-24', '2024-25', '2025-26', '2026-27'];
+import { todayISO, yearShift, currentAcademicYear } from '../utils/dates';
+const YEARS = [-2, -1, 0, 1].map(yearShift);
 
 function pct(done, total) { return total ? Math.round((done / total) * 100) : 0; }
 
@@ -36,7 +37,7 @@ export default function SyllabusPage() {
 
   const [selClass, setSelClass] = useState('');
   const [selSubj,  setSelSubj]  = useState('');
-  const [selYear,  setSelYear]  = useState('2024-25');
+  const [selYear,  setSelYear]  = useState(currentAcademicYear);
 
   // Collapsed subject groups
   const [collapsed, setCollapsed] = useState({});
@@ -107,7 +108,7 @@ export default function SyllabusPage() {
     try {
       await markComplete(topic.id, { is_completed: !topic.is_completed });
       setTopics(prev => prev.map(t => t.id === topic.id
-        ? { ...t, is_completed: !t.is_completed, completed_date: !t.is_completed ? new Date().toISOString().slice(0, 10) : null }
+        ? { ...t, is_completed: !t.is_completed, completed_date: !t.is_completed ? todayISO() : null }
         : t));
     } catch { toast.error('Failed to update'); }
   };

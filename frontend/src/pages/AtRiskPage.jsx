@@ -10,6 +10,7 @@ import Layout from '../components/layout/Layout';
 import { PageLoader } from '../components/ui/Spinner';
 import { getRiskScores, getRiskSummary, recalculateRisk, getInterventions, addIntervention, deleteIntervention } from '../api/risk';
 
+import { todayISO } from '../utils/dates';
 const METHOD_CONFIG = {
   call:        { label: 'Phone Call',   Icon: Phone          },
   meeting:     { label: 'Meeting',      Icon: Users          },
@@ -24,7 +25,7 @@ function InterventionPanel({ studentId, onClose }) {
   const [loading, setLoading] = useState(true);
   const [saving,  setSaving]  = useState(false);
   const [form,    setForm]    = useState({
-    contact_date: new Date().toISOString().slice(0, 10),
+    contact_date: todayISO(),
     method: 'call', contacted_by: '', notes: '', outcome: '', follow_up: '',
   });
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));

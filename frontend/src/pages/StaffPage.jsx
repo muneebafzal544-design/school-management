@@ -9,6 +9,7 @@ import Layout from '../components/layout/Layout';
 import { PageLoader } from '../components/ui/Spinner';
 import { ConfirmDialog } from '../components/ui/Modal';
 import EmptyState from '../components/ui/EmptyState';
+import { todayISO } from '../utils/dates';
 import {
   getStaff, createStaff, updateStaff, deleteStaff,
   getStaffAttendance, bulkStaffAttendance,
@@ -181,7 +182,7 @@ function StaffDrawer({ member, onClose, onEdit }) {
   const [salaryList, setSalaryList]   = useState([]);
   const [salMonth, setSalMonth] = useState(new Date().getMonth() + 1);
   const [salYear, setSalYear]   = useState(new Date().getFullYear());
-  const [markDate, setMarkDate] = useState(new Date().toISOString().slice(0,10));
+  const [markDate, setMarkDate] = useState(todayISO());
   const [markStatus, setMarkStatus] = useState('present');
   const [marking, setMarking] = useState(false);
   const [genLoading, setGenLoading] = useState(false);
@@ -225,7 +226,7 @@ function StaffDrawer({ member, onClose, onEdit }) {
 
   const markPaid = async (id) => {
     try {
-      await updateStaffSalary(id, { status: 'paid', paid_on: new Date().toISOString().slice(0,10) });
+      await updateStaffSalary(id, { status: 'paid', paid_on: todayISO() });
       toast.success('Marked as paid.');
       loadSal();
     } catch { toast.error('Update failed.'); }

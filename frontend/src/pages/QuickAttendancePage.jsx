@@ -9,7 +9,8 @@ import { PageLoader } from '../components/ui/Spinner';
 import { useAuth } from '../context/AuthContext';
 import { getTeacherQuickList, bulkMark } from '../api/attendance';
 
-const today = () => new Date().toISOString().slice(0, 10);
+import { todayISO } from '../utils/dates';
+const today = () => todayISO();
 
 const STATUS_CFG = {
   present: { label: 'P', bg: 'bg-emerald-500', text: 'text-white', border: 'border-emerald-600', light: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800' },

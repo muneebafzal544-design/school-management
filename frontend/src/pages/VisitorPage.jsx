@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import Layout from '../components/layout/Layout';
 import { getVisitors, getVisitorStats, createVisitor, exitVisitor, markBadgePrinted, deleteVisitor } from '../api/visitors';
 
+import { todayISO } from '../utils/dates';
 const PURPOSES = [
   { value: 'meeting',     label: 'Meeting' },
   { value: 'delivery',    label: 'Delivery' },
@@ -229,7 +230,7 @@ export default function VisitorPage() {
   const [stats,     setStats]     = useState(null);
   const [loading,   setLoading]   = useState(false);
   const [search,    setSearch]    = useState('');
-  const [filterDate,setFilterDate]= useState(() => new Date().toISOString().slice(0, 10));
+  const [filterDate,setFilterDate]= useState(() => todayISO());
   const [onCampus,  setOnCampus]  = useState(false);
   const [badgeVisitor, setBadgeVisitor] = useState(null);
   const [delConfirm,   setDelConfirm]   = useState(null);

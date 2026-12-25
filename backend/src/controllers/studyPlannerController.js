@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -94,7 +95,7 @@ const assignTopic = async (req, res) => {
         priority || 2,
         assigned_by,
         due_date || null,
-        academic_year || '2024-25',
+        academic_year || await defaultAcademicYear(),
       ]
     );
     res.status(201).json({ success: true, data: rows[0], message: 'Topic assigned' });

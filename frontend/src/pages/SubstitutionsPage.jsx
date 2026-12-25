@@ -12,6 +12,7 @@ import {
 } from '../api/substitutions';
 import { useClasses } from '../hooks/useReferenceData';
 
+import { todayISO } from '../utils/dates';
 // ── Config ────────────────────────────────────────────────────────
 const STATUS = {
   pending:   { label: 'Pending',   cls: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400', icon: Clock },
@@ -24,7 +25,7 @@ const TABS = ['Today', 'All Substitutions', 'Assign Substitution'];
 
 const emptyForm = {
   original_teacher_id: '', substitute_teacher_id: '', class_id: '',
-  subject: '', date: new Date().toISOString().slice(0, 10),
+  subject: '', date: todayISO(),
   period: '', reason: '', notes: '',
 };
 

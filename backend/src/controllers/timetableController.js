@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool  = require('../db');
 const cache = require('../utils/cache');
 const { serverErr } = require('../utils/serverErr');
@@ -71,7 +72,7 @@ const getTimetable = async (req, res) => {
     if (!class_id) {
       return res.status(400).json({ success: false, message: 'class_id is required' });
     }
-    const year = academic_year || '2024-25';
+    const year = academic_year || await defaultAcademicYear();
     const cacheKey = `timetable:${class_id}:${year}`;
 
     const rows = await cache.remember(cacheKey, 600, async () => {
@@ -106,7 +107,7 @@ const upsertEntry = async (req, res) => {
     if (!class_id || !period_id || !day_of_week) {
       return res.status(400).json({ success: false, message: 'class_id, period_id, and day_of_week are required' });
     }
-    const year = academic_year || '2024-25';
+    const year = academic_year || await defaultAcademicYear();
 
     // ── Conflict check 1: teacher double-booked ──────────────────────────────
     if (teacher_id) {
@@ -178,7 +179,7 @@ const getConflicts = async (req, res) => {
   try {
     const { class_id, academic_year } = req.query;
     if (!class_id) return res.json({ success: true, data: [] });
-    const year = academic_year || '2024-25';
+    const year = academic_year || await defaultAcademicYear();
     const { rows } = await pool.query(
       `SELECT te.id, te.period_id, te.day_of_week, te.teacher_id,
               c2.name AS conflict_class, c2.section AS conflict_section
@@ -216,7 +217,7 @@ const deleteEntry = async (req, res) => {
 //  All slots for a teacher across all classes
 const getTeacherTimetable = async (req, res) => {
   try {
-    const year = req.query.academic_year || '2024-25';
+    const year = req.query.academic_year || await defaultAcademicYear();
     const { rows } = await pool.query(
       `SELECT
          te.*,
@@ -237,7 +238,7 @@ const getTeacherTimetable = async (req, res) => {
 //  Returns every entry for every class (for full-school print/export)
 const getFullTimetable = async (req, res) => {
   try {
-    const year = req.query.academic_year || '2024-25';
+    const year = req.query.academic_year || await defaultAcademicYear();
     const [entriesRes, periodsRes] = await Promise.all([
       pool.query(
         `SELECT te.*,

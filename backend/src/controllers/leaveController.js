@@ -1,3 +1,4 @@
+const { nowPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -169,7 +170,7 @@ const deleteLeave = async (req, res) => {
 // Returns used/remaining days per leave type for a teacher in a year
 const getLeaveBalance = async (req, res) => {
   try {
-    const { teacher_id, year = new Date().getFullYear() } = req.query;
+    const { teacher_id, year = nowPK().year } = req.query;
     if (!teacher_id)
       return res.status(400).json({ success: false, message: 'teacher_id is required' });
 
@@ -207,8 +208,8 @@ const getLeaveBalance = async (req, res) => {
 // ── GET /api/leaves/stats ─────────────────────────────────────
 const getStats = async (req, res) => {
   try {
-    const { year = new Date().getFullYear() } = req.query;
-    const thisMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+    const { year = nowPK().year } = req.query;
+    const thisMonth = `${nowPK().year}-${String(nowPK().month).padStart(2, '0')}`;
 
     const [totals, byStatus, byType, onLeaveToday, pendingList] = await Promise.all([
       pool.query(
@@ -249,7 +250,7 @@ const getStats = async (req, res) => {
          JOIN teachers t    ON t.id  = tl.teacher_id
          JOIN leave_types lt ON lt.id = tl.leave_type_id
          WHERE tl.status = 'approved'
-           AND CURRENT_DATE BETWEEN tl.from_date AND tl.to_date
+           AND (NOW() AT TIME ZONE 'Asia/Karachi')::date BETWEEN tl.from_date AND tl.to_date
          ORDER BY t.full_name`
       ),
       // Pending requests

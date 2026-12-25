@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { buildWorkbook, sendWorkbook } = require('../utils/excelExport');
 const { serverErr }      = require('../utils/serverErr');
@@ -67,7 +68,7 @@ const upsertSalaryStructure = async (req, res) => {
       RETURNING *
     `, [teacher_id, base_salary||0, house_allowance||0, medical_allowance||0,
         transport_allowance||0, other_allowance||0, income_tax||0, other_deduction||0,
-        effective_from || new Date().toISOString().slice(0,10), notes||null]);
+        effective_from || todayPK(), notes||null]);
     res.json({ success: true, data: rows[0], message: 'Salary structure saved' });
   } catch (err) { serverErr(res, err); }
 };
@@ -280,7 +281,7 @@ const markSalaryPaid = async (req, res) => {
     const { rows } = await pool.query(`
       UPDATE salary_payments SET status='paid', payment_date=$1, payment_method=$2, remarks=$3, updated_at=NOW()
       WHERE id=$4 RETURNING *
-    `, [payment_date || new Date().toISOString().slice(0,10), payment_method || 'cash', remarks||null, req.params.id]);
+    `, [payment_date || todayPK(), payment_method || 'cash', remarks||null, req.params.id]);
     if (!rows[0]) return res.status(404).json({ success: false, message: 'Payment not found' });
 
     fireWebhooks('salary.paid', {
@@ -318,7 +319,7 @@ const bulkMarkSalaryPaid = async (req, res) => {
     if (!Array.isArray(ids) || ids.length === 0)
       return res.status(400).json({ success: false, message: 'ids array required' });
 
-    const date   = payment_date   || new Date().toISOString().slice(0, 10);
+    const date   = payment_date   || todayPK();
     const method = payment_method || 'cash';
 
     await client.query('BEGIN');
@@ -382,7 +383,7 @@ const exportSalary = async (req, res, next) => {
         ],
         rows,
       });
-      return sendWorkbook(res, wb, `salary_${month || 'all'}_${new Date().toISOString().slice(0,10)}.xlsx`);
+      return sendWorkbook(res, wb, `salary_${month || 'all'}_${todayPK()}.xlsx`);
     }
 
     const q   = v => `"${String(v ?? '').replace(/"/g, '""')}"`;

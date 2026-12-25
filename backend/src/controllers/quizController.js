@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -74,7 +75,7 @@ const createQuiz = async (req, res) => {
        instructions || null, duration_min || 30,
        total_marks || null, pass_marks || null,
        status || 'draft', open_from || null, open_until || null,
-       academic_year || '2024-25'],
+       academic_year || await defaultAcademicYear()],
     );
     res.status(201).json({ success: true, data: rows[0], message: 'Quiz created' });
   } catch (err) { serverErr(res, err); }

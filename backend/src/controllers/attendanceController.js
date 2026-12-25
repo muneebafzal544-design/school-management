@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { buildWorkbook, sendWorkbook } = require('../utils/excelExport');
 const { invalidateDashboard } = require('../utils/cache');
@@ -656,7 +657,7 @@ const exportAttendanceExcel = async (req, res, next) => {
     if (format !== 'xlsx') return exportCSV(req, res, next);
 
     const ExcelJS      = require('exceljs');
-    const currentMonth = month || new Date().toISOString().slice(0, 7);
+    const currentMonth = month || todayPK().slice(0, 7);
     const [y, m]       = currentMonth.split('-').map(Number);
     const startDate    = `${currentMonth}-01`;
     const endDate      = new Date(y, m, 0).toISOString().slice(0, 10);
@@ -772,7 +773,7 @@ const getTeacherQuickList = async (req, res) => {
   const { teacher_id, date } = req.query;
   if (!teacher_id) return res.status(400).json({ success: false, message: 'teacher_id required' });
 
-  const targetDate = date || new Date().toISOString().slice(0, 10);
+  const targetDate = date || todayPK();
   // Build day name robustly (avoid timezone shifts by appending noon)
   const dayName = new Date(`${targetDate}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' });
 

@@ -14,8 +14,9 @@ import { getStudents } from '../api/students';
 import { recordLate, getLateArrivals, getMonthlyRegister, deleteLateArrival } from '../api/lateArrivals';
 import { useClasses } from '../hooks/useReferenceData';
 
+import { todayISO } from '../utils/dates';
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayISO();
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
 const selCls = SELECT_CLS;

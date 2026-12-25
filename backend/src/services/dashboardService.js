@@ -1,8 +1,9 @@
+const { todayPK } = require('../utils/pkTime');
 const pool = require('../db');
 
 // ─── Helpers ──────────────────────────────────────────────────
-const today      = () => new Date().toISOString().slice(0, 10);
-const thisMonth  = () => new Date().toISOString().slice(0, 7);
+const today      = () => todayPK();
+const thisMonth  = () => todayPK().slice(0, 7);
 function sixMonthsAgo() {
   const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 5);
   return d.toISOString().slice(0, 10);

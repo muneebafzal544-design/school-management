@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import Layout from '../components/layout/Layout';
 import { PageLoader } from '../components/ui/Spinner';
 import EmptyState     from '../components/ui/EmptyState';
+import { todayISO } from '../utils/dates';
 import {
   getIncidents, getSummary, getTrend, createIncident,
   updateIncident, resolveIncident, deleteIncident,
@@ -30,7 +31,7 @@ const INCIDENT_TYPES = [
 const TABS = ['All Incidents', 'Open', 'Resolved', 'Log Incident'];
 
 const emptyForm = {
-  student_id: '', date: new Date().toISOString().slice(0, 10),
+  student_id: '', date: todayISO(),
   incident_type: '', severity: 'minor',
   description: '', action_taken: '',
   parent_notified: false, follow_up_date: '',

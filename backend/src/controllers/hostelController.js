@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const db = require('../db');
 const AppError = require('../utils/AppError');
 
@@ -168,7 +169,7 @@ async function assignBoarder(req, res) {
   const { rows: [row] } = await db.query(
     `INSERT INTO hostel_boarders (student_id, room_id, check_in, notes)
      VALUES ($1,$2,$3,$4) RETURNING *`,
-    [student_id, room_id, check_in || new Date().toISOString().slice(0, 10), notes || null]
+    [student_id, room_id, check_in || todayPK(), notes || null]
   );
 
   // Update room status if now full
@@ -189,7 +190,7 @@ async function checkOutBoarder(req, res) {
     `UPDATE hostel_boarders
      SET active = false, check_out = $1
      WHERE id = $2 AND active = true RETURNING *`,
-    [check_out || new Date().toISOString().slice(0, 10), req.params.id]
+    [check_out || todayPK(), req.params.id]
   );
   if (!row) throw new AppError('Active boarder record not found', 404);
 

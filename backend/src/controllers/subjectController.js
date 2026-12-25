@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -75,7 +76,7 @@ const deleteSubject = async (req, res) => {
 // GET /api/subjects/class/:classId?academic_year=2024-25
 const getClassSubjects = async (req, res) => {
   try {
-    const { academic_year = '2024-25' } = req.query;
+    const { academic_year = await defaultAcademicYear() } = req.query;
     const { rows } = await pool.query(
       `SELECT
          cs.id,
@@ -108,7 +109,7 @@ const getClassSubjects = async (req, res) => {
 // POST /api/subjects/class/:classId
 const assignSubjectToClass = async (req, res) => {
   try {
-    const { subject_id, academic_year = '2024-25' } = req.body;
+    const { subject_id, academic_year = await defaultAcademicYear() } = req.body;
     const class_id = req.params.classId;
     if (!subject_id) return res.status(400).json({ success: false, message: 'subject_id is required' });
 
@@ -148,7 +149,7 @@ const removeSubjectFromClass = async (req, res) => {
 //   Upserts: if assignment already exists, swaps the teacher.
 const assignTeacherToSubject = async (req, res) => {
   try {
-    const { teacher_id, subject_id, class_id, academic_year = '2024-25' } = req.body;
+    const { teacher_id, subject_id, class_id, academic_year = await defaultAcademicYear() } = req.body;
     if (!teacher_id || !subject_id || !class_id) {
       return res.status(400).json({ success: false, message: 'teacher_id, subject_id, and class_id are required' });
     }
@@ -188,7 +189,7 @@ const removeTeacherAssignment = async (req, res) => {
 // GET /api/subjects/schedule/:classId?academic_year=2024-25
 const getClassSchedule = async (req, res) => {
   try {
-    const { academic_year = '2024-25' } = req.query;
+    const { academic_year = await defaultAcademicYear() } = req.query;
     const { rows } = await pool.query(
       `SELECT
          c.id          AS class_id,
@@ -224,7 +225,7 @@ const getClassSchedule = async (req, res) => {
 //   Returns the full school-wide subject schedule (all classes)
 const getAllSchedules = async (req, res) => {
   try {
-    const { academic_year = '2024-25' } = req.query;
+    const { academic_year = await defaultAcademicYear() } = req.query;
     const { rows } = await pool.query(
       `SELECT
          c.id          AS class_id,

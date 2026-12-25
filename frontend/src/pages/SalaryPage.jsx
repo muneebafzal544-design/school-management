@@ -13,6 +13,7 @@ import {
 } from '../api/salary';
 import { getTeachers } from '../api/teachers';
 
+import { todayISO } from '../utils/dates';
 const TABS = ['Payroll', 'Salary Structures'];
 
 const fmt = (n) => parseFloat(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 0 });
@@ -135,7 +136,7 @@ function StructureModal({ teacher, existing, onClose, onSaved }) {
 
 /* ── Mark Paid Modal ── */
 function MarkPaidModal({ payment, onClose, onDone }) {
-  const [form, setForm] = useState({ payment_date: new Date().toISOString().slice(0,10), payment_method: 'cash', remarks: '' });
+  const [form, setForm] = useState({ payment_date: todayISO(), payment_method: 'cash', remarks: '' });
   const [saving, setSaving] = useState(false);
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const inp = INPUT_CLS;
@@ -193,7 +194,7 @@ function MarkPaidModal({ payment, onClose, onDone }) {
 
 /* ── Bulk Mark Paid Modal ── */
 function BulkPaidModal({ count, onClose, onConfirm }) {
-  const [form, setForm] = useState({ payment_date: new Date().toISOString().slice(0,10), payment_method: 'cash' });
+  const [form, setForm] = useState({ payment_date: todayISO(), payment_method: 'cash' });
   const [saving, setSaving] = useState(false);
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const inp = INPUT_CLS;

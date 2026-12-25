@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const db = require('../db');
 const AppError = require('../utils/AppError');
 
@@ -69,7 +70,7 @@ async function createIncident(req, res) {
     `INSERT INTO discipline_incidents
        (student_id, reported_by, date, incident_type, severity, description, action_taken, parent_notified, follow_up_date)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
-    [student_id, req.user.id, date || new Date().toISOString().slice(0, 10),
+    [student_id, req.user.id, date || todayPK(),
      incident_type, severity, description, action_taken || null,
      parent_notified, follow_up_date || null]
   );
@@ -144,7 +145,7 @@ async function deleteIncident(req, res) {
 async function getSummary(req, res) {
   const { rows: bySeverity } = await db.query(
     `SELECT severity, COUNT(*) AS count FROM discipline_incidents
-     WHERE date >= CURRENT_DATE - INTERVAL '30 days'
+     WHERE date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '30 days'
      GROUP BY severity`
   );
   const { rows: [{ total }] } = await db.query(
@@ -154,7 +155,7 @@ async function getSummary(req, res) {
     `SELECT s.id, s.full_name AS name, s.roll_number, COUNT(*) AS incident_count
      FROM discipline_incidents di
      JOIN students s ON s.id = di.student_id
-     WHERE di.date >= CURRENT_DATE - INTERVAL '90 days'
+     WHERE di.date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '90 days'
      GROUP BY s.id, s.full_name, s.roll_number
      ORDER BY incident_count DESC
      LIMIT 5`
@@ -168,13 +169,13 @@ async function getTrend(req, res) {
     db.query(
       `SELECT TO_CHAR(date, 'YYYY-MM') AS month, COUNT(*) AS count
        FROM discipline_incidents
-       WHERE date >= CURRENT_DATE - INTERVAL '6 months'
+       WHERE date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '6 months'
        GROUP BY month ORDER BY month`
     ),
     db.query(
       `SELECT TO_CHAR(date, 'YYYY-MM') AS month, incident_type AS type, COUNT(*) AS count
        FROM discipline_incidents
-       WHERE date >= CURRENT_DATE - INTERVAL '6 months'
+       WHERE date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '6 months'
        GROUP BY month, incident_type ORDER BY month`
     ),
   ]);

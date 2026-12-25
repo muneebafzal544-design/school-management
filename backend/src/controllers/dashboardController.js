@@ -1,3 +1,5 @@
+const { nowPK } = require('../utils/pkTime');
+const { todayPK } = require('../utils/pkTime');
 const pool  = require('../db');
 const cache = require('../utils/cache');
 const { childLogger } = require('../utils/logger');
@@ -161,7 +163,7 @@ const getFullDashboard = async (req, res) => {
 const getTeacherDashboard = async (req, res) => {
   try {
     const teacherId = req.user.entity_id;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayPK();
 
     const [classes, periods, pendingHW, leaves] = await Promise.all([
       // My assigned classes: class teacher, subject teacher or timetabled
@@ -189,7 +191,7 @@ const getTeacherDashboard = async (req, res) => {
          JOIN classes c ON c.id = te.class_id
          WHERE te.teacher_id = $1 AND te.day_of_week = $2
          ORDER BY p.period_no`,
-        [teacherId, new Date().getDay()]
+        [teacherId, nowPK().dow]
       ),
       // Pending homework assignments
       pool.query(
@@ -225,7 +227,7 @@ const getTeacherDashboard = async (req, res) => {
 const getStudentDashboard = async (req, res) => {
   try {
     const studentId = req.user.entity_id;
-    const today     = new Date().toISOString().slice(0, 10);
+    const today     = todayPK();
     const thisMonth = today.slice(0, 7);
 
     // Get student + class info first
@@ -269,7 +271,7 @@ const getStudentDashboard = async (req, res) => {
          JOIN periods p ON p.id = te.period_id
          WHERE te.class_id=$1 AND te.day_of_week=$2
          ORDER BY p.period_no`,
-        [student.class_id, new Date().getDay()]
+        [student.class_id, nowPK().dow]
       ) : Promise.resolve({ rows: [] }),
       // Recent announcements
       pool.query(
@@ -306,7 +308,7 @@ const getStudentDashboard = async (req, res) => {
 
 const getParentDashboard = async (req, res) => {
   try {
-    const thisMonth = new Date().toISOString().slice(0, 7);
+    const thisMonth = todayPK().slice(0, 7);
 
     // Parent's first linked child
     const { rows: [parent] } = await pool.query(

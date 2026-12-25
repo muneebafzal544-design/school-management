@@ -4,6 +4,7 @@ import Layout     from '../components/layout/Layout';
 import PageHeader from '../components/ui/PageHeader';
 import { ModalHeader } from '../components/ui/Modal';
 import toast from 'react-hot-toast';
+import { todayISO } from '../utils/dates';
 import {
   TrendingUp, TrendingDown, Plus, Edit2, Trash2, X,
   DollarSign, Wallet, BarChart3, RefreshCw,
@@ -107,7 +108,7 @@ function IncomeModal({ entry, categories, onClose, onSaved }) {
     title:          entry?.title          ?? '',
     description:    entry?.description    ?? '',
     amount:         entry?.amount         ?? '',
-    income_date:    entry?.income_date    ? entry.income_date.slice(0, 10) : new Date().toISOString().slice(0, 10),
+    income_date:    entry?.income_date    ? entry.income_date.slice(0, 10) : todayISO(),
     payment_method: entry?.payment_method ?? 'cash',
     reference_no:   entry?.reference_no   ?? '',
     academic_year:  entry?.academic_year  ?? '',

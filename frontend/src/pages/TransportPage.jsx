@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import Layout     from '../components/layout/Layout';
 import PageHeader from '../components/ui/PageHeader';
+import { currentAcademicYear } from '../utils/dates';
 import {
   getTransportSummary, getStudentsWithoutTransport,
   getBuses, createBus, updateBus, deleteBus,
@@ -318,7 +319,7 @@ function DriverModal({ driver, onSave, onClose }) {
 function AssignModal({ buses, routes, unassigned, onSave, onClose, academicYear }) {
   const [form, setForm] = useState({
     student_id: '', route_id: '', bus_id: '', stop_id: '',
-    transport_type: 'both', monthly_fee: '', academic_year: academicYear || '2024-25',
+    transport_type: 'both', monthly_fee: '', academic_year: academicYear || currentAcademicYear(),
   });
   const [stops, setStops] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -707,7 +708,7 @@ export default function TransportPage() {
   // Academic year — users can change this without reloading the whole page
   const currentYear = new Date().getFullYear();
   const YEAR_OPTIONS = [`${currentYear-1}-${String(currentYear).slice(2)}`, `${currentYear}-${String(currentYear+1).slice(2)}`];
-  const [academicYear, setAcademicYear] = useState('2024-25');
+  const [academicYear, setAcademicYear] = useState(currentAcademicYear);
 
   // ── Load ──────────────────────────────────────────────────────────────────
   const loadAll = useCallback(async () => {

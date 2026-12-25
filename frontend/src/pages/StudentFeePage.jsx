@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Layout from '../components/layout/Layout';
+import { todayISO } from '../utils/dates';
 import {
   getStudentFeeAccount,
   generateMonthlyFees, generateAdmissionInvoice,
@@ -224,7 +225,7 @@ function PaymentModal({ invoice, studentId, onClose, onDone }) {
   const [form, setForm] = useState({
     amount: String(parseFloat(invoice?.balance || 0).toFixed(0)),
     payment_method: 'cash',
-    payment_date: new Date().toISOString().slice(0, 10),
+    payment_date: todayISO(),
     remarks: '',
   });
   const [saving, setSaving] = useState(false);

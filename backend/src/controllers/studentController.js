@@ -1,3 +1,5 @@
+const { nowPK } = require('../utils/pkTime');
+const { todayPK } = require('../utils/pkTime');
 const bcrypt   = require('bcryptjs');
 const pool     = require('../db');
 const AppError = require('../utils/AppError');
@@ -198,7 +200,7 @@ const createStudent = async (req, res, next) => {
     if (!fields.status) fields.status = 'active';
 
     // ── Auto-generate admission number ────────────────────────
-    const year = new Date().getFullYear();
+    const year = nowPK().year;
     const { rows: seqRows } = await client.query(`SELECT nextval('admission_number_seq') AS seq`);
     fields.admission_number = `ADM-${year}-${String(seqRows[0].seq).padStart(4, '0')}`;
     // Students imported/seeded with explicit numbers don't advance the sequence,
@@ -790,7 +792,7 @@ const exportStudents = async (req, res, next) => {
         ],
         rows,
       });
-      return sendWorkbook(res, wb, `students_${new Date().toISOString().slice(0,10)}.xlsx`);
+      return sendWorkbook(res, wb, `students_${todayPK()}.xlsx`);
     }
 
     // Default: CSV (original behaviour preserved)
@@ -804,7 +806,7 @@ const exportStudents = async (req, res, next) => {
     ].map(q))].map(row => row.join(',')).join('\n');
 
     res.setHeader('Content-Type', 'text/csv');
-    res.setHeader('Content-Disposition', `attachment; filename="students_${new Date().toISOString().slice(0,10)}.csv"`);
+    res.setHeader('Content-Disposition', `attachment; filename="students_${todayPK()}.csv"`);
     res.send(csv);
   } catch (err) {
     next(err);
@@ -968,7 +970,7 @@ const getTcPdf = async (req, res) => {
     if (!result) return res.status(404).json({ success: false, message: 'Student not found' });
 
     const { student, settings } = result;
-    const ym     = new Date().toISOString().slice(0, 7).replace('-', '');
+    const ym     = todayPK().slice(0, 7).replace('-', '');
     const certNo = `TC-${ym}-${String(student.id).padStart(5, '0')}`;
     const now    = new Date();
 
@@ -990,7 +992,7 @@ const getAdmissionLetterPdf = async (req, res) => {
     if (!result) return res.status(404).json({ success: false, message: 'Student not found' });
 
     const { student, settings } = result;
-    const ym     = new Date().toISOString().slice(0, 7).replace('-', '');
+    const ym     = todayPK().slice(0, 7).replace('-', '');
     const certNo = `AL-${ym}-${String(student.id).padStart(5, '0')}`;
     const now    = new Date();
 

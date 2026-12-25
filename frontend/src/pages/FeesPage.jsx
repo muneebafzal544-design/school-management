@@ -39,6 +39,7 @@ import {
 import FeeAnalyticsPage from './FeeAnalyticsPage';
 import { useDebounce } from '../hooks/useDebounce';
 
+import { todayISO } from '../utils/dates';
 const PKR = (n) =>
   'PKR ' + Number(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
@@ -119,7 +120,7 @@ function PaymentModal({ invoice, onClose, onPaid }) {
   const [form, setForm] = useState({
     amount: balance.toFixed(0),
     payment_method: 'cash',
-    payment_date: new Date().toISOString().slice(0, 10),
+    payment_date: todayISO(),
     bank_name: '', transaction_ref: '', remarks: '',
   });
   const [saving, setSaving] = useState(false);
@@ -974,7 +975,7 @@ function CreateInvoiceModal({ onClose, onCreated, feeHeads }) {
 // ── Bulk Pay Modal ────────────────────────────────────────────
 function BulkPayModal({ count, onClose, onConfirm }) {
   const [form, setForm] = useState({
-    payment_date: new Date().toISOString().slice(0, 10),
+    payment_date: todayISO(),
     payment_method: 'cash',
   });
   const [saving, setSaving] = useState(false);
@@ -1035,7 +1036,7 @@ function InstallmentModal({ invoice, onClose, onUpdated }) {
   const [saving, setSaving]               = useState(false);
   // create plan form
   const [count, setCount]                 = useState('3');
-  const [startDate, setStartDate]         = useState(() => new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate]         = useState(() => todayISO());
   // pay form per installment
   const [payingId, setPayingId]           = useState(null);
   const [payAmount, setPayAmount]         = useState('');

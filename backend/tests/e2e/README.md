@@ -21,5 +21,7 @@ node tests/e2e/workflow.js              # create/edit/delete + fee/payment workf
 bash tests/e2e/reset.sh                 # (restart server) then:
 node tests/e2e/fuzz.js                  # every write route with an empty body: expects no 500, no hang
 ```
+`node tests/e2e/getsweep.js` calls every GET route and expects no 500 (the 5 `/automation/*/run` routes answer 500 "CRON_SECRET not set" by design).
+
 `fuzz.js` changes the admin credentials on purpose (reset-credentials routes), so reset between runs.
 `routes.json` is the list of routes used by the fuzzer; regenerate it when routes are added.

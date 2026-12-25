@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getFullTimetable, getTeacherTimetable, getTimetable, getPeriods } from '../api/timetable';
 import { useSettings } from '../hooks/useReferenceData';
 
+import { currentAcademicYear } from '../utils/dates';
 const DAYS = [
   { num: 1, label: 'Monday'    },
   { num: 2, label: 'Tuesday'   },
@@ -99,7 +100,7 @@ export default function TimetablePrintPage() {
   const type         = params.get('type')         || 'class';
   const classId      = params.get('class_id');
   const teacherId    = params.get('teacher_id');
-  const academicYear = params.get('academic_year') || '2024-25';
+  const academicYear = params.get('academic_year') || currentAcademicYear();
   const className    = params.get('class_name')    || '';
   const teacherName  = params.get('teacher_name')  || '';
 

@@ -12,6 +12,7 @@ import {
 } from '../api/installments';
 import { getInvoices } from '../api/fees';
 
+import { todayISO } from '../utils/dates';
 // ── Status config ─────────────────────────────────────────────
 const S = {
   paid:    { label: 'Paid',    cls: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400', icon: CheckCircle2 },
@@ -34,7 +35,7 @@ export default function FeeInstallmentsPage() {
 
   // Create plan form
   const [invoices,  setInvoices]  = useState([]);
-  const [form,      setForm]      = useState({ invoice_id: '', count: 3, start_date: new Date().toISOString().slice(0,10), interval_days: 30 });
+  const [form,      setForm]      = useState({ invoice_id: '', count: 3, start_date: todayISO(), interval_days: 30 });
   const [creating,  setCreating]  = useState(false);
   const [planPreview, setPlanPreview] = useState([]);
 
@@ -91,7 +92,7 @@ export default function FeeInstallmentsPage() {
     try {
       await createInstallmentPlan(form);
       toast.success('Installment plan created');
-      setForm({ invoice_id: '', count: 3, start_date: new Date().toISOString().slice(0,10), interval_days: 30 });
+      setForm({ invoice_id: '', count: 3, start_date: todayISO(), interval_days: 30 });
       setTab(0);
     } catch (err) { toast.error(err.response?.data?.message || 'Creation failed'); }
     finally { setCreating(false); }

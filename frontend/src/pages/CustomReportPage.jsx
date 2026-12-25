@@ -10,6 +10,7 @@ import Spinner from '../components/ui/Spinner';
 import { getCustomReport } from '../api/analytics';
 import { downloadBlob } from '../utils';
 
+import { todayISO } from '../utils/dates';
 // ── Entity config ─────────────────────────────────────────────
 const ENTITIES = [
   {
@@ -178,7 +179,7 @@ export default function CustomReportPage() {
     ).join('\n');
     const csv  = `${header}\n${body}`;
     const blob = new Blob([csv], { type: 'text/csv' });
-    downloadBlob(blob, `${entityId}_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadBlob(blob, `${entityId}_report_${todayISO()}.csv`);
     toast.success(`Exported ${rows.length} rows`);
   };
 

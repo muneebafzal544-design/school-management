@@ -1,3 +1,5 @@
+const { todayPK } = require('../utils/pkTime');
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 const err500 = (res, err) => { console.error('[SYLLABUS]', err.message); return serverErr(res, err); };
@@ -55,7 +57,7 @@ async function createTopic(req, res) {
     const { rows } = await pool.query(
       `INSERT INTO syllabus_topics (class_id, subject_id, topic, description, order_no, academic_year)
        VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
-      [class_id, subject_id, topic.trim(), description || null, order_no || 1, academic_year || '2024-25']
+      [class_id, subject_id, topic.trim(), description || null, order_no || 1, academic_year || await defaultAcademicYear()]
     );
     res.status(201).json({ success: true, data: rows[0] });
   } catch (e) { err500(res, e); }
@@ -81,7 +83,7 @@ async function markComplete(req, res) {
     const { is_completed } = req.body;
     const done       = !!is_completed;
     const teacherId  = done && req.user?.entity_id ? parseInt(req.user.entity_id, 10) : null;
-    const doneDate   = done ? new Date().toISOString().slice(0, 10) : null;
+    const doneDate   = done ? todayPK() : null;
     const { rows } = await pool.query(
       `UPDATE syllabus_topics
        SET is_completed=$1, completed_by=$2, completed_date=$3, updated_at=NOW()

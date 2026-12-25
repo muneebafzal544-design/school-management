@@ -31,7 +31,7 @@ async function getAttendanceSignal(studentId) {
     `SELECT COUNT(*) AS total,
             COUNT(*) FILTER (WHERE status = 'absent') AS absent
      FROM attendance
-     WHERE entity_type = 'student' AND entity_id = $1 AND period_id IS NULL AND date >= CURRENT_DATE - INTERVAL '30 days'`,
+     WHERE entity_type = 'student' AND entity_id = $1 AND period_id IS NULL AND date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '30 days'`,
     [studentId]
   );
   const { total, absent } = rows[0];
@@ -49,7 +49,7 @@ async function getExamSignal(studentId) {
      FROM student_marks sm
      JOIN exam_subjects es
        ON es.exam_id = sm.exam_id AND es.class_id = sm.class_id AND es.subject_id = sm.subject_id
-     WHERE sm.student_id = $1 AND sm.created_at >= CURRENT_DATE - INTERVAL '90 days'`,
+     WHERE sm.student_id = $1 AND sm.created_at >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '90 days'`,
     [studentId]
   );
   const avg_pct = parseFloat(rows[0]?.avg_pct) || null;
@@ -64,7 +64,7 @@ async function getHomeworkSignal(studentId) {
             COUNT(hs.id) FILTER (WHERE hs.status IN ('submitted','graded')) AS submitted
      FROM homework h
      LEFT JOIN homework_submissions hs ON hs.homework_id = h.id AND hs.student_id = $1
-     WHERE h.due_date >= CURRENT_DATE - INTERVAL '30 days'`,
+     WHERE h.due_date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date - INTERVAL '30 days'`,
     [studentId]
   );
   const { assigned, submitted } = rows[0];

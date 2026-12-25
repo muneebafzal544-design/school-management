@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import Layout from '../components/layout/Layout';
 import { PageLoader } from '../components/ui/Spinner';
 import { ConfirmDialog } from '../components/ui/Modal';
+import { todayISO } from '../utils/dates';
 import {
   getTeacher,
   getLetterTemplates,
@@ -191,9 +192,9 @@ function TemplateModal({ existing, onClose, onSaved }) {
 // ── Generate document modal ──────────────────────────────────────────────────
 function GenerateModal({ teacher, templates, onClose }) {
   const [templateId,    setTemplateId]    = useState('');
-  const [issueDate,     setIssueDate]     = useState(new Date().toISOString().slice(0, 10));
+  const [issueDate,     setIssueDate]     = useState(todayISO());
   const [fromDate,      setFromDate]      = useState(teacher.join_date ? teacher.join_date.slice(0, 10) : '');
-  const [toDate,        setToDate]        = useState(new Date().toISOString().slice(0, 10));
+  const [toDate,        setToDate]        = useState(todayISO());
   const [principalName, setPrincipalName] = useState('');
   const [generating,    setGenerating]    = useState(false);
   const [html,          setHtml]          = useState(null);

@@ -12,6 +12,7 @@ import { useTheme } from '../context/ThemeContext';
 import { getClasses } from '../api/classes';
 import { getClassSubjects } from '../api/subjects';
 import { getStudent } from '../api/students';
+import { todayISO } from '../utils/dates';
 import {
   getDiaries, createDiary, updateDiary, deleteDiary, submitDiary,
   getClassDiary, publishDiary, unpublishDiary,
@@ -21,7 +22,7 @@ import {
 /* ═══════════════════════════════════════════════════════
    CONSTANTS & HELPERS
 ═══════════════════════════════════════════════════════ */
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = todayISO();
 const DAYS  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 const STATUS_META = {

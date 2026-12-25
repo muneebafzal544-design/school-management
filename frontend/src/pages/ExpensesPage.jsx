@@ -21,6 +21,7 @@ import TabBar       from '../components/ui/TabBar';
 import StatCard     from '../components/ui/StatCard';
 import { ModalHeader } from '../components/ui/Modal';
 
+import { todayISO } from '../utils/dates';
 // ── Helpers ─────────────────────────────────────────────────────────────────
 const fmt = (n) =>
   Number(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -138,7 +139,7 @@ function CategoryBar({ name, icon, color, total, max, pct }) {
 // ── Expense Form Modal ───────────────────────────────────────────────────────
 function ExpenseModal({ expense, categories, onSave, onClose }) {
   const isEdit = Boolean(expense?.id);
-  const today  = new Date().toISOString().split('T')[0];
+  const today  = todayISO();
 
   const [form, setForm] = useState({
     category_id:      expense?.category_id     ?? '',

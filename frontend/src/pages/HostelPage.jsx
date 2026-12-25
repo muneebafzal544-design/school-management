@@ -6,6 +6,7 @@ import {
 import toast from 'react-hot-toast';
 import Layout from '../components/layout/Layout';
 import { PageLoader } from '../components/ui/Spinner';
+import { todayISO } from '../utils/dates';
 import {
   getHostels, createHostel, deleteHostel, getSummary,
   getRooms, createRoom, deleteRoom,
@@ -35,7 +36,7 @@ export default function HostelPage() {
   // Forms
   const [hostelForm, setHostelForm] = useState({ name: '', type: 'boys', capacity: 50, address: '' });
   const [roomForm,   setRoomForm]   = useState({ room_number: '', capacity: 2, floor: 1, type: 'dormitory', monthly_fee: '' });
-  const [assignForm, setAssignForm] = useState({ student_id: '', check_in: new Date().toISOString().slice(0, 10) });
+  const [assignForm, setAssignForm] = useState({ student_id: '', check_in: todayISO() });
   const [saving,     setSaving]     = useState(false);
 
   const loadSummary = useCallback(async () => {

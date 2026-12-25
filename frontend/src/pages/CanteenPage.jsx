@@ -23,8 +23,9 @@ import {
 } from '../api/canteen';
 import { useStudentsPicker } from '../hooks/useReferenceData';
 
+import { todayISO } from '../utils/dates';
 const inp = INPUT_CLS;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayISO();
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const fmtCur = (n) => Number(n || 0).toLocaleString('en-PK', { minimumFractionDigits: 0 });
 

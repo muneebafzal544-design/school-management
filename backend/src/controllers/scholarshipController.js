@@ -1,3 +1,4 @@
+const { defaultAcademicYear } = require('../utils/academicYear');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -42,7 +43,7 @@ const createApplication = async (req, res) => {
          (student_id, fee_head_id, discount_type, discount_value, reason, academic_year)
        VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
       [student_id, fee_head_id || null, discount_type, discount_value, reason,
-       academic_year || '2024-25'],
+       academic_year || await defaultAcademicYear()],
     );
 
     res.status(201).json({ success: true, data: rows[0], message: 'Application submitted' });

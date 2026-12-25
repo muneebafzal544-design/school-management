@@ -13,6 +13,7 @@
  *  - getTransferHistory — audit log per student
  */
 
+const { defaultAcademicYear } = require('../utils/academicYear');
 const db      = require('../db');
 const PDFKit  = require('pdfkit');
 const AppError = require('../utils/AppError');
@@ -408,7 +409,7 @@ const deleteStop = async (req, res) => {
 const getAssignments = async (req, res) => {
   const {
     route_id, bus_id, student_id,
-    academic_year = '2024-25', status, search,
+    academic_year = await defaultAcademicYear(), status, search,
   } = req.query;
 
   const conditions = ['st.academic_year = $1'];
@@ -458,7 +459,7 @@ const getAssignments = async (req, res) => {
 const createAssignment = async (req, res) => {
   const {
     student_id, route_id, stop_id, bus_id,
-    academic_year = '2024-25', transport_type = 'both',
+    academic_year = await defaultAcademicYear(), transport_type = 'both',
     monthly_fee, notes,
   } = req.body;
 
@@ -845,7 +846,7 @@ function fmtDate(d) {
 //  DASHBOARD SUMMARY
 // ══════════════════════════════════════════════════════════════════════════════
 const getSummary = async (req, res) => {
-  const { academic_year = '2024-25' } = req.query;
+  const { academic_year = await defaultAcademicYear() } = req.query;
 
   const [busRes, routeRes, assignRes, occupancyRes, driverRes] = await Promise.all([
     db.query(`SELECT status, COUNT(*)::INT AS count FROM buses GROUP BY status`),
@@ -896,7 +897,7 @@ const getSummary = async (req, res) => {
 };
 
 const getStudentsWithoutTransport = async (req, res) => {
-  const { academic_year = '2024-25', search } = req.query;
+  const { academic_year = await defaultAcademicYear(), search } = req.query;
   const conditions = [
     `s.status = 'active'`,
     `s.deleted_at IS NULL`,

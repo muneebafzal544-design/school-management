@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Layout from '../components/layout/Layout';
+import { todayISO, currentAcademicYear, yearShift } from '../utils/dates';
 import {
   getRevenueTrend, getClassComparison, getCollectionRate,
   getForecast, getDefaulterHeatmap, getCollectorReport, rolloverFeeStructures,
@@ -68,11 +69,11 @@ export default function FeeAnalyticsPage() {
   const [collector,      setCollector]     = useState([]);
   const [loading,        setLoading]       = useState({});
   const [month,          setMonth]         = useState(new Date().toISOString().slice(0, 7));
-  const [collectorDate,  setCollectorDate] = useState(new Date().toISOString().slice(0, 10));
+  const [collectorDate,  setCollectorDate] = useState(todayISO());
 
   // Rollover state
-  const [fromYear,       setFromYear]      = useState('2024-25');
-  const [toYear,         setToYear]        = useState('2025-26');
+  const [fromYear,       setFromYear]      = useState(() => yearShift(-1));
+  const [toYear,         setToYear]        = useState(() => currentAcademicYear());
   const [incPct,         setIncPct]        = useState(0);
   const [rolling,        setRolling]       = useState(false);
 

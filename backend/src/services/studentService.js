@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const pool = require('../db');
 
 // Get a single student by ID (throws if not found)
@@ -94,7 +95,7 @@ async function listByClass(classId) {
 // month = 'YYYY-MM', defaults to current month
 // Returns { present, absent, late, total_days, percentage }
 async function getAttendanceSummary(studentId, month) {
-  const targetMonth = month || new Date().toISOString().slice(0, 7);
+  const targetMonth = month || todayPK().slice(0, 7);
 
   const { rows } = await pool.query(
     `SELECT

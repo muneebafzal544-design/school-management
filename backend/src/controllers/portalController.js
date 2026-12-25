@@ -49,7 +49,7 @@ async function getParentSlots(req, res) {
      JOIN teachers t ON t.id = ms.teacher_id
      LEFT JOIN meeting_bookings mb
        ON mb.slot_id = ms.id AND mb.status = 'confirmed' AND mb.student_id = $1
-     WHERE ms.slot_date >= CURRENT_DATE
+     WHERE ms.slot_date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date
        AND ms.teacher_id IN (${TEACHERS_OF_STUDENT})
      ORDER BY ms.slot_date, ms.start_time
      LIMIT 200`,
@@ -69,7 +69,7 @@ async function bookAsParent(req, res) {
 
     const { rows: [slot] } = await client.query(
       `SELECT * FROM meeting_slots
-       WHERE id = $2 AND slot_date >= CURRENT_DATE AND teacher_id IN (${TEACHERS_OF_STUDENT})
+       WHERE id = $2 AND slot_date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date AND teacher_id IN (${TEACHERS_OF_STUDENT})
        FOR UPDATE`,
       [student_id, req.params.id]
     );
@@ -80,7 +80,7 @@ async function bookAsParent(req, res) {
       `SELECT 1 FROM meeting_bookings mb
        JOIN meeting_slots ms ON ms.id = mb.slot_id
        WHERE mb.student_id = $1 AND mb.status = 'confirmed'
-         AND ms.teacher_id = $2 AND ms.slot_date >= CURRENT_DATE`,
+         AND ms.teacher_id = $2 AND ms.slot_date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date`,
       [student_id, slot.teacher_id]
     );
     if (already) throw new AppError('You already have an upcoming meeting with this teacher.', 409);
@@ -114,7 +114,7 @@ async function cancelAsParent(req, res) {
        FROM students s, meeting_slots ms
        WHERE mb.id = $1 AND mb.status = 'confirmed'
          AND s.id = mb.student_id AND s.parent_user_id = $2
-         AND ms.id = mb.slot_id AND ms.slot_date >= CURRENT_DATE
+         AND ms.id = mb.slot_id AND ms.slot_date >= (NOW() AT TIME ZONE 'Asia/Karachi')::date
        RETURNING mb.slot_id
      )
      UPDATE meeting_slots SET is_booked = FALSE

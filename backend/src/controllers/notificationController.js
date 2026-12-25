@@ -1,3 +1,4 @@
+const { todayPK } = require('../utils/pkTime');
 const pool = require('../db');
 const { serverErr } = require('../utils/serverErr');
 
@@ -71,7 +72,7 @@ const deleteNotification = async (req, res) => {
 const generateNotifications = async (req, res) => {
   const client = await pool.connect();
   try {
-    const today      = new Date().toISOString().slice(0, 10);
+    const today      = todayPK();
     const in3days    = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
     const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
     const in15min    = new Date(Date.now() + 15 * 60 * 1000).toISOString();
