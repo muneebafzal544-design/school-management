@@ -251,16 +251,21 @@ const resolveSchool = async (req, res) => {
 // Update plan / status / expiry (super-admin)
 const updateSchool = async (req, res) => {
   try {
-    const { plan, status, expires_at, max_students } = req.body;
+    const { plan, status, expires_at, max_students, max_teachers } = req.body;
+    for (const [k, v] of [['max_students', max_students], ['max_teachers', max_teachers]]) {
+      if (v != null && v !== '' && (!Number.isInteger(+v) || +v < 1)) return res.status(400).json({ success: false, message: `${k} must be a whole number of at least 1` });
+    }
     const { rows: [school] } = await pool.query(
       `UPDATE public.schools
-       SET plan=$1, status=$2, expires_at=$3, max_students=COALESCE($4, max_students)
+       SET plan=$1, status=$2, expires_at=$3, max_students=COALESCE($4, max_students),
+           max_teachers=COALESCE($6, max_teachers)
        WHERE id=$5
        RETURNING *`,
-      [plan, status, expires_at || null, max_students || null, req.params.id]
+      [plan, status, expires_at || null, max_students || null, req.params.id, max_teachers || null]
     );
     if (!school) return res.status(404).json({ success: false, message: 'School not found' });
     clearPlatformCache(); // a suspension applies to signed-in users straight away
+    require('../middleware/planEnforcement').clearPlanCache(); // new limits apply at once
     res.json({ success: true, data: school });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

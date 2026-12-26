@@ -280,7 +280,7 @@ function CreateSchoolPanel({ onClose, onCreated }) {
 
 // ── Edit / Reset Panel ────────────────────────────────────────────────────────
 function EditSchoolPanel({ school, onClose, onSaved }) {
-  const [form,    setForm]    = useState({ plan: school.plan, status: school.status, expires_at: school.expires_at?.slice(0, 10) || '', max_students: school.max_students });
+  const [form,    setForm]    = useState({ plan: school.plan, status: school.status, expires_at: school.expires_at?.slice(0, 10) || '', max_students: school.max_students, max_teachers: school.max_teachers ?? 50 });
   const [pwForm,  setPwForm]  = useState({ admin_username: 'admin', new_password: '' });
   const [showPw,  setShowPw]  = useState(false);
   const [saving,  setSaving]  = useState(false);
@@ -291,7 +291,7 @@ function EditSchoolPanel({ school, onClose, onSaved }) {
     setConverting(true);
     try {
       // updateSchool doesn't COALESCE plan/status — send the full explicit object.
-      await updateSchool(school.id, { plan: 'standard', status: 'active', expires_at: null, max_students: school.max_students });
+      await updateSchool(school.id, { plan: 'standard', status: 'active', expires_at: null, max_students: school.max_students, max_teachers: school.max_teachers });
       toast.success('Converted to a paid Standard plan');
       onSaved();
       onClose();
@@ -397,6 +397,10 @@ function EditSchoolPanel({ school, onClose, onSaved }) {
               <div>
                 <label className="block text-xs font-semibold text-slate-500 mb-1.5">Max Students</label>
                 <input type="number" min="1" value={form.max_students} onChange={e => setForm(f => ({ ...f, max_students: Number(e.target.value) }))} className={INPUT} />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5">Max Teachers</label>
+                <input type="number" min="1" value={form.max_teachers} onChange={e => setForm(f => ({ ...f, max_teachers: Number(e.target.value) }))} className={INPUT} />
               </div>
             </div>
             <button type="submit" disabled={saving}

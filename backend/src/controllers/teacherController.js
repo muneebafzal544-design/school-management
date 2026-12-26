@@ -1,3 +1,4 @@
+const { assertCapacity } = require('../middleware/planEnforcement');
 const { todayPK } = require('../utils/pkTime');
 const bcrypt = require('bcryptjs');
 const pool   = require('../db');
@@ -531,6 +532,7 @@ const importTeachers = async (req, res, next) => {
   }
 
   const { valid, errors } = validateRows(rows, REQUIRED);
+  try { await assertCapacity(req.user?.schema, 'teachers', valid.length); } catch (e) { return next(e); }
   let imported = 0;
 
   const client = await pool.connect();

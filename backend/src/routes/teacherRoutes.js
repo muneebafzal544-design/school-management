@@ -1,3 +1,4 @@
+const { enforceTeacherLimit } = require('../middleware/planEnforcement');
 const express = require('express');
 const router  = express.Router();
 const {
@@ -32,7 +33,7 @@ router.post('/import',         requireRole('admin'), csvUpload.single('file'), i
 router.get('/export',          requireRole('admin'), exportTeachers);
 
 router.get('/',         requireRole('admin', 'teacher'), getTeachers);
-router.post('/',        requireRole('admin'),            createTeacher);
+router.post('/',        requireRole('admin'),            enforceTeacherLimit, createTeacher);
 router.get('/deleted',  requireRole('admin'),            getDeletedTeachers);
 router.post('/:id/restore', requireRole('admin'),        restoreTeacher);
 
