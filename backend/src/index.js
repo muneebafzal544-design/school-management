@@ -54,6 +54,7 @@ const feeRoutes          = require('./routes/feeRoutes');
 const subjectRoutes      = require('./routes/subjectRoutes');
 const examRoutes         = require('./routes/examRoutes');
 const announcementRoutes = require('./routes/announcementRoutes');
+const portalRoutes = require('./routes/portalRoutes');
 const expenseRoutes      = require('./routes/expenseRoutes');
 const transportRoutes    = require('./routes/transportRoutes');
 const libraryRoutes      = require('./routes/libraryRoutes');
@@ -406,6 +407,7 @@ const routeMap = [
   ['/subjects',      subjectRoutes],
   ['/exams',         examRoutes],
   ['/announcements', announcementRoutes],
+  ['/portal',        portalRoutes],
   ['/expenses',      expenseRoutes],
   ['/transport',     transportRoutes],
   ['/library',       libraryRoutes],

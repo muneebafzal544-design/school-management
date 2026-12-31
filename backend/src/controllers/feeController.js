@@ -165,7 +165,7 @@ const getInvoices = async (req, res) => {
         fi.*,
         (fi.total_amount + fi.fine_amount - fi.discount_amount)  AS net_amount,
         (fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount) AS balance,
-        s.full_name AS student_name, s.roll_number, s.b_form_no,
+        s.full_name AS student_name, s.roll_number, s.b_form_no, s.father_phone,
         c.name AS class_name, c.grade, c.section
       FROM fee_invoices fi
       JOIN students s ON s.id = fi.student_id

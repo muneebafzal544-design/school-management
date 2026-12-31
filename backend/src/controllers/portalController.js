@@ -126,4 +126,123 @@ async function cancelAsParent(req, res) {
   res.json({ success: true, message: 'Booking cancelled' });
 }
 
-module.exports = { getMyAnnouncements, getParentSlots, bookAsParent, cancelAsParent };
+
+// ── Student self-service data for the mobile app ─────────────────────────────
+// The student's own record is req.user.entity_id; nothing here accepts an id from the client.
+const DAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// GET /api/portal/timetable — the student's class timetable (latest academic year on file)
+async function getMyTimetable(req, res) {
+  const { rows } = await db.query(
+    `SELECT te.day_of_week, p.period_no AS period_number, p.name AS period_name,
+            p.start_time, p.end_time, p.is_break, te.subject AS subject_name, te.room,
+            t.full_name AS teacher_name
+       FROM students st
+       JOIN timetable_entries te ON te.class_id = st.class_id
+       JOIN periods p ON p.id = te.period_id
+       LEFT JOIN teachers t ON t.id = te.teacher_id
+      WHERE st.id = $1
+        AND te.academic_year = (SELECT te2.academic_year FROM timetable_entries te2
+                                 WHERE te2.class_id = st.class_id ORDER BY te2.created_at DESC LIMIT 1)
+      ORDER BY te.day_of_week, p.period_no`,
+    [req.user.entity_id]
+  );
+  res.json({ success: true, data: rows.map((r) => ({ ...r, day_no: r.day_of_week, day_of_week: DAY_NAMES[r.day_of_week] || String(r.day_of_week) })) });
+}
+
+// GET /api/portal/library — books issued to the student
+async function getMyLibrary(req, res) {
+  const { rows } = await db.query(
+    `SELECT bi.id, b.title AS book_title, b.author, bi.issue_date::text AS issue_date, bi.due_date::text AS due_date, bi.return_date::text AS return_date,
+            CASE WHEN bi.return_date IS NULL AND bi.due_date < (NOW() AT TIME ZONE 'Asia/Karachi')::date
+                 THEN 'overdue' ELSE bi.status END AS status,
+            lf.fine_amount
+       FROM book_issues bi
+       JOIN book_copies cop ON cop.id = bi.book_copy_id
+       JOIN books b ON b.id = cop.book_id
+       LEFT JOIN library_fines lf ON lf.issue_id = bi.id
+      WHERE bi.borrower_type = 'student' AND bi.borrower_id = $1
+      ORDER BY bi.issue_date DESC
+      LIMIT 200`,
+    [req.user.entity_id]
+  );
+  res.json({ success: true, data: rows.map((r) => ({ ...r, fine_amount: r.fine_amount == null ? null : Number(r.fine_amount) })) });
+}
+
+const gradeFor = (pct) => (pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B' : pct >= 60 ? 'C' : pct >= 50 ? 'D' : 'F');
+
+// GET /api/portal/exam-results — per-subject marks of exams the school has published
+async function getMyExamResults(req, res) {
+  const { rows } = await db.query(
+    `SELECT e.id AS exam_id, e.exam_name AS exam_title, e.start_date::text AS exam_date,
+            sub.name AS subject_name, sm.obtained_marks, es.total_marks, es.passing_marks
+       FROM student_marks sm
+       JOIN exams e ON e.id = sm.exam_id
+       JOIN exam_subjects es ON es.exam_id = sm.exam_id AND es.class_id = sm.class_id AND es.subject_id = sm.subject_id
+       JOIN subjects sub ON sub.id = sm.subject_id
+      WHERE sm.student_id = $1 AND e.results_published_at IS NOT NULL
+      ORDER BY e.start_date DESC, sub.name`,
+    [req.user.entity_id]
+  );
+  res.json({
+    success: true,
+    data: rows.map((r) => {
+      const obtained = Number(r.obtained_marks), total = Number(r.total_marks), passing = Number(r.passing_marks);
+      return { ...r, marks_obtained: obtained, total_marks: total, passing_marks: passing,
+        grade: gradeFor(total ? (obtained / total) * 100 : 0), status: obtained >= passing ? 'pass' : 'fail' };
+    }),
+  });
+}
+
+// GET /api/portal/attendance — the student's daily attendance, newest first
+async function getMyAttendance(req, res) {
+  const { rows } = await db.query(
+    `SELECT date::text AS date, status, remarks FROM attendance
+      WHERE entity_type = 'student' AND entity_id = $1 AND period_id IS NULL
+      ORDER BY date DESC LIMIT 300`,
+    [req.user.entity_id]
+  );
+  res.json({ success: true, data: rows });
+}
+
+
+// GET /api/portal/fees — invoices of all the parent's children (or the student's own)
+async function getMyFees(req, res) {
+  const byParent = req.user.role === 'parent';
+  const { rows } = await db.query(
+    `SELECT fi.id, fi.invoice_no, fi.invoice_type, fi.billing_month, fi.due_date::text AS due_date, fi.status, fi.academic_year,
+            fi.total_amount, fi.paid_amount, fi.discount_amount, fi.fine_amount,
+            (fi.total_amount + fi.fine_amount - fi.discount_amount) AS net_amount,
+            (fi.total_amount + fi.fine_amount - fi.discount_amount - fi.paid_amount) AS balance,
+            fi.created_at, s.id AS student_id, s.full_name AS student_name
+       FROM fee_invoices fi
+       JOIN students s ON s.id = fi.student_id
+      WHERE s.deleted_at IS NULL AND ${byParent ? 's.parent_user_id' : 's.id'} = $1
+      ORDER BY fi.created_at DESC
+      LIMIT 200`,
+    [byParent ? req.user.id : req.user.entity_id]
+  );
+  res.json({ success: true, data: rows });
+}
+
+
+// GET /api/portal/teacher-timetable — the signed-in teacher's own periods (latest year on file per class)
+async function getMyTeachingTimetable(req, res) {
+  const { rows } = await db.query(
+    `SELECT te.day_of_week, p.period_no AS period_number, p.name AS period_name, p.start_time, p.end_time,
+            COALESCE(te.subject, t.subject) AS subject_name, te.room, c.name AS class_name, c.section
+       FROM timetable_entries te
+       JOIN periods p ON p.id = te.period_id
+       JOIN classes c ON c.id = te.class_id
+       JOIN teachers t ON t.id = te.teacher_id
+      WHERE te.teacher_id = $1 AND p.is_break = FALSE
+        AND te.academic_year = (SELECT te2.academic_year FROM timetable_entries te2
+                                 WHERE te2.class_id = te.class_id ORDER BY te2.created_at DESC LIMIT 1)
+      ORDER BY te.day_of_week, p.period_no`,
+    [req.user.entity_id]
+  );
+  res.json({ success: true, data: rows.map((r) => ({ ...r, day_no: r.day_of_week, day_of_week: DAY_NAMES[r.day_of_week] || String(r.day_of_week) })) });
+}
+
+module.exports = {
+  getMyTeachingTimetable, getMyFees, getMyTimetable, getMyLibrary, getMyExamResults, getMyAttendance, getMyAnnouncements, getParentSlots, bookAsParent, cancelAsParent };
