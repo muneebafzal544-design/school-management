@@ -191,7 +191,10 @@ function buildCorsOrigins() {
     'http://localhost:19006',
   ];
 
-  const origins = [...new Set([...envOrigins, ...devOrigins])];
+  // Capacitor (Android/iOS) wrapper app origins — auth uses bearer tokens, not cookies.
+  const appOrigins = ['https://localhost', 'capacitor://localhost', 'http://localhost'];
+
+  const origins = [...new Set([...envOrigins, ...devOrigins, ...appOrigins])];
 
   if (!isProd) origins.push(/^exp:\/\//);
 

@@ -1,0 +1,10 @@
+{
+  "appId": "pk.schoolms.app",
+  "appName": "SchoolMS",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#4F46E5", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#4F46E5" }
+  }
+}
